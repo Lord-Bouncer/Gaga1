@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anime Card Gacha — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-main: #080b14;
+      --bg-card: #111627;
+      --bg-elevated: #182038;
+      --border: rgba(255, 255, 255, 0.09);
+      --text-main: #f4f7ff;
+      --text-muted: #939ec2;
+      --accent: #8b5cf6;
+      --accent-pink: #ec4899;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --danger: #ef4444;
+      --cyan: #22d3ee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input { user-select: text; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 12%, rgba(236, 72, 153, 0.14), transparent 42%);
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 10px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 11, 20, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.18));
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 12px;
+      padding: 5px 8px;
+    }
+
+    .title-badge-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .lvl-pill {
+      background: linear-gradient(135deg, var(--accent), var(--accent-pink));
+      color: #fff; font-weight: 900; font-size: 11px; padding: 3px 7px; border-radius: 8px; white-space: nowrap;
+    }
+    .title-name-top { font-size: 12px; font-weight: 800; color: #ede9fe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-quick-btns { display: flex; align-items: center; gap: 5px; }
+    .icon-btn {
+      background: rgba(8, 11, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; cursor: pointer; position: relative;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .dot-badge {
+      position: absolute; top: -2px; right: -2px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px var(--gold); display: none;
+    }
+    .dot-badge.show { display: block; }
+
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .stat-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 11px; min-width: 0; flex: 1;
+    }
+    .stat-icon { font-size: 15px; line-height: 1; }
+    .stat-info { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .stat-label { font-size: 8.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .stat-val { font-size: 12px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* VIEWS */
+    .view { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.2s ease; }
+    .view.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .section-title { font-size: 16px; font-weight: 800; }
+    .section-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+
+    /* BUTTONS */
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: #fff;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-pink)); box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #181204; box-shadow: 0 4px 14px rgba(251, 191, 36, 0.28); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+    .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-main); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 10px; }
+
+    /* IDLE BANNER */
+    .idle-card {
+      background: linear-gradient(135deg, rgba(24, 32, 56, 0.95), rgba(17, 22, 39, 0.95));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 16px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .idle-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .idle-title { font-size: 12.5px; font-weight: 800; color: #c4b5fd; }
+    .idle-desc { font-size: 11px; color: var(--text-muted); }
+
+    /* MAIN STAGE: FLOATING PNG PACK SHOWCASE */
+    .stage-box {
+      background: radial-gradient(circle at 50% 42%, var(--stage-aura, rgba(139, 92, 246, 0.24)), rgba(17, 22, 39, 0.96) 72%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 22px; padding: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      position: relative; overflow: hidden; transition: background 0.35s ease;
+    }
+    .stage-header { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .stage-rank-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; color: #080b14; }
+    .stage-qty-pill { background: rgba(8, 11, 20, 0.75); border: 1px solid rgba(255, 255, 255, 0.16); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #e2e8f0; }
+
+    .pack-3d-wrap {
+      perspective: 900px;
+      width: 210px;
+      height: 256px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pack-foil {
+      width: 200px;
+      height: 248px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px var(--pack-glow, rgba(139, 92, 246, 0.45)));
+      animation: floatPack 3.2s ease-in-out infinite;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .pack-foil.tier-ur {
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 26px rgba(251, 191, 36, 0.75)) drop-shadow(0 0 16px rgba(34, 211, 238, 0.65));
+      animation: floatPackUR 2.4s ease-in-out infinite;
+    }
+    @keyframes floatPack { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+    @keyframes floatPackUR { 0%, 100% { transform: translateY(0) rotate(-1.4deg) scale(1); } 50% { transform: translateY(-9px) rotate(1.4deg) scale(1.03); } }
+
+    .pack-png-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* FALLBACK MINIMAL PACK IF PNG NOT UPLOADED YET */
+    .pack-fallback-box {
+      width: 162px; height: 222px; border-radius: 16px;
+      background: linear-gradient(160deg, #161d33 0%, #0b0f1c 100%);
+      border: 1.5px solid var(--pack-glow, rgba(255,255,255,0.22));
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 16px 10px;
+    }
+    .min-pack-top-tag { font-size: 8.5px; letter-spacing: 2px; font-weight: 800; color: rgba(255,255,255,0.48); text-transform: uppercase; }
+    .min-pack-emblem {
+      width: 72px; height: 72px; border-radius: 16px; transform: rotate(45deg);
+      border: 1.5px solid var(--pack-glow, #94a3b8); background: rgba(8, 11, 20, 0.75);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .min-pack-letter { transform: rotate(-45deg); font-size: 26px; font-weight: 900; color: var(--pack-glow, #fff); }
+
+    .stage-info { text-align: center; display: flex; flex-direction: column; gap: 3px; width: 100%; }
+    .stage-odds { font-size: 11px; color: var(--text-muted); }
+
+    .stage-actions { display: flex; gap: 6px; width: 100%; }
+    .stage-actions .btn { flex: 1; padding: 10px 8px; font-size: 11.5px; }
+    .multi-open-row { display: flex; gap: 6px; width: 100%; }
+    .multi-open-row .btn { flex: 1; padding: 8px 6px; font-size: 11px; }
+
+    /* PACK DOCK */
+    .pack-dock { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .pack-dock-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; }
+    .pack-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .pack-strip::-webkit-scrollbar { display: none; }
+    .mini-pack-item {
+      min-width: 72px; background: var(--bg-elevated); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 7px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; flex-shrink: 0; transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mini-pack-item.selected { border-color: var(--accent-pink); background: rgba(139, 92, 246, 0.22); transform: translateY(-2px); }
+    .mini-pack-item.empty { opacity: 0.55; }
+    .mini-pack-rank { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; color: #080b14; }
+    .mini-pack-count { font-size: 12.5px; font-weight: 900; color: #fff; }
+    .mini-pack-price { font-size: 9.5px; color: var(--gold); font-weight: 700; }
+
+    /* INVENTORY */
+    .controls-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .search-row { display: flex; gap: 8px; }
+    .input-field, .select-field { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-main); border-radius: 10px; padding: 8px 10px; font-size: 12px; outline: none; }
+    .input-field { flex: 1; min-width: 0; }
+    .chips-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .waifu-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; position: relative; cursor: pointer; transition: transform 0.12s ease;
+    }
+    .waifu-card:active { transform: scale(0.98); }
+    .waifu-card.locked { opacity: 0.45; filter: grayscale(0.85); }
+    .waifu-art { height: 132px; position: relative; overflow: hidden; background: #14192b; }
+    .waifu-art img, .waifu-art svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rank-pill { position: absolute; top: 7px; left: 7px; font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 7px; color: #080b12; z-index: 2; }
+    .count-pill { position: absolute; top: 7px; right: 7px; background: rgba(9, 12, 21, 0.84); border: 1px solid rgba(255,255,255,0.16); color: #fff; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 7px; z-index: 2; }
+    .lvl-card-pill { position: absolute; bottom: 7px; left: 7px; background: rgba(139, 92, 246, 0.9); color: #fff; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; z-index: 2; }
+    .lvl-card-pill.maxed { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #181204; }
+    .waifu-info { padding: 8px 9px; display: flex; flex-direction: column; gap: 2px; }
+    .waifu-name { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .waifu-title { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .waifu-stats-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; font-size: 10.5px; font-weight: 700; }
+    .waifu-income { color: var(--gold); }
+    .waifu-power { color: #f472b6; }
+
+    /* UPGRADER */
+    .upgrader-stage {
+      background: linear-gradient(180deg, rgba(24, 32, 56, 0.8), rgba(17, 22, 39, 0.96));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 20px; padding: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .wheel-wrap { position: relative; width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; }
+    .wheel-svg { width: 196px; height: 196px; transform: rotate(-90deg); }
+    .wheel-track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 14; }
+    .wheel-chance { fill: none; stroke: var(--green); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 0.3s ease; filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7)); }
+    .wheel-pointer-wrap {
+      position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center;
+      pointer-events: none; transition: transform 3.4s cubic-bezier(0.12, 0.85, 0.18, 1);
+    }
+    .wheel-pointer { width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 18px solid #fff; filter: drop-shadow(0 0 6px #fff); margin-top: -2px; }
+    .wheel-center { position: absolute; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .wheel-pct { font-size: 28px; font-weight: 900; color: #fff; }
+    .wheel-sub { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+    .upg-slots { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; }
+    .upg-slot-box { background: var(--bg-elevated); border: 1px dashed rgba(255,255,255,0.22); border-radius: 14px; padding: 8px; text-align: center; min-height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .upg-slot-box.filled { border-style: solid; border-color: var(--accent); }
+    .upg-boost-row { width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .upg-picker-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+    .upg-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; max-height: 220px; overflow-y: auto; padding-right: 2px; }
+    .upg-mini-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 12px; padding: 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+    .upg-mini-card.selected { border-color: var(--green); background: rgba(16, 185, 129, 0.16); }
+    .upg-mini-card.target-selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.16); }
+
+    /* ARENA */
+    .arena-hero { background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(139, 92, 246, 0.20)); border: 1px solid rgba(244, 114, 182, 0.35); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .squad-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .squad-slot { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .squad-art { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; border: 2px solid var(--border); }
+    .squad-art svg, .squad-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .opp-list { display: flex; flex-direction: column; gap: 9px; }
+    .opp-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .battle-arena-box { width: 100%; background: var(--bg-elevated); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .hp-bar-bg { height: 10px; background: rgba(0,0,0,0.5); border-radius: 999px; overflow: hidden; }
+    .hp-bar-fill { height: 100%; transition: width 0.35s ease; }
+
+    /* HALL OF FAME */
+    .hof-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .hof-list { display: flex; flex-direction: column; gap: 7px; }
+    .hof-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .hof-row.is-me { border-color: var(--accent-pink); background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.15)); }
+    .hof-row.top1 { border-color: rgba(251, 191, 36, 0.55); background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(17, 22, 39, 0.95)); }
+    .hof-rank { width: 28px; text-align: center; font-size: 14px; font-weight: 900; flex-shrink: 0; }
+    .hof-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; flex-shrink: 0; }
+    .hof-meta { flex: 1; min-width: 0; }
+    .hof-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hof-sub { font-size: 10.5px; color: var(--text-muted); }
+    .hof-score { font-size: 12.5px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+
+    /* SETTINGS TOGGLES */
+    .settings-list { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .setting-row {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #2c3658; border-radius: 999px; transition: 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, var(--accent), var(--accent-pink)); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* DAILY STREAK MODAL */
+    .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; }
+    .daily-cell { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .daily-cell.day7 { grid-column: span 2; background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(139, 92, 246, 0.2)); border-color: rgba(251, 191, 36, 0.45); }
+    .daily-cell.claimed { opacity: 0.48; }
+    .daily-cell.current { border-color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+
+    /* PROFILE & SUBTABS */
+    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--bg-card); padding: 4px; border-radius: 14px; border: 1px solid var(--border); }
+    .sub-tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 4px; border-radius: 10px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .sub-tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-pink)); color: #fff; }
+    .profile-hero { background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(236, 72, 153, 0.18)); border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .profile-user { display: flex; align-items: center; gap: 12px; }
+    .avatar-circle { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-pink)); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #fff; overflow: hidden; flex-shrink: 0; }
+    .xp-bar-bg { height: 9px; border-radius: 999px; background: rgba(9, 12, 21, 0.7); overflow: hidden; border: 1px solid var(--border); }
+    .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-pink), var(--gold)); transition: width 0.3s ease; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .stat-box-label { font-size: 10.5px; color: var(--text-muted); }
+    .stat-box-val { font-size: 14px; font-weight: 800; }
+    .ach-list { display: flex; flex-direction: column; gap: 8px; }
+    .ach-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ach-card.ready { border-color: rgba(251, 191, 36, 0.55); background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(17, 22, 39, 0.96)); }
+    .ach-card.claimed { opacity: 0.58; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; z-index: 40;
+      background: rgba(11, 15, 27, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 5px calc(6px + env(safe-area-inset-bottom)); gap: 3px;
+    }
+    .nav-btn { background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; border-radius: 12px; cursor: pointer; font-size: 10px; font-weight: 700; position: relative; }
+    .nav-btn span.ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: #fff; background: rgba(139, 92, 246, 0.24); }
+
+    /* MODALS */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(4, 6, 12, 0.86); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+    .modal-card { width: 100%; max-width: 380px; max-height: 88vh; overflow-y: auto; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
+    .modal-art { width: 164px; height: 164px; border-radius: 18px; overflow: hidden; border: 2px solid rgba(255,255,255,0.2); }
+    .modal-art svg, .modal-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .multi-drop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-height: 55vh; overflow-y: auto; }
+    .multi-drop-item { background: var(--bg-elevated); border: 1.5px solid var(--border); border-radius: 12px; padding: 7px; display: flex; align-items: center; gap: 8px; text-align: left; }
+    .multi-drop-art { width: 42px; height: 42px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .multi-drop-art svg { width: 100%; height: 100%; display: block; }
+
+    /* =========================================================================
+       CINEMATIC PACK OPENING OVERLAY (MATCHED TO PACK COLORS)
+    ========================================================================= */
+    .opening-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at 50% 50%, var(--ov-bg, rgba(20, 24, 48, 0.96)), rgba(4, 6, 12, 0.98) 75%);
+      backdrop-filter: blur(16px);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 20px; overflow: hidden;
+    }
+    .opening-overlay.active { display: flex; }
+    .opening-overlay.screen-shake { animation: screenShake 0.7s ease-in-out; }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-7px, 4px); }
+      30% { transform: translate(7px, -5px); }
+      45% { transform: translate(-6px, -4px); }
+      60% { transform: translate(6px, 5px); }
+      75% { transform: translate(-4px, 3px); }
+    }
+
+    .opening-rays {
+      position: absolute; width: 560px; height: 560px; border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, var(--rays-color, rgba(251, 191, 36, 0.28)) 0deg 10deg, transparent 10deg 20deg);
+      opacity: 0; pointer-events: none;
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 70%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 70%);
+    }
+    .opening-rays.spin { opacity: 0.95; animation: raysSpin 4s linear infinite; }
+    @keyframes raysSpin { from { transform: rotate(0deg) scale(1.1); } to { transform: rotate(360deg) scale(1.1); } }
+
+    .opening-burst {
+      position: absolute; width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, var(--burst-color, #8b5cf6) 42%, transparent 74%);
+      opacity: 0; pointer-events: none;
+    }
+    .opening-burst.flash { animation: burstFlash 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes burstFlash { 0% { opacity: 1; transform: scale(0.2); } 45% { opacity: 0.95; transform: scale(1.9); } 100% { opacity: 0; transform: scale(2.6); } }
+
+    .opening-ring {
+      position: absolute; width: 180px; height: 180px; border-radius: 50%;
+      border: 4px solid var(--ring-color, #fbbf24);
+      box-shadow: 0 0 28px var(--ring-color, #fbbf24), inset 0 0 18px var(--ring-color, #fbbf24);
+      opacity: 0; pointer-events: none;
+    }
+    .opening-ring.expand { animation: ringExpand 0.9s cubic-bezier(0.18, 0.89, 0.32, 1.2) forwards; }
+    @keyframes ringExpand { 0% { opacity: 1; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.6); } }
+
+    .opening-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .spark-dot {
+      position: absolute; left: 50%; top: 50%;
+      width: var(--sz, 8px); height: var(--sz, 8px); border-radius: 50%;
+      background: var(--sp-color, #fbbf24); box-shadow: 0 0 12px var(--sp-color, #fbbf24);
+      opacity: 0; animation: sparkFly var(--dur, 1.1s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2); }
+    }
+
+    .opening-hype-tag {
+      position: relative; z-index: 6; padding: 5px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid var(--tag-color, #fff); color: var(--tag-color, #fff);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); display: none;
+    }
+    .opening-hype-tag.ur-tag {
+      color: #080b14; border: none;
+      background: linear-gradient(90deg, #22d3ee, #fde047, #f472b6, #22d3ee);
+      background-size: 200% 100%; animation: rainbowSlide 1.3s linear infinite;
+    }
+    @keyframes rainbowSlide { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+    .pack-foil.charge-anim { animation: packCharge 0.85s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes packCharge {
+      0%   { transform: scale(1) rotate(0deg); filter: brightness(1) drop-shadow(0 0 16px var(--pack-glow)); }
+      20%  { transform: scale(1.08) rotate(-8deg); filter: brightness(1.3) drop-shadow(0 0 28px var(--pack-glow)); }
+      40%  { transform: scale(1.14) rotate(8deg); filter: brightness(1.6) drop-shadow(0 0 38px var(--pack-glow)); }
+      60%  { transform: scale(1.20) rotate(-10deg); filter: brightness(2.0) drop-shadow(0 0 50px var(--pack-glow)); }
+      80%  { transform: scale(1.28) rotate(9deg); filter: brightness(2.6) drop-shadow(0 0 65px #fff); }
+      100% { transform: scale(1.42) rotate(0deg); opacity: 0; filter: brightness(4); }
+    }
+
+    .reveal-card-stage { width: 224px; height: 298px; display: none; position: relative; z-index: 6; }
+    .reveal-card-stage.show { display: block; animation: cardPopIn 0.65s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+    @keyframes cardPopIn { 0% { opacity: 0; transform: scale(0.2) rotateY(180deg); filter: brightness(2.5); } 100% { opacity: 1; transform: scale(1) rotateY(0deg); filter: brightness(1); } }
+    .reveal-card-body { width: 100%; height: 100%; border-radius: 20px; background: var(--bg-card); border: 3px solid var(--rank-color, #fff); box-shadow: 0 0 42px var(--rank-color); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .reveal-card-body.ur-holo::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, transparent 15%, rgba(34,211,238,0.35) 35%, rgba(253,224,71,0.4) 50%, rgba(244,114,182,0.35) 65%, transparent 85%);
+      background-size: 240% 240%; animation: holoSweep 2s linear infinite;
+    }
+    @keyframes holoSweep { 0% { background-position: 140% 0%; } 100% { background-position: -60% 100%; } }
+    .reveal-card-art { flex: 1; position: relative; overflow: hidden; }
+    .reveal-card-art svg { width: 100%; height: 100%; display: block; }
+    .reveal-card-footer { padding: 10px; background: rgba(8, 11, 20, 0.95); text-align: center; position: relative; z-index: 2; }
+
+    .toast {
+      position: fixed; top: 92px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 95;
+      background: #1e2640; border: 1px solid rgba(255,255,255,0.2); color: #fff;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <!-- CINEMATIC PACK OPENING OVERLAY -->
+  <div class="opening-overlay" id="openingOverlay">
+    <div class="opening-rays" id="openingRays"></div>
+    <div class="opening-burst" id="openingBurst"></div>
+    <div class="opening-ring" id="openingRing"></div>
+    <div class="opening-particles" id="openingParticles"></div>
+    <div class="opening-hype-tag" id="openingHypeTag"></div>
+    <div id="openingPackClone"></div>
+    <div class="reveal-card-stage" id="revealCardStage"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="title-banner">
+        <div class="title-badge-left">
+          <span class="lvl-pill" id="topLevel">LVL 1</span>
+          <span class="title-name-top" id="topTitleName">Искатель Искры</span>
+        </div>
+        <div class="top-quick-btns">
+          <button class="icon-btn" title="Зал Славы" onclick="openHallOfFameQuick()">👑</button>
+          <button class="icon-btn" id="dailyBtn" title="Ежедневный вход" onclick="openDailyModal()">
+            📅<span class="dot-badge" id="dailyDot"></span>
+          </button>
+          <button class="icon-btn" title="Читы (Тест)" onclick="openCheatModal()" style="border-color:rgba(251,191,36,0.5);">🛠️</button>
+          <button class="icon-btn" title="Настройки игры" onclick="openSettingsModal()">⚙️</button>
+        </div>
+      </div>
+
+      <div class="topbar-row">
+        <div class="stat-pill">
+          <span class="stat-icon">🪙</span>
+          <div class="stat-info">
+            <span class="stat-label">Монеты</span>
+            <span class="stat-val" id="topCoins">0</span>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">⚡</span>
+          <div class="stat-info">
+            <span class="stat-label">Доход / час</span>
+            <span class="stat-val" id="topIncome">0</span>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">⚔️</span>
+          <div class="stat-info">
+            <span class="stat-label">Сила отряда</span>
+            <span class="stat-val" id="topPower">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: PACKS -->
+    <section class="view active" id="view-packs">
+      <div class="idle-card">
+        <div class="idle-left">
+          <div class="idle-title">💎 Пассивный доход (макс. 6ч АФК)</div>
+          <div class="idle-desc" id="idleStatus">Открой стартовые паки F, чтобы начать фарм!</div>
+        </div>
+        <button class="btn btn-gold btn-sm" id="claimBtn" onclick="claimAccumulated()">Копится...</button>
+      </div>
+
+      <div class="stage-box" id="stageBox">
+        <div class="stage-header">
+          <span class="stage-rank-pill" id="stageRankPill">РАНГ F</span>
+          <span class="stage-qty-pill" id="stageQtyPill">В наличии: 5 шт.</span>
+        </div>
+
+        <div class="pack-3d-wrap" onclick="handleStagePackClick()">
+          <div class="pack-foil" id="stagePackFoil"></div>
+        </div>
+
+        <div class="stage-info">
+          <div style="font-size: 15px; font-weight: 900;" id="stagePackName">Пак F</div>
+          <div class="stage-odds" id="stagePackOdds">Шансы...</div>
+        </div>
+
+        <div class="stage-actions">
+          <button class="btn btn-primary" id="stageOpenBtn" onclick="openPacks(1)">Открыть x1</button>
+          <button class="btn btn-secondary" id="stageBuyBtn" onclick="buySelectedPack(1)">Купить 150 🪙</button>
+        </div>
+
+        <div class="multi-open-row">
+          <button class="btn btn-secondary" id="openX5Btn" onclick="openPacks(5)">⚡ Открыть x5</button>
+          <button class="btn btn-secondary" id="openX10Btn" onclick="openPacks(10)">🔥 Открыть x10</button>
+          <button class="btn btn-secondary" id="buyX5Btn" onclick="buySelectedPack(5)">🛒 Купить x5</button>
+        </div>
+      </div>
+
+      <div class="pack-dock">
+        <div class="pack-dock-head">
+          <span>🎒 Твои паки</span>
+          <span style="color: var(--text-muted); font-size: 11px;" id="totalPacksOwnedLabel">Всего: 5</span>
+        </div>
+        <div class="pack-strip" id="packStrip"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INVENTORY -->
+    <section class="view" id="view-inventory">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Коллекция (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
+          <div class="section-sub">У каждого ранга свой потолок уровня (F до 10, UR до 100)</div>
+        </div>
+      </div>
+
+      <div class="controls-box">
+        <div class="search-row">
+          <input type="text" class="input-field" id="searchInput" placeholder="Поиск героини..." oninput="renderInventory()" />
+          <select class="select-field" id="sortSelect" onchange="renderInventory()">
+            <option value="rankDesc">Ранг (UR → F)</option>
+            <option value="powerDesc">Сила (макс)</option>
+            <option value="countDesc">Дубли (макс)</option>
+            <option value="ownedFirst">Сначала открытые</option>
+          </select>
+        </div>
+        <div class="chips-scroll" id="rankFilterChips"></div>
+      </div>
+
+      <div class="cards-grid" id="inventoryGrid"></div>
+    </section>
+
+    <!-- VIEW 3: UPGRADER -->
+    <section class="view" id="view-upgrader">
+      <div class="section-head">
+        <div>
+          <div class="section-title">🎰 Апгрейдер карт</div>
+          <div class="section-sub">Ставь дубли + монеты, чтобы выбить карту выше рангом. При проигрыше даётся XP.</div>
+        </div>
+      </div>
+
+      <div class="upgrader-stage">
+        <div class="wheel-wrap">
+          <svg class="wheel-svg" viewBox="0 0 180 180">
+            <circle class="wheel-track" cx="90" cy="90" r="76"></circle>
+            <circle class="wheel-chance" id="wheelChanceArc" cx="90" cy="90" r="76" stroke-dasharray="477.5" stroke-dashoffset="477.5"></circle>
+          </svg>
+          <div class="wheel-pointer-wrap" id="wheelPointerWrap"><div class="wheel-pointer"></div></div>
+          <div class="wheel-center">
+            <div class="wheel-pct" id="upgChanceText">0%</div>
+            <div class="wheel-sub" id="upgStatusText">Выбери карты</div>
+          </div>
+        </div>
+
+        <div class="upg-slots">
+          <div class="upg-slot-box" id="upgInputSlot">
+            <div style="font-size: 11px; color: var(--text-muted);">Ставка (0/5)</div>
+            <div style="font-size: 12px; font-weight: 800;">Выбери ниже</div>
+          </div>
+          <div style="font-size: 20px; font-weight: 900; color: var(--accent-pink);">➔</div>
+          <div class="upg-slot-box" id="upgTargetSlot">
+            <div style="font-size: 11px; color: var(--text-muted);">Цель</div>
+            <div style="font-size: 12px; font-weight: 800;">Выбери карту</div>
+          </div>
+        </div>
+
+        <div class="upg-boost-row">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;">
+            <span>🪙 Докинуть монет к шансу:</span>
+            <span style="color: var(--gold);" id="upgCoinBoostVal">0 🪙</span>
+          </div>
+          <input type="range" id="upgCoinSlider" min="0" max="100" value="0" step="1" oninput="updateUpgraderUI()" style="width: 100%; accent-color: var(--gold);" />
+        </div>
+
+        <div style="display: flex; gap: 8px; width: 100%;">
+          <button class="btn btn-secondary" style="flex: 0.4;" onclick="clearUpgrader()">Сброс</button>
+          <button class="btn btn-green" style="flex: 1;" id="upgSpinBtn" onclick="spinUpgrader()" disabled>🎲 Крутить Апгрейд</button>
+        </div>
+      </div>
+
+      <div class="upg-picker-tabs">
+        <button class="btn btn-sm btn-primary" id="upgTabMyBtn" onclick="setUpgPickerTab('my')">1. Мои карты (ставка)</button>
+        <button class="btn btn-sm btn-secondary" id="upgTabTargetBtn" onclick="setUpgPickerTab('target')">2. Желаемая карта</button>
+      </div>
+
+      <div class="upg-mini-grid" id="upgPickerGrid"></div>
+    </section>
+
+    <!-- VIEW 4: ARENA -->
+    <section class="view" id="view-arena">
+      <div class="section-head">
+        <div>
+          <div class="section-title">⚔️ Арена Героинь</div>
+          <div class="section-sub">Сражайся 3 на 3 за монеты, XP и бонусные паки</div>
+        </div>
+        <span class="stage-qty-pill" id="arenaEnergyPill">⚡ 5 / 5</span>
+      </div>
+
+      <div class="arena-hero">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12.5px; font-weight: 800; color: #fde047;">Твой сильнейший отряд (авто)</span>
+          <span style="font-size: 12px; font-weight: 900; color: #f472b6;" id="arenaSquadPower">⚔️ 0</span>
+        </div>
+        <div class="squad-row" id="arenaSquadRow"></div>
+      </div>
+
+      <div class="section-title" style="font-size: 14px;">Выбери соперника:</div>
+      <div class="opp-list" id="arenaOpponentsList"></div>
+    </section>
+
+    <!-- VIEW 5: PROFILE -->
+    <section class="view" id="view-profile">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" id="profTabMain" onclick="switchProfileTab('main')">👤 Профиль</button>
+        <button class="sub-tab-btn" id="profTabHof" onclick="switchProfileTab('hof')">👑 Топы</button>
+        <button class="sub-tab-btn" id="profTabAch" onclick="switchProfileTab('ach')">🏆 Ачивки</button>
+        <button class="sub-tab-btn" id="profTabStars" onclick="switchProfileTab('stars')">⭐ Stars</button>
+      </div>
+      <div id="profileSubContent"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="packs" onclick="switchTab('packs')"><span class="ico">🎁</span><span>Паки</span></button>
+    <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')"><span class="ico">🎴</span><span>Карты</span></button>
+    <button class="nav-btn" data-tab="upgrader" onclick="switchTab('upgrader')"><span class="ico">🎰</span><span>Апгрейд</span></button>
+    <button class="nav-btn" data-tab="arena" onclick="switchTab('arena')"><span class="ico">⚔️</span><span>Арена</span></button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>Профиль</span><span class="dot-badge" id="profNavDot" style="top:5px;right:14px;"></span></button>
+  </nav>
+
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="cardModal" onclick="if(event.target.id==='cardModal') hideModal('cardModal')"><div class="modal-card" id="cardModalContent"></div></div>
+  <div class="modal-backdrop" id="multiModal" onclick="if(event.target.id==='multiModal') hideModal('multiModal')"><div class="modal-card" id="multiModalContent"></div></div>
+  <div class="modal-backdrop" id="dailyModal" onclick="if(event.target.id==='dailyModal') hideModal('dailyModal')"><div class="modal-card" id="dailyModalContent"></div></div>
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') hideModal('settingsModal')"><div class="modal-card" id="settingsModalContent"></div></div>
+  <div class="modal-backdrop" id="cheatModal" onclick="if(event.target.id==='cheatModal') hideModal('cheatModal')"><div class="modal-card" id="cheatModalContent"></div></div>
+  <div class="modal-backdrop" id="battleModal"><div class="modal-card" id="battleModalContent"></div></div>
+
+  <script>
+    // =========================================================================
+    // 1. КОНФИГУРАЦИЯ РАНГОВ И ЦВЕТОВЫХ ПАЛИТР ПОД СГЕНЕРИРОВАННЫЕ ПАКИ
+    // =========================================================================
+    const RANK_KEYS = ['F', 'E', 'D', 'C', 'A', 'S', 'SS', 'SSS', 'UR'];
+
+    const RANKS = {
+      F:   { order: 1, name: 'F',   color: '#94a3b8', palette: ['#94a3b8', '#bae6fd', '#ffffff'], maxLvl: 10,  basePower: 100,    maxPower: 220,     incomeHr: 12,    maxIncomeHr: 24,    value: 100,    animTier: 'low'  },
+      E:   { order: 2, name: 'E',   color: '#34d399', palette: ['#10b981', '#6ee7b7', '#fcd34d'], maxLvl: 15,  basePower: 260,    maxPower: 600,     incomeHr: 30,    maxIncomeHr: 60,    value: 300,    animTier: 'low'  },
+      D:   { order: 3, name: 'D',   color: '#fb923c', palette: ['#f97316', '#fbbf24', '#fef08a'], maxLvl: 20,  basePower: 650,    maxPower: 1560,    incomeHr: 75,    maxIncomeHr: 150,   value: 900,    animTier: 'low'  },
+      C:   { order: 4, name: 'C',   color: '#a855f7', palette: ['#9333ea', '#e879f9', '#fbbf24'], maxLvl: 30,  basePower: 1600,   maxPower: 4000,    incomeHr: 180,   maxIncomeHr: 360,   value: 2700,   animTier: 'mid'  },
+      A:   { order: 5, name: 'A',   color: '#3b82f6', palette: ['#2563eb', '#60a5fa', '#fbbf24'], maxLvl: 40,  basePower: 4200,   maxPower: 10500,   incomeHr: 420,   maxIncomeHr: 840,   value: 8000,   animTier: 'mid'  },
+      S:   { order: 6, name: 'S',   color: '#facc15', palette: ['#facc15', '#22d3ee', '#ffffff'], maxLvl: 50,  basePower: 11000,  maxPower: 28600,   incomeHr: 1000,  maxIncomeHr: 2000,  value: 24000,  animTier: 'high' },
+      SS:  { order: 7, name: 'SS',  color: '#f472b6', palette: ['#ec4899', '#fbcfe8', '#fbbf24'], maxLvl: 60,  basePower: 30000,  maxPower: 81000,   incomeHr: 2400,  maxIncomeHr: 4800,  value: 70000,  animTier: 'high' },
+      SSS: { order: 8, name: 'SSS', color: '#38bdf8', palette: ['#38bdf8', '#e0f2fe', '#c084fc'], maxLvl: 80,  basePower: 85000,  maxPower: 238000,  incomeHr: 5800,  maxIncomeHr: 11600, value: 200000, animTier: 'high' },
+      UR:  { order: 9, name: 'UR',  color: '#22d3ee', palette: ['#22d3ee', '#fde047', '#f472b6', '#ffffff'], maxLvl: 100, basePower: 250000, maxPower: 750000, incomeHr: 15000, maxIncomeHr: 30000, value: 600000, animTier: 'ur' }
+    };
+
+    const PACKS = [
+      { id: 'F',   series: 'BASE TIER',    name: 'Пак F',   price: 150,    xp: 10,   oddsLabel: 'F 70% • E 22% • D 7% • C 1%',           weights: { F:70, E:22, D:7, C:1 } },
+      { id: 'E',   series: 'COMMON TIER',  name: 'Пак E',   price: 450,    xp: 25,   oddsLabel: 'F 22% • E 52% • D 20% • C 5% • A 1%',   weights: { F:22, E:52, D:20, C:5, A:1 } },
+      { id: 'D',   series: 'RARE TIER',    name: 'Пак D',   price: 1350,   xp: 60,   oddsLabel: 'E 22% • D 50% • C 20% • A 7% • S 1%',   weights: { E:22, D:50, C:20, A:7, S:1 } },
+      { id: 'C',   series: 'ELITE TIER',   name: 'Пак C',   price: 4000,   xp: 140,  oddsLabel: 'D 22% • C 50% • A 20% • S 7% • SS 1%',  weights: { D:22, C:50, A:20, S:7, SS:1 } },
+      { id: 'A',   series: 'EPIC TIER',    name: 'Пак A',   price: 12000,  xp: 300,  oddsLabel: 'C 24% • A 48% • S 20% • SS 7% • SSS 1%',weights: { C:24, A:48, S:20, SS:7, SSS:1 } },
+      { id: 'S',   series: 'LEGEND TIER',  name: 'Пак S',   price: 35000,  xp: 650,  oddsLabel: 'A 26% • S 48% • SS 19% • SSS 6% • UR 1%',weights: { A:26, S:48, SS:19, SSS:6, UR:1 } },
+      { id: 'SS',  series: 'MYTHIC TIER',  name: 'Пак SS',  price: 100000, xp: 1400, oddsLabel: 'S 28% • SS 48% • SSS 20% • UR 4%',      weights: { S:28, SS:48, SSS:20, UR:4 } },
+      { id: 'SSS', series: 'APEX TIER',    name: 'Пак SSS', price: 280000, xp: 3000, oddsLabel: 'SS 32% • SSS 52% • UR 16%',             weights: { SS:32, SSS:52, UR:16 } },
+      { id: 'UR',  series: 'DIVINE TIER',  name: 'Пак UR',  price: 750000, xp: 7000, oddsLabel: 'SSS 35% • UR 65%',                      weights: { SSS:35, UR:65 } }
+    ];
+
+    const DAILY_REWARDS = [
+      { day: 1, label: '+100 🪙',         coins: 100,  pack: null },
+      { day: 2, label: '1 Пак F',         coins: 0,    pack: 'F' },
+      { day: 3, label: '+250 🪙',         coins: 250,  pack: null },
+      { day: 4, label: '2 Пака F',        coins: 0,    pack: 'F', qty: 2 },
+      { day: 5, label: '+500 🪙',         coins: 500,  pack: null },
+      { day: 6, label: '1 Пак E',         coins: 0,    pack: 'E' },
+      { day: 7, label: '1 Пак D + 500🪙', coins: 500,  pack: 'D' }
+    ];
+
+    const HOF_RIVALS = [
+      { name: 'Kuro_Sama',    avatar: '🐉', level: 64, power: 1120000, unique: 27, coins: 1850000 },
+      { name: 'SakuraQueen',  avatar: '🌸', level: 52, power: 680000,  unique: 25, coins: 920000  },
+      { name: 'ZeroTwo_KZ',   avatar: '⚡', level: 41, power: 340000,  unique: 22, coins: 460000  },
+      { name: 'MikuVibe',     avatar: '🎧', level: 33, power: 145000,  unique: 19, coins: 210000  },
+      { name: 'GachaKing99',  avatar: '👑', level: 24, power: 58000,   unique: 16, coins: 95000   },
+      { name: 'Ayanami_Rei',  avatar: '❄️', level: 18, power: 21500,   unique: 13, coins: 42000   },
+      { name: 'NekoHunter',   avatar: '🐱', level: 12, power: 8400,    unique: 10, coins: 18500   },
+      { name: 'Tima_Dev',     avatar: '🔥', level: 8,  power: 3200,    unique: 7,  coins: 6800    },
+      { name: 'Senpai_777',   avatar: '🌙', level: 4,  power: 1150,    unique: 4,  coins: 1900    }
+    ];
+
+    const LEVEL_TITLES = [
+      "Искатель Искры", "Ученик Святилища", "Странник Сумерек", "Ловец Лепестков", "Хранитель Колоды",
+      "Новичок Гильдии", "Наблюдатель Звёзд", "Послушник Луны", "Следопыт Эфира", "Вестник Рассвета",
+      "Адепт Арканы", "Собиратель Осколков", "Страж Перекрёстка", "Заклинатель Бумаги", "Голос Ветра",
+      "Клинок Академии", "Ткач Иллюзий", "Хроникёр Судеб", "Искатель Реликвий", "Мастер Бронзовой Печати"
+    ];
+    function getLevelTitle(lvl) {
+      if (lvl <= LEVEL_TITLES.length) return LEVEL_TITLES[lvl - 1];
+      if (lvl < 50) return `Архонт ${lvl}-го круга`;
+      if (lvl < 90) return `Владыка Эфира ${lvl}`;
+      return 'Абсолютный Бог Коллекции';
+    }
+
+    const CARDS_DB = [
+      { id: 'f1', name: 'Мина Кото', title: 'Пляжная стажёрка', element: 'Прибой', rank: 'F', lore: 'Встречает гостей у берега с солнечной улыбкой.', imageUrl: '', style: { hair: '#fde047', eyes: '#38bdf8', bg1: '#0284c7', bg2: '#0f172a', outfit: '#f8fafc', accessory: 'ribbon' } },
+      { id: 'f2', name: 'Юки Сато', title: 'Читательница у моря', element: 'Волна', rank: 'F', lore: 'Читает летние романы под шелест прибоя.', imageUrl: '', style: { hair: '#cbd5e1', eyes: '#818cf8', bg1: '#334155', bg2: '#0f172a', outfit: '#e2e8f0', accessory: 'glasses' } },
+      { id: 'f3', name: 'Хана Мори', title: 'Хранительница ракушек', element: 'Песок', rank: 'F', lore: 'Собирает редкие ракушки на рассвете.', imageUrl: '', style: { hair: '#fcd34d', eyes: '#34d399', bg1: '#0369a1', bg2: '#0f172a', outfit: '#38bdf8', accessory: 'flower' } },
+      { id: 'e1', name: 'Рин Аоки', title: 'Хозяйка сада', element: 'Росток', rank: 'E', lore: 'Обожает прохладный арбуз и утреннее солнце.', imageUrl: '', style: { hair: '#34d399', eyes: '#fb7185', bg1: '#059669', bg2: '#090d16', outfit: '#10b981', accessory: 'flower' } },
+      { id: 'e2', name: 'Ноа Такахаси', title: 'Солнечная соня', element: 'Лето', rank: 'E', lore: 'Дремлет на воде под журчание ручья.', imageUrl: '', style: { hair: '#6ee7b7', eyes: '#f472b6', bg1: '#115e59', bg2: '#090d16', outfit: '#2dd4bf', accessory: 'cat' } },
+      { id: 'e3', name: 'Сора Исида', title: 'Цветочница беседки', element: 'Листва', rank: 'E', lore: 'Плетёт венки из полевых трав.', imageUrl: '', style: { hair: '#5eead4', eyes: '#38bdf8', bg1: '#047857', bg2: '#090d16', outfit: '#34d399', accessory: 'ribbon' } },
+      { id: 'd1', name: 'Аой Сиратори', title: 'Следопыт водопада', element: 'Каскад', rank: 'D', lore: 'Покоряет тропические лагуны.', imageUrl: '', style: { hair: '#fb923c', eyes: '#10b981', bg1: '#15803d', bg2: '#064e3b', outfit: '#ea580c', accessory: 'flower' } },
+      { id: 'd2', name: 'Мэй Фудзивара', title: 'Искательница джунглей', element: 'Лиана', rank: 'D', lore: 'Знает все скрытые тропы у водопада.', imageUrl: '', style: { hair: '#f97316', eyes: '#fbbf24', bg1: '#166534', bg2: '#052e16', outfit: '#16a34a', accessory: 'headphones' } },
+      { id: 'd3', name: 'Канаэ Ватанабэ', title: 'Дух ручья', element: 'Брызги', rank: 'D', lore: 'Там, где она проходит, распускаются цветы.', imageUrl: '', style: { hair: '#fdba74', eyes: '#22d3ee', bg1: '#0f766e', bg2: '#042f2e', outfit: '#f97316', accessory: 'ribbon' } },
+      { id: 'c1', name: 'Акира Куросава', title: 'Дива закатной террасы', element: 'Закат', rank: 'C', lore: 'Встречает сумерки с видом на горизонт.', imageUrl: '', style: { hair: '#a855f7', eyes: '#fbbf24', bg1: '#7e22ce', bg2: '#1e1b4b', outfit: '#c084fc', accessory: 'glasses' } },
+      { id: 'c2', name: 'Рэй Камисато', title: 'Гостья ночного бриза', element: 'Сумерки', rank: 'C', lore: 'Любит отражение неона в тёмной воде.', imageUrl: '', style: { hair: '#c084fc', eyes: '#22d3ee', bg1: '#6b21a8', bg2: '#090d16', outfit: '#a855f7', accessory: 'ribbon' } },
+      { id: 'c3', name: 'Юна Хосино', title: 'Звезда крыши', element: 'Аметист', rank: 'C', lore: 'Её шарф развевается на высоте небоскрёбов.', imageUrl: '', style: { hair: '#d8b4fe', eyes: '#f472b6', bg1: '#581c87', bg2: '#090d16', outfit: '#9333ea', accessory: 'cat' } },
+      { id: 'a1', name: 'Нацуми Кагура', title: 'Хранительница салюта', element: 'Салют', rank: 'A', lore: 'Запускает небесные огни над фестивалем.', imageUrl: '', style: { hair: '#78350f', eyes: '#38bdf8', bg1: '#1e1b4b', bg2: '#090d16', outfit: '#2563eb', accessory: 'ribbon' } },
+      { id: 'a2', name: 'Хотару Мидзуки', title: 'Леди фонариков', element: 'Искра', rank: 'A', lore: 'Несёт тёплый свет вдоль ночной набережной.', imageUrl: '', style: { hair: '#92400e', eyes: '#fbbf24', bg1: '#172554', bg2: '#090d16', outfit: '#1d4ed8', accessory: 'flower' } },
+      { id: 'a3', name: 'Сиори Такамура', title: 'Звезда мацури', element: 'Полночь', rank: 'A', lore: 'Под залпы салюта её танец завораживает.', imageUrl: '', style: { hair: '#b45309', eyes: '#f472b6', bg1: '#312e81', bg2: '#090d16', outfit: '#3b82f6', accessory: 'cat' } },
+      { id: 's1', name: 'Сакура Химено', title: 'Королева неона', element: 'Неон', rank: 'S', lore: 'Сияет ярче витрин ночного мегаполиса.', imageUrl: '', style: { hair: '#fde047', eyes: '#22d3ee', bg1: '#78350f', bg2: '#1e1b4b', outfit: '#eab308', accessory: 'glasses' } },
+      { id: 's2', name: 'Миюки Татибана', title: 'Кибер-дива ночи', element: 'Золото', rank: 'S', lore: 'Сочетает блеск золота и футуризм.', imageUrl: '', style: { hair: '#facc15', eyes: '#f472b6', bg1: '#854d0e', bg2: '#0f172a', outfit: '#f59e0b', accessory: 'crown' } },
+      { id: 's3', name: 'Элис Вальдштейн', title: 'Владычица клуба', element: 'Импульс', rank: 'S', lore: 'Управляет ритмом ночи одним взглядом.', imageUrl: '', style: { hair: '#fef08a', eyes: '#38bdf8', bg1: '#713f12', bg2: '#13071c', outfit: '#d97706', accessory: 'headphones' } },
+      { id: 'ss1', name: 'Аврора Солярис', title: 'Жрица источников', element: 'Сакура', rank: 'SS', lore: 'Купается в лепестках цветущей сакуры.', imageUrl: '', style: { hair: '#f43f5e', eyes: '#fbbf24', bg1: '#be185d', bg2: '#4c0519', outfit: '#fbcfe8', accessory: 'cat' } },
+      { id: 'ss2', name: 'Кицунэ Тамамо', title: 'Лисица сада', element: 'Цветение', rank: 'SS', lore: 'Её ушки сияют в розовом тумане.', imageUrl: '', style: { hair: '#fb7185', eyes: '#facc15', bg1: '#9d174d', bg2: '#13071c', outfit: '#f472b6', accessory: 'cat' } },
+      { id: 'ss3', name: 'Селестия Вейл', title: 'Хранительница пара', element: 'Лотос', rank: 'SS', lore: 'Приумножает доход всей коллекции.', imageUrl: '', style: { hair: '#fda4af', eyes: '#38bdf8', bg1: '#831843', bg2: '#13071c', outfit: '#ec4899', accessory: 'flower' } },
+      { id: 'sss1', name: 'Лилит Астра', title: 'Княжна льда', element: 'Кристалл', rank: 'SSS', lore: 'Повелительница северного сияния.', imageUrl: '', style: { hair: '#e0f2fe', eyes: '#38bdf8', bg1: '#0369a1', bg2: '#312e81', outfit: '#38bdf8', accessory: 'crown' } },
+      { id: 'sss2', name: 'Фрейя Вальхалла', title: 'Аврора льда', element: 'Аврора', rank: 'SSS', lore: 'Окружена парящими самоцветами.', imageUrl: '', style: { hair: '#bae6fd', eyes: '#c084fc', bg1: '#1d4ed8', bg2: '#1e1b4b', outfit: '#60a5fa', accessory: 'crown' } },
+      { id: 'sss3', name: 'Аматэрасу Мико', title: 'Дева зимы', element: 'Иней', rank: 'SSS', lore: 'Превращает свет в кристаллы.', imageUrl: '', style: { hair: '#f0f9ff', eyes: '#22d3ee', bg1: '#0284c7', bg2: '#0f172a', outfit: '#7dd3fc', accessory: 'horns' } },
+      { id: 'ur1', name: 'Люмина Этернити', title: 'Богиня чертога', element: 'Божество', rank: 'UR', lore: 'Крылатая богиня абсолютного света.', imageUrl: '', style: { hair: '#fef08a', eyes: '#f59e0b', bg1: '#b45309', bg2: '#451a03', outfit: '#fef9c3', accessory: 'crown' } },
+      { id: 'ur2', name: 'Нексус Омега', title: 'Серафим свода', element: 'Сияние', rank: 'UR', lore: 'Воплощение небесного величия.', imageUrl: '', style: { hair: '#fde047', eyes: '#22d3ee', bg1: '#92400e', bg2: '#1e1035', outfit: '#fde68a', accessory: 'crown' } },
+      { id: 'ur3', name: 'Серафина Генезис', title: 'Богиня паков', element: 'Абсолют', rank: 'UR', lore: 'Вершина коллекции и боевой мощи.', imageUrl: '', style: { hair: '#fef3c7', eyes: '#ec4899', bg1: '#d97706', bg2: '#1e1035', outfit: '#ffffff', accessory: 'crown' } }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'p_1',   type: 'packs', target: 1,   title: 'Первый шаг',        desc: 'Открой 1 пак',          coins: 100,   pack: null },
+      { id: 'p_15',  type: 'packs', target: 15,  title: 'Коллекционер',      desc: 'Открой 15 паков',       coins: 350,   pack: 'E' },
+      { id: 'p_50',  type: 'packs', target: 50,  title: 'Азартный игрок',    desc: 'Открой 50 паков',       coins: 1200,  pack: 'D' },
+      { id: 'p_150', type: 'packs', target: 150, title: 'Мастер гачи',       desc: 'Открой 150 паков',      coins: 5000,  pack: 'C' },
+      { id: 'b_1',   type: 'wins',  target: 1,   title: 'Первая кровь',      desc: 'Выиграй 1 бой на Арене',coins: 150,   pack: null },
+      { id: 'b_15',  type: 'wins',  target: 15,  title: 'Гладиатор',         desc: 'Выиграй 15 боёв',       coins: 900,   pack: 'D' },
+      { id: 'u_1',   type: 'upg',   target: 1,   title: 'Счастливчик',       desc: 'Выиграй 1 апгрейд',     coins: 300,   pack: 'E' },
+      { id: 'u_10',  type: 'upg',   target: 10,  title: 'Король казино',     desc: 'Выиграй 10 апгрейдов',  coins: 3500,  pack: 'C' }
+    ];
+
+    const STARS_OFFERS = [
+      { id: 'st_1', title: 'Стартовый набор', desc: '2 пака D + 1 пак C + 1 500 🪙', stars: 25, coins: 1500, packs: { D: 2, C: 1 } },
+      { id: 'st_2', title: 'Сундук Неона',    desc: '2 пака A + 1 пак S + 8 000 🪙', stars: 99, coins: 8000, packs: { A: 2, S: 1 } },
+      { id: 'st_3', title: 'Корона Богини',   desc: '1 пак UR + 2 пака SS + 45 000 🪙', stars: 499, coins: 45000, packs: { UR: 1, SS: 2 } }
+    ];
+
+    // =========================================================================
+    // 2. ЗВУКОВОЙ ДВИЖОК С РАЗДЕЛЬНЫМИ НАСТРОЙКАМИ
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur = 0.08, type = 'sine', vol = 0.12, delay = 0, isPackSfx = false) {
+        if (isPackSfx ? !state.settings.packSounds : !state.settings.uiSounds) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      click() { this.tone(520, 0.04, 'triangle', 0.08); },
+      coin()  { this.tone(880, 0.07, 'sine', 0.1); this.tone(1320, 0.12, 'sine', 0.1, 0.06); },
+      tick()  { this.tone(680, 0.025, 'square', 0.04); },
+      win()   { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.13, i * 0.07)); },
+      lose()  { [320, 260, 190].forEach((f, i) => this.tone(f, 0.16, 'sawtooth', 0.08, i * 0.09)); },
+      hit()   { this.tone(140, 0.09, 'sawtooth', 0.12); },
+      // Специальные звуки открытия паков (управляются отдельной настройкой packSounds)
+      packCharge() {
+        [220, 290, 380, 500, 660].forEach((f, i) => this.tone(f, 0.14, 'sine', 0.09, i * 0.13, true));
+      },
+      packPop(tier) {
+        this.tone(180, 0.14, 'triangle', 0.16, 0, true);
+        if (tier === 'ur') {
+          [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.15, 0.05 + i * 0.07, true));
+        } else if (tier === 'high') {
+          [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.14, 0.05 + i * 0.07, true));
+        } else {
+          [440, 587, 740].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.12, 0.04 + i * 0.06, true));
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. СОСТОЯНИЕ ИГРЫ И НАСТРОЙКИ
+    // =========================================================================
+    const STORAGE_KEY = 'waifu_gacha_tma_v10_packs_settings';
+
+    function defaultState() {
+      return {
+        coins: 0,
+        starsSpent: 0,
+        xp: 0,
+        level: 1,
+        settings: {
+          packAnimation: true,
+          packSounds: true,
+          uiSounds: true
+        },
+        owned: {},
+        cardLevels: {},
+        packInventory: { F: 5, E: 0, D: 0, C: 0, A: 0, S: 0, SS: 0, SSS: 0, UR: 0 },
+        selectedPackId: 'F',
+        activeTab: 'packs',
+        profileTab: 'main',
+        hofCategory: 'power',
+        filterRank: 'ALL',
+        lastTickAt: Date.now(),
+        accumulatedCoins: 0,
+        daily: { streak: 0, lastClaimDate: null },
+        arena: { energy: 5, maxEnergy: 5, lastEnergyAt: Date.now(), wins: 0, losses: 0 },
+        claimedAchievements: {},
+        stats: { packsOpened: 0, totalDrops: 0, upgWins: 0, upgLosses: 0 }
+      };
+    }
+
+    let state = loadState();
+    let isBusy = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const b = defaultState();
+        return {
+          ...b, ...p,
+          settings: { ...b.settings, ...(p.settings || {}) },
+          packInventory: { ...b.packInventory, ...(p.packInventory || {}) },
+          cardLevels: { ...(p.cardLevels || {}) },
+          daily: { ...b.daily, ...(p.daily || {}) },
+          arena: { ...b.arena, ...(p.arena || {}) },
+          stats: { ...b.stats, ...(p.stats || {}) }
+        };
+      } catch { return defaultState(); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    function haptic(type = 'light') {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (['success', 'warning', 'error'].includes(type)) tg.HapticFeedback.notificationOccurred(type);
+        else tg.HapticFeedback.impactOccurred(type);
+      } catch {}
+    }
+
+    // =========================================================================
+    // 4. RPG-ФОРМУЛЫ С ПОТОЛКОМ РАНГОВ
+    // =========================================================================
+    function formatNum(n) { return Math.floor(n).toLocaleString('ru-RU'); }
+
+    function getCardLevel(cardId) {
+      const card = CARDS_DB.find(c => c.id === cardId);
+      const maxL = card ? RANKS[card.rank].maxLvl : 10;
+      return Math.min(maxL, state.cardLevels[cardId] || 1);
+    }
+
+    function getCardPower(card, customLvl = null) {
+      const r = RANKS[card.rank];
+      const lvl = Math.min(r.maxLvl, customLvl ?? getCardLevel(card.id));
+      if (r.maxLvl <= 1) return r.basePower;
+      const progress = (lvl - 1) / (r.maxLvl - 1);
+      return Math.round(r.basePower + (r.maxPower - r.basePower) * Math.pow(progress, 1.15));
+    }
+
+    function getCardIncomeHr(card, customLvl = null) {
+      const r = RANKS[card.rank];
+      const lvl = Math.min(r.maxLvl, customLvl ?? getCardLevel(card.id));
+      if (r.maxLvl <= 1) return r.incomeHr;
+      const progress = (lvl - 1) / (r.maxLvl - 1);
+      return Math.round(r.incomeHr + (r.maxIncomeHr - r.incomeHr) * progress);
+    }
+
+    function getCardUpgradeCost(card) {
+      const r = RANKS[card.rank];
+      const lvl = getCardLevel(card.id);
+      if (lvl >= r.maxLvl) return { maxed: true, copiesNeeded: 0, coinsNeeded: 0 };
+      const copiesNeeded = Math.min(5, 1 + Math.floor((lvl - 1) / 5));
+      const coinsNeeded = Math.round(r.value * (0.25 + (lvl - 1) * 0.12));
+      return { maxed: false, copiesNeeded, coinsNeeded };
+    }
+
+    function getUniqueCount() { return Object.keys(state.owned).filter(id => state.owned[id] > 0).length; }
+
+    function getIncomePerHour() {
+      let sum = 0;
+      for (const card of CARDS_DB) {
+        if ((state.owned[card.id] || 0) > 0) sum += getCardIncomeHr(card);
+      }
+      if (sum === 0) return 0;
+      return Math.round(sum * (1 + Math.floor(getUniqueCount() / 4) * 0.05 + (state.level - 1) * 0.01));
+    }
+
+    function processPassiveIncome() {
+      const now = Date.now();
+      const elapsedHrs = Math.max(0, now - (state.lastTickAt || now)) / 3600000;
+      state.lastTickAt = now;
+
+      const energyElapsed = Math.floor((now - (state.arena.lastEnergyAt || now)) / (20 * 60000));
+      if (energyElapsed > 0) {
+        state.arena.energy = Math.min(state.arena.maxEnergy, state.arena.energy + energyElapsed);
+        state.arena.lastEnergyAt = now;
+      }
+
+      const rateHr = getIncomePerHour();
+      if (rateHr <= 0) return;
+      state.accumulatedCoins = Math.min(rateHr * 6, (state.accumulatedCoins || 0) + elapsedHrs * rateHr);
+    }
+
+    function getTopSquad() {
+      return CARDS_DB.filter(c => (state.owned[c.id] || 0) > 0).sort((a, b) => getCardPower(b) - getCardPower(a)).slice(0, 3);
+    }
+    function getSquadPower() { return getTopSquad().reduce((s, c) => s + getCardPower(c), 0); }
+    function getXpForNextLevel(lvl) { return Math.round(120 * Math.pow(1.12, lvl - 1)); }
+
+    function addXP(amount) {
+      state.xp += amount;
+      let up = false;
+      while (state.level < 100 && state.xp >= getXpForNextLevel(state.level)) {
+        state.xp -= getXpForNextLevel(state.level);
+        state.level += 1;
+        state.arena.energy = state.arena.maxEnergy;
+        up = true;
+      }
+      if (up) {
+        SoundFX.win(); haptic('success');
+        showToast(`👑 Уровень ${state.level}: «${getLevelTitle(state.level)}»!`);
+      }
+    }
+
+    // =========================================================================
+    // 5. ВИЗУАЛ: PNG ПАКОВ ИЗ ПАПКИ packs/ + SVG КАРТ
+    // =========================================================================
+    function renderPackVisual(pack) {
+      const ri = RANKS[pack.id];
+      const file = `packs/${pack.id.toLowerCase()}.png`;
+      return `
+        <img class="pack-png-img" src="${file}" alt="${pack.name}"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="pack-fallback-box" style="display:none; --pack-glow:${ri.color};">
+          <div class="min-pack-top-tag">BOOSTER PACK</div>
+          <div class="min-pack-emblem" style="--pack-glow:${ri.color};">
+            <span class="min-pack-letter" style="--pack-glow:${ri.color};">${pack.id}</span>
+          </div>
+          <div style="font-size:10px;font-weight:800;color:#e2e8f0;">${pack.series}</div>
+        </div>
+      `;
+    }
+
+    const svgCache = new Map();
+    function getAnimeGirlSVG(key, st) {
+      if (svgCache.has(key)) return svgCache.get(key);
+      const uid = 'a_' + key.replace(/[^a-zA-Z0-9]/g, '_');
+      const { hair, eyes, bg1, bg2, outfit, accessory } = st;
+      let acc = '';
+      if (accessory === 'cat') acc = `<polygon points="62,64 72,34 88,56" fill="${hair}"/><polygon points="138,64 128,34 112,56" fill="${hair}"/>`;
+      else if (accessory === 'crown') acc = `<polygon points="76,46 85,22 100,38 115,22 124,46" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>`;
+      else if (accessory === 'flower') acc = `<circle cx="132" cy="58" r="8" fill="#f472b6"/><circle cx="132" cy="58" r="3.5" fill="#fde047"/>`;
+      else if (accessory === 'ribbon') acc = `<polygon points="124,52 140,42 136,58" fill="#fb7185"/><circle cx="125" cy="54" r="3.5" fill="#fff"/>`;
+      else if (accessory === 'horns') acc = `<path d="M68,62 Q52,36 66,24 Q74,42 80,56 Z" fill="#f43f5e"/><path d="M132,62 Q148,36 134,24 Q126,42 120,56 Z" fill="#f43f5e"/>`;
+
+      const svg = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="200" height="200" fill="url(#${uid})"/>
+        <path d="M54,84 C46,130 48,172 64,196 L136,196 C152,172 154,130 146,84 C142,44 58,44 54,84 Z" fill="${hair}"/>
+        <path d="M52,200 C56,164 74,152 100,152 C126,152 144,164 148,200 Z" fill="${outfit}"/>
+        <rect x="91" y="130" width="18" height="26" rx="7" fill="#fde2d2"/>
+        <path d="M68,84 C68,118 82,136 100,136 C118,136 132,118 132,84 C132,58 68,58 68,84 Z" fill="#ffece0"/>
+        <ellipse cx="84" cy="91" rx="7" ry="8.5" fill="#111827"/><ellipse cx="84" cy="92" rx="5.5" ry="6.8" fill="${eyes}"/><circle cx="81.5" cy="88" r="2.5" fill="#fff"/>
+        <ellipse cx="116" cy="91" rx="7" ry="8.5" fill="#111827"/><ellipse cx="116" cy="92" rx="5.5" ry="6.8" fill="${eyes}"/><circle cx="113.5" cy="88" r="2.5" fill="#fff"/>
+        <path d="M95,115 Q100,120 105,115" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M64,84 C64,46 136,46 136,84 C128,68 118,64 112,84 C106,66 96,66 90,85 C83,66 73,68 64,84 Z" fill="${hair}"/>
+        ${acc}
+      </svg>`;
+      svgCache.set(key, svg);
+      return svg;
+    }
+
+    function renderCardVisual(card) {
+      return card.imageUrl ? `<img src="${card.imageUrl}" alt="${card.name}"/>` : getAnimeGirlSVG('c_' + card.id, card.style);
+    }
+
+    // =========================================================================
+    // 6. НАСТРОЙКИ ИГРЫ (МОДАЛКА)
+    // =========================================================================
+    function openSettingsModal() {
+      SoundFX.click();
+      document.getElementById('settingsModalContent').innerHTML = `
+        <div style="font-size:16px;font-weight:900;">⚙️ Настройки игры</div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13px;font-weight:800;">✨ Анимация открытия паков</div>
+              <div style="font-size:11px;color:var(--text-muted);">Отключи для мгновенного открытия</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${state.settings.packAnimation ? 'checked' : ''} onchange="toggleSetting('packAnimation', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13px;font-weight:800;">🎵 Звуки открытия паков</div>
+              <div style="font-size:11px;color:var(--text-muted);">Зарядка, вспышка и фанфары дропа</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${state.settings.packSounds ? 'checked' : ''} onchange="toggleSetting('packSounds', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13px;font-weight:800;">🔊 Звуки интерфейса и боёв</div>
+              <div style="font-size:11px;color:var(--text-muted);">Клики, монеты, колесо, Арена</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${state.settings.uiSounds ? 'checked' : ''} onchange="toggleSetting('uiSounds', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>
+      `;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function toggleSetting(key, val) {
+      state.settings[key] = val;
+      saveState();
+      if (val) SoundFX.click();
+    }
+
+    // =========================================================================
+    // ВРЕМЕННАЯ ПАНЕЛЬ ЧИТОВ ДЛЯ ТЕСТОВ (удали перед релизом!)
+    // =========================================================================
+    function openCheatModal() {
+      SoundFX.click();
+      document.getElementById('cheatModalContent').innerHTML = `
+        <div style="font-size:16px;font-weight:900;color:var(--gold);">🛠️ Панель читов (DEV)</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Временная панель для быстрого теста экономики, паков и Арены.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+          <button class="btn btn-gold" style="width:100%;" onclick="applyCheat('coins100k')">🪙 +100 000 монет</button>
+          <button class="btn btn-gold" style="width:100%;" onclick="applyCheat('coins1m')">💰 +1 000 000 монет</button>
+          <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('packs5')">🎁 +5 паков КАЖДОГО ранга (F → UR)</button>
+          <button class="btn btn-green" style="width:100%;" onclick="applyCheat('xp5k')">👑 +5 000 XP + Энергия Арены</button>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('cheatModal')">Закрыть</button>
+      `;
+      document.getElementById('cheatModal').classList.add('open');
+    }
+
+    function applyCheat(type) {
+      if (type === 'coins100k') {
+        state.coins += 100000;
+        showToast('🛠️ +100 000 🪙 начислено!');
+      } else if (type === 'coins1m') {
+        state.coins += 1000000;
+        showToast('🛠️ +1 000 000 🪙 начислено!');
+      } else if (type === 'packs5') {
+        for (const r of RANK_KEYS) state.packInventory[r] = (state.packInventory[r] || 0) + 5;
+        showToast('🛠️ +5 паков всех рангов в инвентарь!');
+      } else if (type === 'xp5k') {
+        addXP(5000);
+        state.arena.energy = state.arena.maxEnergy;
+        showToast('🛠️ +5 000 XP и полная энергия Арены!');
+      }
+      SoundFX.coin();
+      haptic('success');
+      saveState();
+      renderActiveView();
+    }
+
+    // =========================================================================
+    // 7. ПАКИ И ПРОКАЧАННАЯ АНИМАЦИЯ ОТКРЫТИЯ В ЦВЕТАХ ПАКОВ
+    // =========================================================================
+    function rollRank(weights) {
+      const entries = Object.entries(weights).filter(([, w]) => w > 0);
+      const total = entries.reduce((a, [, w]) => a + w, 0);
+      let r = Math.random() * total;
+      for (const [rank, w] of entries) { if (r < w) return rank; r -= w; }
+      return entries[0][0];
+    }
+
+    function buySelectedPack(qty = 1) {
+      if (isBusy) return;
+      const pack = PACKS.find(p => p.id === state.selectedPackId);
+      const totalCost = pack.price * qty;
+      if (state.coins < totalCost) {
+        SoundFX.lose(); haptic('error');
+        showToast(`Нужно ${formatNum(totalCost)} 🪙!`);
+        return;
+      }
+      state.coins -= totalCost;
+      state.packInventory[pack.id] = (state.packInventory[pack.id] || 0) + qty;
+      SoundFX.coin(); haptic('medium');
+      showToast(`Куплено: ${qty} шт. (${pack.name})`);
+      saveState(); renderActiveView();
+    }
+
+    function handleStagePackClick() {
+      const qty = state.packInventory[state.selectedPackId] || 0;
+      if (qty > 0) openPacks(1); else buySelectedPack(1);
+    }
+
+    function openPacks(count) {
+      if (isBusy) return;
+      const pack = PACKS.find(p => p.id === state.selectedPackId);
+      const have = state.packInventory[pack.id] || 0;
+      if (have <= 0) { haptic('warning'); showToast('Нет паков в наличии!'); return; }
+
+      const toOpen = Math.min(count, have);
+      state.packInventory[pack.id] -= toOpen;
+
+      const drops = [];
+      for (let i = 0; i < toOpen; i++) {
+        const rank = rollRank(pack.weights);
+        const pool = CARDS_DB.filter(c => c.rank === rank);
+        const card = pool[Math.floor(Math.random() * pool.length)];
+        const isNew = !(state.owned[card.id] > 0);
+        state.owned[card.id] = (state.owned[card.id] || 0) + 1;
+        drops.push({ card, isNew });
+      }
+
+      state.stats.packsOpened += toOpen;
+      state.stats.totalDrops += toOpen;
+      addXP(pack.xp * toOpen);
+      saveState();
+
+      // Если отключена анимация открытия — показываем мгновенный результат
+      if (!state.settings.packAnimation) {
+        drops.sort((a, b) => RANKS[b.card.rank].order - RANKS[a.card.rank].order);
+        SoundFX.packPop(RANKS[drops[0].card.rank].animTier);
+        haptic('success');
+        if (toOpen === 1) {
+          const d = drops[0];
+          showToast(`🎴 [${d.card.rank}] ${d.card.name} ${d.isNew ? '(НОВАЯ!)' : '(Дубль)'}`);
+        } else {
+          showMultiOpenModal(pack, drops);
+        }
+        renderActiveView();
+        return;
+      }
+
+      if (toOpen === 1) {
+        playSingleOpenAnimation(pack, drops[0]);
+      } else {
+        drops.sort((a, b) => RANKS[b.card.rank].order - RANKS[a.card.rank].order);
+        SoundFX.packPop(RANKS[drops[0].card.rank].animTier);
+        haptic('success');
+        showMultiOpenModal(pack, drops);
+        renderActiveView();
+      }
+    }
+
+    function spawnOpeningParticles(count, colors) {
+      const container = document.getElementById('openingParticles');
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 90 + Math.random() * 155;
+        const dot = document.createElement('div');
+        dot.className = 'spark-dot';
+        dot.style.setProperty('--tx', Math.round(Math.cos(angle) * dist) + 'px');
+        dot.style.setProperty('--ty', Math.round(Math.sin(angle) * dist) + 'px');
+        dot.style.setProperty('--sz', (6 + Math.random() * 8).toFixed(1) + 'px');
+        dot.style.setProperty('--sp-color', colors[i % colors.length]);
+        dot.style.setProperty('--dur', (0.85 + Math.random() * 0.45).toFixed(2) + 's');
+        container.appendChild(dot);
+      }
+    }
+
+    function playSingleOpenAnimation(pack, drop) {
+      isBusy = true;
+      const overlay = document.getElementById('openingOverlay');
+      const rays = document.getElementById('openingRays');
+      const burst = document.getElementById('openingBurst');
+      const ring = document.getElementById('openingRing');
+      const particles = document.getElementById('openingParticles');
+      const hypeTag = document.getElementById('openingHypeTag');
+      const cloneWrap = document.getElementById('openingPackClone');
+      const stage = document.getElementById('revealCardStage');
+
+      const rInfo = RANKS[drop.card.rank];
+      const pInfo = RANKS[pack.id];
+      const tier = rInfo.animTier;
+
+      overlay.classList.remove('screen-shake');
+      overlay.style.setProperty('--ov-bg', `${pInfo.color}30`);
+      rays.className = 'opening-rays';
+      burst.className = 'opening-burst';
+      ring.className = 'opening-ring';
+      particles.innerHTML = '';
+      hypeTag.style.display = 'none';
+      hypeTag.className = 'opening-hype-tag';
+      stage.className = 'reveal-card-stage';
+      stage.innerHTML = '';
+
+      if (tier === 'ur') {
+        hypeTag.textContent = '✦ БОЖЕСТВЕННЫЙ ДРОП UR ✦';
+        hypeTag.classList.add('ur-tag');
+        hypeTag.style.display = 'inline-block';
+      } else if (tier === 'high' || tier === 'mid') {
+        hypeTag.textContent = `★ РАНГ ${drop.card.rank} ★`;
+        hypeTag.style.setProperty('--tag-color', rInfo.color);
+        hypeTag.style.display = 'inline-block';
+      }
+
+      cloneWrap.innerHTML = `
+        <div class="pack-foil charge-anim" style="--pack-glow:${pInfo.color};">
+          ${renderPackVisual(pack)}
+        </div>`;
+      overlay.classList.add('active');
+      SoundFX.packCharge();
+      haptic(tier === 'ur' || tier === 'high' ? 'heavy' : 'medium');
+
+      setTimeout(() => {
+        cloneWrap.innerHTML = '';
+        overlay.style.setProperty('--ov-bg', `${rInfo.color}38`);
+        burst.style.setProperty('--burst-color', rInfo.color);
+        burst.classList.add('flash');
+
+        ring.style.setProperty('--ring-color', rInfo.color);
+        ring.classList.add('expand');
+
+        if (tier === 'ur' || tier === 'high') {
+          overlay.classList.add('screen-shake');
+          rays.style.setProperty('--rays-color', `${rInfo.color}48`);
+          rays.classList.add('spin');
+        }
+
+        const pCount = tier === 'ur' ? 36 : (tier === 'high' ? 24 : (tier === 'mid' ? 14 : 8));
+        spawnOpeningParticles(pCount, rInfo.palette);
+        SoundFX.packPop(tier);
+        haptic('success');
+
+        stage.style.setProperty('--rank-color', rInfo.color);
+        stage.innerHTML = `
+          <div class="reveal-card-body ${tier === 'ur' ? 'ur-holo' : ''}">
+            <div class="reveal-card-art">
+              ${renderCardVisual(drop.card)}
+              <span class="rank-pill" style="background:${rInfo.color};font-size:13px;">${drop.card.rank}</span>
+              <span class="count-pill">+${pack.xp} XP</span>
+            </div>
+            <div class="reveal-card-footer">
+              <div style="font-size:15px;font-weight:900;">${drop.card.name}</div>
+              <div style="font-size:11px;color:${drop.isNew ? '#34d399' : '#fbbf24'};font-weight:700;margin-top:2px;">
+                ${drop.isNew ? `Новая! ⚔️${formatNum(rInfo.basePower)} • Макс LVL ${rInfo.maxLvl}` : 'Дубль! Для Прокачки или Апгрейдера'}
+              </div>
+            </div>
+          </div>`;
+        stage.classList.add('show');
+      }, 820);
+
+      setTimeout(() => {
+        overlay.classList.remove('active', 'screen-shake');
+        rays.className = 'opening-rays';
+        particles.innerHTML = '';
+        isBusy = false;
+        renderActiveView();
+      }, tier === 'ur' ? 2550 : 2100);
+    }
+
+    function showMultiOpenModal(pack, drops) {
+      const box = document.getElementById('multiModalContent');
+      box.innerHTML = `
+        <div style="font-size:15px;font-weight:900;">🎉 Открыто ${drops.length} паков (${pack.id})</div>
+        <div style="font-size:11.5px;color:#a7f3d0;font-weight:700;">Получено +${formatNum(pack.xp * drops.length)} XP</div>
+        <div class="multi-drop-grid">
+          ${drops.map(d => {
+            const ri = RANKS[d.card.rank];
+            return `
+              <div class="multi-drop-item" style="border-color:${ri.color};">
+                <div class="multi-drop-art">${renderCardVisual(d.card)}</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:11px;font-weight:900;color:${ri.color};">[${d.card.rank}] ${d.card.name}</div>
+                  <div style="font-size:10px;color:${d.isNew ? '#34d399' : '#939ec2'};">${d.isNew ? '✨ НОВАЯ' : 'Дубль'}</div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="hideModal('multiModal')">Забрать всё</button>
+      `;
+      document.getElementById('multiModal').classList.add('open');
+    }
+
+    // =========================================================================
+    // 8. ПРОКАЧКА КАРТ, АПГРЕЙДЕР, АРЕНА, ЕЖЕДНЕВКА, ЗАЛ СЛАВЫ
+    // =========================================================================
+    function openCardModal(cardId) {
+      const card = CARDS_DB.find(c => c.id === cardId);
+      if (!card) return;
+      const count = state.owned[card.id] || 0;
+      if (count <= 0) { showToast('Сначала выбей эту героиню из паков!'); return; }
+
+      SoundFX.click();
+      const ri = RANKS[card.rank];
+      const lvl = getCardLevel(card.id);
+      const power = getCardPower(card);
+      const nextPower = lvl < ri.maxLvl ? getCardPower(card, lvl + 1) : power;
+      const inc = getCardIncomeHr(card);
+      const dupsAvailable = count - 1;
+      const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
+      const canUpgrade = !maxed && dupsAvailable >= copiesNeeded && state.coins >= coinsNeeded;
+
+      document.getElementById('cardModalContent').innerHTML = `
+        <div style="font-size:11px;font-weight:800;color:#c4b5fd;">УРОВЕНЬ ${lvl} / ${ri.maxLvl} • ДУБЛЕЙ: ${dupsAvailable}</div>
+        <div class="modal-art" style="border-color:${ri.color};">${renderCardVisual(card)}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="padding:3px 9px;border-radius:8px;font-weight:900;font-size:12px;color:#080b14;background:${ri.color};">${card.rank}</span>
+          <span style="font-size:17px;font-weight:800;">${card.name}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);">${card.title} • Потолок силы: ⚔️ ${formatNum(ri.maxPower)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+          <div class="stat-box"><span class="stat-box-label">Боевая сила</span><span class="stat-box-val" style="color:#f472b6;">⚔️ ${formatNum(power)}</span></div>
+          <div class="stat-box"><span class="stat-box-label">Доход / час</span><span class="stat-box-val" style="color:var(--gold);">⚡ ${formatNum(inc)} 🪙</span></div>
+        </div>
+        <div style="width:100%;background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+          ${maxed
+            ? `<div style="font-size:12px;font-weight:900;color:var(--gold);">👑 МАКСИМАЛЬНЫЙ УРОВЕНЬ РАНГА ${card.rank}!</div>
+               <div style="font-size:11px;color:var(--text-muted);">Лишние дубли используй в Апгрейдере.</div>`
+            : `<div style="font-size:11.5px;font-weight:800;">Прокачка до LVL ${lvl + 1} (⚔️ ${formatNum(power)} → ${formatNum(nextPower)})</div>
+               <div style="font-size:11px;color:var(--text-muted);">Цена: <b>${copiesNeeded} дубл.</b> (есть ${dupsAvailable}) + <b>${formatNum(coinsNeeded)} 🪙</b></div>
+               <button class="btn btn-green" style="width:100%;" ${canUpgrade ? '' : 'disabled'} onclick="upgradeCardLevel('${card.id}')">⬆️ Прокачать героиню</button>`
+          }
+        </div>
+        <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('cardModal')">Закрыть</button>
+      `;
+      document.getElementById('cardModal').classList.add('open');
+    }
+
+    function upgradeCardLevel(cardId) {
+      const card = CARDS_DB.find(c => c.id === cardId);
+      const dups = (state.owned[cardId] || 0) - 1;
+      const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
+      if (maxed || dups < copiesNeeded || state.coins < coinsNeeded) return;
+
+      state.owned[cardId] -= copiesNeeded;
+      state.coins -= coinsNeeded;
+      state.cardLevels[cardId] = getCardLevel(cardId) + 1;
+      addXP(20 * RANKS[card.rank].order);
+      SoundFX.win(); haptic('success');
+      showToast(`⬆️ ${card.name} повышена до LVL ${state.cardLevels[cardId]}!`);
+      saveState(); openCardModal(cardId); renderActiveView();
+    }
+
+    let upgSelectedInputs = [], upgTargetId = null, upgPickerTab = 'my', upgCurrentAngle = 0;
+    function setUpgPickerTab(tab) {
+      upgPickerTab = tab;
+      document.getElementById('upgTabMyBtn').className = `btn btn-sm ${tab === 'my' ? 'btn-primary' : 'btn-secondary'}`;
+      document.getElementById('upgTabTargetBtn').className = `btn btn-sm ${tab === 'target' ? 'btn-primary' : 'btn-secondary'}`;
+      renderUpgraderPicker();
+    }
+    function clearUpgrader() { if (isBusy) return; upgSelectedInputs = []; upgTargetId = null; document.getElementById('upgCoinSlider').value = 0; updateUpgraderUI(); renderUpgraderPicker(); }
+    function toggleUpgInput(cardId) {
+      if (isBusy) return;
+      const used = upgSelectedInputs.filter(id => id === cardId).length, owned = state.owned[cardId] || 0;
+      if (used >= owned) { showToast('Больше нет копий!'); return; }
+      if (upgSelectedInputs.length >= 5) { showToast('Максимум 5 карт!'); return; }
+      if (owned - used === 1) showToast('⚠️ Осторожно: последняя копия!');
+      SoundFX.click(); upgSelectedInputs.push(cardId); updateUpgraderUI(); renderUpgraderPicker();
+    }
+    function selectUpgTarget(cardId) { if (isBusy) return; SoundFX.click(); upgTargetId = cardId; updateUpgraderUI(); renderUpgraderPicker(); }
+
+    function getUpgraderCalc() {
+      let inputVal = 0;
+      for (const id of upgSelectedInputs) { const c = CARDS_DB.find(x => x.id === id); if (c) inputVal += RANKS[c.rank].value; }
+      const sliderPct = Number(document.getElementById('upgCoinSlider')?.value || 0);
+      const maxBoost = Math.min(state.coins, Math.max(500, Math.round(inputVal * 1.5)));
+      const coinBoost = Math.round((sliderPct / 100) * maxBoost);
+      const targetCard = CARDS_DB.find(x => x.id === upgTargetId);
+      if (!targetCard || upgSelectedInputs.length === 0) return { chance: 0, coinBoost, inputVal };
+      const chance = Math.max(1, Math.min(75, Math.round(((inputVal + coinBoost * 0.75) / RANKS[targetCard.rank].value) * 85 * 10) / 10));
+      return { chance, coinBoost, inputVal };
+    }
+
+    function updateUpgraderUI() {
+      const { chance, coinBoost } = getUpgraderCalc();
+      document.getElementById('upgCoinBoostVal').textContent = `${formatNum(coinBoost)} 🪙`;
+      document.getElementById('upgChanceText').textContent = `${chance}%`;
+      document.getElementById('upgStatusText').textContent = chance > 0 ? 'Шанс успеха' : 'Выбери карты';
+      document.getElementById('wheelChanceArc').style.strokeDashoffset = (2 * Math.PI * 76) * (1 - chance / 100);
+
+      const inSlot = document.getElementById('upgInputSlot');
+      inSlot.classList.toggle('filled', upgSelectedInputs.length > 0);
+      inSlot.innerHTML = upgSelectedInputs.length > 0
+        ? `<div style="font-size:11px;color:#34d399;font-weight:800;">Выбрано: ${upgSelectedInputs.length}/5</div><div style="font-size:10.5px;color:var(--text-muted);">${upgSelectedInputs.map(id => CARDS_DB.find(c=>c.id===id)?.rank).join(' + ')}</div>`
+        : `<div style="font-size:11px;color:var(--text-muted);">Ставка (0/5)</div><div style="font-size:11.5px;font-weight:800;">Выбери ниже</div>`;
+
+      const tCard = CARDS_DB.find(c => c.id === upgTargetId);
+      const tSlot = document.getElementById('upgTargetSlot');
+      tSlot.classList.toggle('filled', !!tCard);
+      tSlot.innerHTML = tCard
+        ? `<span class="mini-pack-rank" style="background:${RANKS[tCard.rank].color};">${tCard.rank}</span><div style="font-size:11px;font-weight:800;">${tCard.name}</div>`
+        : `<div style="font-size:11px;color:var(--text-muted);">Цель</div><div style="font-size:11.5px;font-weight:800;">Выбери карту</div>`;
+
+      document.getElementById('upgSpinBtn').disabled = !(upgSelectedInputs.length > 0 && tCard && !isBusy);
+    }
+
+    function renderUpgraderPicker() {
+      const grid = document.getElementById('upgPickerGrid');
+      if (upgPickerTab === 'my') {
+        const myCards = CARDS_DB.filter(c => (state.owned[c.id] || 0) > 0);
+        if (!myCards.length) { grid.innerHTML = `<div style="grid-column:span 3;text-align:center;font-size:12px;color:var(--text-muted);padding:16px;">Нет карт. Открой паки!</div>`; return; }
+        grid.innerHTML = myCards.map(c => {
+          const used = upgSelectedInputs.filter(id => id === c.id).length, left = (state.owned[c.id] || 0) - used;
+          return `<div class="upg-mini-card ${used > 0 ? 'selected' : ''}" onclick="toggleUpgInput('${c.id}')"><span class="mini-pack-rank" style="background:${RANKS[c.rank].color};align-self:center;">${c.rank}</span><div style="font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div><div style="font-size:10px;color:var(--text-muted);">Ост: ${left}</div></div>`;
+        }).join('');
+      } else {
+        grid.innerHTML = CARDS_DB.filter(c => RANKS[c.rank].order >= 2).map(c =>
+          `<div class="upg-mini-card ${upgTargetId === c.id ? 'target-selected' : ''}" onclick="selectUpgTarget('${c.id}')"><span class="mini-pack-rank" style="background:${RANKS[c.rank].color};align-self:center;">${c.rank}</span><div style="font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div><div style="font-size:9.5px;color:#f472b6;">⚔️${formatNum(RANKS[c.rank].basePower)}</div></div>`
+        ).join('');
+      }
+    }
+
+    function spinUpgrader() {
+      if (isBusy) return;
+      const { chance, coinBoost, inputVal } = getUpgraderCalc();
+      const targetCard = CARDS_DB.find(c => c.id === upgTargetId);
+      if (!targetCard || !upgSelectedInputs.length) return;
+
+      isBusy = true; document.getElementById('upgSpinBtn').disabled = true;
+      for (const id of upgSelectedInputs) state.owned[id] = Math.max(0, (state.owned[id] || 0) - 1);
+      state.coins = Math.max(0, state.coins - coinBoost);
+
+      const isWin = Math.random() * 100 < chance;
+      const targetDeg = isWin ? (Math.random() * Math.max(1, chance * 3.6 - 4) + 2) : (chance * 3.6 + 4 + Math.random() * Math.max(5, (100 - chance) * 3.6 - 8));
+      upgCurrentAngle = Math.ceil(upgCurrentAngle / 360) * 360 + 360 * 5 + targetDeg;
+      document.getElementById('wheelPointerWrap').style.transform = `rotate(${upgCurrentAngle}deg)`;
+
+      let ticks = 0;
+      const tickInt = setInterval(() => { ticks++; SoundFX.tick(); if (ticks % 4 === 0) haptic('light'); if (ticks >= 22) clearInterval(tickInt); }, 140);
+
+      setTimeout(() => {
+        clearInterval(tickInt);
+        if (isWin) {
+          state.owned[targetCard.id] = (state.owned[targetCard.id] || 0) + 1;
+          state.stats.upgWins += 1;
+          addXP(Math.max(15, RANKS[targetCard.rank].order * 15));
+          SoundFX.win(); haptic('success');
+          showToast(`🎉 УСПЕХ! Выбита [${targetCard.rank}] ${targetCard.name}!`);
+        } else {
+          state.stats.upgLosses += 1;
+          const xp = Math.max(8, Math.min(250, Math.round(inputVal * 0.025)));
+          addXP(xp); SoundFX.lose(); haptic('error');
+          showToast(`💥 Не повезло! Утешительный +${xp} XP`);
+        }
+        upgSelectedInputs = []; document.getElementById('upgCoinSlider').value = 0;
+        isBusy = false; saveState(); updateUpgraderUI(); renderUpgraderPicker(); renderTopbarAndIdle();
+      }, 3550);
+    }
+
+    function getArenaOpponents() {
+      const myPow = Math.max(150, getSquadPower());
+      return [
+        { id: 'easy', name: 'Тренировочный отряд', power: Math.round(myPow * 0.82), coins: Math.round(60 + state.level * 18), xp: 18, packChance: 0.08, packRank: 'F', color: '#34d399' },
+        { id: 'med',  name: 'Стражи Гильдии',      power: Math.round(myPow * 1.02), coins: Math.round(140 + state.level * 35), xp: 35, packChance: 0.16, packRank: 'E', color: '#fbbf24' },
+        { id: 'hard', name: 'Босс Астрала',        power: Math.round(myPow * 1.24), coins: Math.round(320 + state.level * 70), xp: 75, packChance: 0.25, packRank: 'D', color: '#ef4444' }
+      ];
+    }
+
+    function renderArena() {
+      const squad = getTopSquad(), myPow = getSquadPower();
+      document.getElementById('arenaEnergyPill').textContent = `⚡ ${state.arena.energy} / ${state.arena.maxEnergy}`;
+      document.getElementById('arenaSquadPower').textContent = `⚔️ ${formatNum(myPow)}`;
+      document.getElementById('arenaSquadRow').innerHTML = [0, 1, 2].map(i => {
+        const c = squad[i];
+        if (!c) return `<div class="squad-slot"><div class="squad-art" style="display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:18px;">?</div><div style="font-size:10px;color:var(--text-muted);">Пусто</div></div>`;
+        const ri = RANKS[c.rank];
+        return `<div class="squad-slot"><div class="squad-art" style="border-color:${ri.color};">${renderCardVisual(c)}</div><div style="font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${c.name}</div><div style="font-size:9.5px;color:#f472b6;font-weight:700;">L${getCardLevel(c.id)}/${ri.maxLvl} • ⚔️${formatNum(getCardPower(c))}</div></div>`;
+      }).join('');
+      document.getElementById('arenaOpponentsList').innerHTML = getArenaOpponents().map(o => `
+        <div class="opp-card">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <div style="font-size:13.5px;font-weight:800;color:${o.color};">${o.name}</div>
+            <div style="font-size:11px;color:var(--text-muted);">Сила: <b>⚔️ ${formatNum(o.power)}</b></div>
+            <div style="font-size:11px;color:var(--gold);font-weight:700;">Награда: +${formatNum(o.coins)} 🪙 • +${o.xp} XP</div>
+          </div>
+          <button class="btn btn-primary btn-sm" ${state.arena.energy <= 0 || !squad.length ? 'disabled' : ''} onclick="startBattle('${o.id}')">⚔️ В бой</button>
+        </div>`).join('');
+    }
+
+    function startBattle(oppId) {
+      if (isBusy || state.arena.energy <= 0) return;
+      const myPow = getSquadPower(); if (myPow <= 0) return;
+      const opp = getArenaOpponents().find(o => o.id === oppId); if (!opp) return;
+      isBusy = true; state.arena.energy -= 1; saveState();
+      const isWin = myPow * (0.88 + Math.random() * 0.28) >= opp.power * (0.88 + Math.random() * 0.28);
+      document.getElementById('battleModalContent').innerHTML = `
+        <div style="font-size:15px;font-weight:900;">⚔️ Битва: ${opp.name}</div>
+        <div class="battle-arena-box">
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;"><span>Твой отряд</span><span>⚔️ ${formatNum(myPow)}</span></div><div class="hp-bar-bg"><div class="hp-bar-fill" id="myHpBar" style="width:100%;background:var(--green);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;"><span>${opp.name}</span><span>⚔️ ${formatNum(opp.power)}</span></div><div class="hp-bar-bg"><div class="hp-bar-fill" id="oppHpBar" style="width:100%;background:var(--danger);"></div></div></div>
+          <div id="battleLog" style="font-size:11.5px;color:#cbd5e1;min-height:36px;">Отряды сходятся в бою...</div>
+        </div>
+        <button class="btn btn-primary" id="battleCloseBtn" style="width:100%;display:none;" onclick="hideModal('battleModal')">Отлично</button>`;
+      document.getElementById('battleModal').classList.add('open');
+
+      [{ my: 78, opp: 70, txt: '⚡ Твои героини атакуют!' }, { my: 52, opp: 42, txt: '💥 Соперник контратакует!' }, { my: isWin ? 35 : 0, opp: isWin ? 0 : 28, txt: isWin ? '🏆 ПОБЕДА!' : '💀 ПОРАЖЕНИЕ!' }].forEach((st, idx) => {
+        setTimeout(() => {
+          SoundFX.hit(); haptic('medium');
+          document.getElementById('myHpBar').style.width = st.my + '%';
+          document.getElementById('oppHpBar').style.width = st.opp + '%';
+          document.getElementById('battleLog').textContent = st.txt;
+          if (idx === 2) {
+            if (isWin) {
+              state.arena.wins += 1; state.coins += opp.coins; addXP(opp.xp);
+              let bonus = '';
+              if (Math.random() < opp.packChance) { state.packInventory[opp.packRank] = (state.packInventory[opp.packRank] || 0) + 1; bonus = ` + 🎁 Пак ${opp.packRank}!`; }
+              SoundFX.win(); haptic('success');
+              document.getElementById('battleLog').innerHTML = `<b style="color:#34d399;">🏆 ПОБЕДА!</b><br>+${formatNum(opp.coins)} 🪙 • +${opp.xp} XP${bonus}`;
+            } else {
+              state.arena.losses += 1; addXP(8); SoundFX.lose(); haptic('error');
+              document.getElementById('battleLog').innerHTML = `<b style="color:#fca5a5;">💀 Поражение</b><br>Утешительно: +8 XP`;
+            }
+            document.getElementById('battleCloseBtn').style.display = 'inline-flex';
+            isBusy = false; saveState(); renderActiveView();
+          }
+        }, (idx + 1) * 650);
+      });
+    }
+
+    function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+    function canClaimDaily() { return state.daily.lastClaimDate !== getTodayStr(); }
+    function openDailyModal() {
+      SoundFX.click();
+      const canClaim = canClaimDaily(), curIdx = state.daily.streak % 7;
+      document.getElementById('dailyModalContent').innerHTML = `
+        <div style="font-size:16px;font-weight:900;">📅 Ежедневные награды</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Заходи каждый день и забери редкий Пак D на 7-й день!</div>
+        <div class="daily-grid">${DAILY_REWARDS.map((r, i) => {
+          const isPast = i < curIdx || (!canClaim && i === curIdx), isCur = canClaim && i === curIdx;
+          return `<div class="daily-cell ${i === 6 ? 'day7' : ''} ${isPast ? 'claimed' : ''} ${isCur ? 'current' : ''}"><div style="font-size:10px;color:var(--text-muted);font-weight:800;">День ${r.day}</div><div style="font-size:11px;font-weight:900;color:${i === 6 ? 'var(--gold)' : '#fff'};">${r.label}</div><div style="font-size:10px;">${isPast ? '✅' : (isCur ? '🎁' : '🔒')}</div></div>`;
+        }).join('')}</div>
+        <button class="btn btn-gold" style="width:100%;" ${canClaim ? '' : 'disabled'} onclick="claimDailyReward()">${canClaim ? `Забрать награду (День ${curIdx + 1})` : 'Уже получено сегодня ✓'}</button>
+        <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('dailyModal')">Закрыть</button>`;
+      document.getElementById('dailyModal').classList.add('open');
+    }
+    function claimDailyReward() {
+      if (!canClaimDaily()) return;
+      const r = DAILY_REWARDS[state.daily.streak % 7];
+      if (r.coins) state.coins += r.coins;
+      if (r.pack) state.packInventory[r.pack] = (state.packInventory[r.pack] || 0) + (r.qty || 1);
+      state.daily.streak += 1; state.daily.lastClaimDate = getTodayStr();
+      SoundFX.win(); haptic('success'); showToast(`📅 День ${r.day}: получено ${r.label}!`);
+      saveState(); openDailyModal(); renderActiveView();
+    }
+
+    function openHallOfFameQuick() { state.profileTab = 'hof'; switchTab('profile'); }
+    function switchProfileTab(tab) { SoundFX.click(); state.profileTab = tab; renderProfileView(); }
+    function setHofCategory(cat) { SoundFX.click(); state.hofCategory = cat; renderProfileView(); }
+    function getMyDisplayName() { const u = tg?.initDataUnsafe?.user; return u ? ([u.first_name, u.last_name].filter(Boolean).join(' ') || u.username) : 'Ты (Игрок)'; }
+    function getAchProgress(a) { return a.type === 'packs' ? state.stats.packsOpened : (a.type === 'wins' ? state.arena.wins : state.stats.upgWins); }
+    function hasUnclaimedAch() { return ACHIEVEMENTS.some(a => !state.claimedAchievements[a.id] && getAchProgress(a) >= a.target); }
+    function claimAch(id) {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (!a || state.claimedAchievements[id] || getAchProgress(a) < a.target) return;
+      state.claimedAchievements[id] = true; state.coins += a.coins;
+      if (a.pack) state.packInventory[a.pack] = (state.packInventory[a.pack] || 0) + 1;
+      SoundFX.win(); haptic('success'); showToast(`🏆 +${formatNum(a.coins)} 🪙${a.pack ? ` + Пак ${a.pack}` : ''}!`);
+      saveState(); renderActiveView();
+    }
+    function buyStarsDemo(offerId) {
+      const o = STARS_OFFERS.find(x => x.id === offerId); if (!o) return;
+      state.starsSpent += o.stars; state.coins += o.coins;
+      for (const [r, q] of Object.entries(o.packs)) state.packInventory[r] = (state.packInventory[r] || 0) + q;
+      SoundFX.win(); haptic('success'); showToast(`⭐ [Демо] Куплено: ${o.title}!`); saveState(); renderActiveView();
+    }
+
+    function renderProfileView() {
+      ['Main', 'Hof', 'Ach', 'Stars'].forEach(k => document.getElementById('profTab' + k).classList.toggle('active', k.toLowerCase() === state.profileTab));
+      const box = document.getElementById('profileSubContent');
+
+      if (state.profileTab === 'main') {
+        const nextXp = getXpForNextLevel(state.level), pct = Math.min(100, Math.round((state.xp / nextXp) * 100)), name = getMyDisplayName();
+        box.innerHTML = `
+          <div class="profile-hero">
+            <div class="profile-user"><div class="avatar-circle">${name.charAt(0).toUpperCase()}</div><div><div style="font-size:15px;font-weight:800;">${name}</div><div style="font-size:12px;font-weight:700;color:#fde047;">LVL ${state.level} • ${getLevelTitle(state.level)}</div></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;"><span>Опыт</span><span>${formatNum(state.xp)} / ${formatNum(nextXp)} XP</span></div>
+            <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+          <div class="stats-grid" style="margin-top:10px;">
+            <div class="stat-box"><span class="stat-box-label">Собрано героинь</span><span class="stat-box-val">${getUniqueCount()} / ${CARDS_DB.length}</span></div>
+            <div class="stat-box"><span class="stat-box-label">Открыто паков</span><span class="stat-box-val">${formatNum(state.stats.packsOpened)}</span></div>
+            <div class="stat-box"><span class="stat-box-label">Побед на Арене</span><span class="stat-box-val" style="color:var(--green);">${state.arena.wins}</span></div>
+            <div class="stat-box"><span class="stat-box-label">Успешных апгрейдов</span><span class="stat-box-val" style="color:var(--gold);">${state.stats.upgWins}</span></div>
+          </div>
+          <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="openSettingsModal()">⚙️ Настройки анимации и звуков</button>
+          <button class="btn btn-danger" style="width:100%;margin-top:8px;" onclick="resetDemo()">Сбросить прогресс</button>`;
+      } else if (state.profileTab === 'hof') {
+        const cat = state.hofCategory || 'power';
+        const list = [...HOF_RIVALS.map(r => ({ ...r, isMe: false })), { name: getMyDisplayName(), avatar: '⭐', level: state.level, power: getSquadPower(), unique: getUniqueCount(), coins: Math.floor(state.coins), isMe: true }];
+        list.sort((a, b) => b[cat] - a[cat]);
+        const myPlace = list.findIndex(x => x.isMe) + 1;
+        const fmt = (it) => cat === 'power' ? `⚔️ ${formatNum(it.power)}` : (cat === 'unique' ? `🎴 ${it.unique}/${CARDS_DB.length}` : `🪙 ${formatNum(it.coins)}`);
+        box.innerHTML = `
+          <div class="section-head" style="margin-bottom:8px;"><div><div class="section-title">👑 Зал Славы</div><div class="section-sub">Твоё место: <b style="color:#fde047;">#${myPlace}</b></div></div></div>
+          <div class="hof-filters">
+            <button class="btn btn-sm ${cat==='power'?'btn-primary':'btn-secondary'}" onclick="setHofCategory('power')">⚔️ Сила</button>
+            <button class="btn btn-sm ${cat==='unique'?'btn-primary':'btn-secondary'}" onclick="setHofCategory('unique')">🎴 Карты</button>
+            <button class="btn btn-sm ${cat==='coins'?'btn-primary':'btn-secondary'}" onclick="setHofCategory('coins')">🪙 Монеты</button>
+          </div>
+          <div class="hof-list">${list.map((p, i) => `<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div><div class="hof-avatar">${p.avatar}</div><div class="hof-meta"><div class="hof-name">${p.name} ${p.isMe?'<span style="color:#f472b6;font-size:10px;">(ВЫ)</span>':''}</div><div class="hof-sub">LVL ${p.level} • ${getLevelTitle(p.level)}</div></div><div class="hof-score">${fmt(p)}</div></div>`).join('')}</div>`;
+      } else if (state.profileTab === 'ach') {
+        box.innerHTML = `<div class="ach-list">${ACHIEVEMENTS.map(a => {
+          const cur = Math.min(getAchProgress(a), a.target), done = !!state.claimedAchievements[a.id], ready = !done && cur >= a.target;
+          return `<div class="ach-card ${done ? 'claimed' : ''} ${ready ? 'ready' : ''}"><div><div style="font-size:13px;font-weight:800;">${a.title}</div><div style="font-size:11px;color:var(--text-muted);">${a.desc} (${cur}/${a.target})</div><div style="font-size:11px;color:var(--gold);font-weight:700;">+${formatNum(a.coins)} 🪙${a.pack ? ` + Пак ${a.pack}` : ''}</div></div><button class="btn btn-sm ${ready ? 'btn-gold' : 'btn-secondary'}" ${ready ? '' : 'disabled'} onclick="claimAch('${a.id}')">${done ? '✓' : (ready ? 'Забрать' : `${Math.round(cur/a.target*100)}%`)}</button></div>`;
+        }).join('')}</div>`;
+      } else {
+        box.innerHTML = `<div class="ach-list">${STARS_OFFERS.map(o => `<div class="ach-card"><div><div style="font-size:13.5px;font-weight:800;">${o.title}</div><div style="font-size:11.5px;color:var(--text-muted);">${o.desc}</div></div><button class="btn btn-gold btn-sm" onclick="buyStarsDemo('${o.id}')">⭐ ${o.stars}</button></div>`).join('')}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 9. ОБЩИЙ РЕНДЕР
+    // =========================================================================
+    function renderTopbarAndIdle() {
+      processPassiveIncome();
+      const rateHr = getIncomePerHour(), acc = Math.floor(state.accumulatedCoins);
+      document.getElementById('topLevel').textContent = `LVL ${state.level}`;
+      document.getElementById('topTitleName').textContent = getLevelTitle(state.level);
+      document.getElementById('topCoins').textContent = formatNum(state.coins);
+      document.getElementById('topIncome').textContent = `${formatNum(rateHr)}/ч`;
+      document.getElementById('topPower').textContent = formatNum(getSquadPower());
+      document.getElementById('dailyDot').classList.toggle('show', canClaimDaily());
+      document.getElementById('profNavDot').classList.toggle('show', hasUnclaimedAch());
+
+      const claimBtn = document.getElementById('claimBtn');
+      claimBtn.textContent = acc > 0 ? `+${formatNum(acc)} 🪙` : 'Копится...';
+      claimBtn.disabled = acc <= 0;
+      document.getElementById('idleStatus').textContent = rateHr > 0 ? `${formatNum(rateHr)} 🪙/ч • Накоплено: ${formatNum(acc)} / ${formatNum(rateHr * 6)} 🪙` : 'Открой стартовые паки F, чтобы начать фарм!';
+    }
+
+    function claimAccumulated() {
+      processPassiveIncome();
+      const whole = Math.floor(state.accumulatedCoins); if (whole <= 0) return;
+      state.coins += whole; state.accumulatedCoins -= whole;
+      SoundFX.coin(); haptic('success'); showToast(`Собрано +${formatNum(whole)} 🪙!`);
+      saveState(); renderActiveView();
+    }
+
+    function renderPacksView() {
+      const pack = PACKS.find(p => p.id === state.selectedPackId) || PACKS[0];
+      const ri = RANKS[pack.id], qty = state.packInventory[pack.id] || 0;
+
+      document.getElementById('stageBox').style.setProperty('--stage-aura', `${ri.color}32`);
+      const pill = document.getElementById('stageRankPill');
+      pill.textContent = `РАНГ ${pack.id}`; pill.style.background = ri.color;
+      document.getElementById('stageQtyPill').textContent = `В наличии: ${qty} шт.`;
+
+      const foil = document.getElementById('stagePackFoil');
+      foil.style.setProperty('--pack-glow', ri.color);
+      foil.classList.toggle('tier-ur', ri.animTier === 'ur');
+      foil.innerHTML = renderPackVisual(pack);
+
+      document.getElementById('stagePackName').textContent = `${pack.name} • ${pack.series}`;
+      document.getElementById('stagePackOdds').textContent = `Шансы: ${pack.oddsLabel}`;
+      document.getElementById('stageOpenBtn').disabled = qty <= 0;
+      document.getElementById('stageOpenBtn').textContent = qty > 0 ? `Открыть x1 (${qty})` : 'Нет в наличии';
+      document.getElementById('stageBuyBtn').disabled = state.coins < pack.price;
+      document.getElementById('stageBuyBtn').textContent = `Купить ${formatNum(pack.price)} 🪙`;
+      document.getElementById('openX5Btn').disabled = qty < 2;
+      document.getElementById('openX10Btn').disabled = qty < 2;
+      document.getElementById('buyX5Btn').disabled = state.coins < pack.price * 5;
+
+      const total = RANK_KEYS.reduce((s, r) => s + (state.packInventory[r] || 0), 0);
+      document.getElementById('totalPacksOwnedLabel').textContent = `Всего: ${total}`;
+      document.getElementById('packStrip').innerHTML = PACKS.map(p => {
+        const q = state.packInventory[p.id] || 0;
+        return `<div class="mini-pack-item ${p.id === state.selectedPackId ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')"><span class="mini-pack-rank" style="background:${RANKS[p.id].color};">${p.id}</span><span class="mini-pack-count">${q} шт.</span><span class="mini-pack-price">${formatNum(p.price)} 🪙</span></div>`;
+      }).join('');
+    }
+
+    function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView(); }
+    function renderFilterChips() { document.getElementById('rankFilterChips').innerHTML = ['ALL', ...RANK_KEYS].map(r => `<button class="chip ${state.filterRank === r ? 'active' : ''}" onclick="setRankFilter('${r}')">${r === 'ALL' ? 'Все' : r}</button>`).join(''); }
+    function setRankFilter(r) { SoundFX.click(); state.filterRank = r; renderFilterChips(); renderInventory(); }
+
+    function renderInventory() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase(), sort = document.getElementById('sortSelect').value;
+      const list = CARDS_DB.filter(c => (state.filterRank === 'ALL' || c.rank === state.filterRank) && (!q || `${c.name} ${c.title}`.toLowerCase().includes(q)));
+      list.sort((a, b) => {
+        const ca = state.owned[a.id] || 0, cb = state.owned[b.id] || 0;
+        if (sort === 'rankDesc') return RANKS[b.rank].order - RANKS[a.rank].order || cb - ca;
+        if (sort === 'powerDesc') return getCardPower(b) - getCardPower(a);
+        if (sort === 'countDesc') return cb - ca;
+        return (cb > 0 ? 1 : 0) - (ca > 0 ? 1 : 0) || RANKS[b.rank].order - RANKS[a.rank].order;
+      });
+      document.getElementById('invOwnedCount').textContent = getUniqueCount();
+      document.getElementById('invTotalCount').textContent = CARDS_DB.length;
+      document.getElementById('inventoryGrid').innerHTML = list.map(c => {
+        const cnt = state.owned[c.id] || 0, unl = cnt > 0, ri = RANKS[c.rank], lvl = getCardLevel(c.id), isMax = lvl >= ri.maxLvl;
+        return `<div class="waifu-card ${unl ? '' : 'locked'}" onclick="openCardModal('${c.id}')"><div class="waifu-art">${renderCardVisual(c)}<span class="rank-pill" style="background:${ri.color};">${c.rank}</span><span class="count-pill">${unl ? `x${cnt}` : '🔒'}</span>${unl ? `<span class="lvl-card-pill ${isMax ? 'maxed' : ''}">${isMax ? 'MAX' : `L${lvl}/${ri.maxLvl}`}</span>` : ''}</div><div class="waifu-info"><div class="waifu-name">${unl ? c.name : '???'}</div><div class="waifu-title">${c.title}</div><div class="waifu-stats-row"><span class="waifu-income">⚡${formatNum(getCardIncomeHr(c))}/ч</span><span class="waifu-power">⚔️${formatNum(getCardPower(c))}</span></div></div></div>`;
+      }).join('');
+    }
+
+    function renderActiveView() {
+      renderTopbarAndIdle();
+      if (state.activeTab === 'packs') renderPacksView();
+      else if (state.activeTab === 'inventory') { renderFilterChips(); renderInventory(); }
+      else if (state.activeTab === 'upgrader') { updateUpgraderUI(); renderUpgraderPicker(); }
+      else if (state.activeTab === 'arena') renderArena();
+      else if (state.activeTab === 'profile') renderProfileView();
+    }
+
+    function switchTab(tab) {
+      if (isBusy) return;
+      SoundFX.click(); haptic('light'); state.activeTab = tab;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`view-${tab}`)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.classList.add('active');
+      renderActiveView();
+    }
+
+    function hideModal(id) { document.getElementById(id).classList.remove('open'); }
+    function resetDemo() { if (!confirm('Точно сбросить весь прогресс?')) return; state = defaultState(); saveState(); showToast('Прогресс сброшен!'); renderActiveView(); }
+    let toastT = null;
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+
+    if (tg) { try { tg.ready(); tg.expand(); } catch {} }
+    renderActiveView();
+    setInterval(() => { if (!isBusy) { renderTopbarAndIdle(); saveState(); } }, 3000);
+  </script>
+</body>
+</html>
