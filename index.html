@@ -1046,7 +1046,7 @@
     // =========================================================================
     function renderPackVisual(pack) {
       const ri = RANKS[pack.id];
-      const file = `packs/${pack.id.toLowerCase()}.png`;
+      const file = `packs/${pack.id.toLowerCase()}.webp`;
       return `
         <img class="pack-png-img" src="${file}" alt="${pack.name}"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
