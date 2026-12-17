@@ -1241,6 +1241,300 @@
     .orn-c.c-bl { bottom: var(--orn-off, -4px); left: var(--orn-off, -4px); transform: scaleY(-1); }
     .orn-c.c-br { bottom: var(--orn-off, -4px); right: var(--orn-off, -4px); transform: scale(-1, -1); }
 
+
+    /* =====================================================================
+       BATTLE HUB LUXURY REDESIGN + SUB-TAB BACKGROUNDS + 16 RANKS (PATCH v3)
+       ===================================================================== */
+    body::before {
+      transition: background-image 0.3s ease, opacity 0.25s ease;
+    }
+
+    /* Separate backgrounds for each sub-tab inside Battle (with graceful fallback to bg_arena.webp) */
+    body.tab-battle.btab-arena::before {
+      background-image:
+        linear-gradient(180deg, rgba(6, 9, 16, 0.36) 0%, rgba(8, 11, 20, 0.28) 45%, rgba(6, 9, 16, 0.74) 100%),
+        url('bg_arena.webp'),
+        radial-gradient(ellipse 90% 50% at 50% 15%, rgba(229, 185, 76, 0.16), #080b14 70%);
+      background-size: cover, cover, cover;
+      background-position: center, center top, center;
+    }
+    body.tab-battle.btab-tower::before {
+      background-image:
+        linear-gradient(180deg, rgba(6, 9, 18, 0.38) 0%, rgba(8, 10, 22, 0.30) 48%, rgba(6, 9, 18, 0.78) 100%),
+        url('bg_tower.webp'),
+        url('bg_arena.webp'),
+        radial-gradient(ellipse 90% 50% at 50% 15%, rgba(168, 85, 247, 0.18), #080b14 70%);
+      background-size: cover, cover, cover, cover;
+      background-position: center, center top, center top, center;
+    }
+    body.tab-battle.btab-shop::before {
+      background-image:
+        linear-gradient(180deg, rgba(8, 10, 18, 0.42) 0%, rgba(10, 12, 22, 0.34) 48%, rgba(7, 9, 16, 0.80) 100%),
+        url('bg_shop.webp'),
+        url('bg_arena.webp'),
+        radial-gradient(ellipse 90% 50% at 50% 15%, rgba(16, 185, 129, 0.16), #080b14 70%);
+      background-size: cover, cover, cover, cover;
+      background-position: center, center top, center top, center;
+    }
+    body.tab-battle.btab-ranks::before {
+      background-image:
+        linear-gradient(180deg, rgba(6, 9, 16, 0.40) 0%, rgba(8, 11, 20, 0.34) 48%, rgba(6, 9, 16, 0.80) 100%),
+        url('bg_ranks.webp'),
+        url('bg_arena.webp'),
+        radial-gradient(ellipse 90% 50% at 50% 15%, rgba(240, 201, 96, 0.18), #080b14 70%);
+      background-size: cover, cover, cover, cover;
+      background-position: center, center top, center top, center;
+    }
+
+    /* 4-Tab Ornate Switcher (Арена / Башня / Лавка / Ранги) */
+    .sub-tabs.battle-gold-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      background: linear-gradient(180deg, rgba(16, 21, 34, 0.90), rgba(10, 13, 22, 0.95));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(214, 174, 88, 0.72);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 190, 0.16);
+    }
+    .sub-tabs.battle-gold-tabs .sub-tab-btn {
+      padding: 8px 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #c7cde0;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .sub-tabs.battle-gold-tabs .sub-tab-btn.active {
+      background: linear-gradient(180deg, #f5cf70 0%, #c88e2a 100%);
+      color: #141008;
+      border: 1px solid #fff0be;
+      box-shadow: 0 0 14px rgba(240, 198, 86, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    /* League Banner (Ornate Glass) */
+    .league-banner-v2 {
+      position: relative;
+      overflow: visible;
+      background: linear-gradient(180deg, rgba(14, 19, 32, 0.84) 0%, rgba(9, 13, 23, 0.91) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(214, 174, 88, 0.78);
+      border-radius: 14px;
+      padding: 13px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 236, 175, 0.14);
+    }
+    .league-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rank-emblem-box {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+    }
+    .rank-emblem-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .rank-emblem-fb {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: radial-gradient(circle, rgba(229, 185, 76, 0.25), rgba(10, 14, 24, 0.9));
+      border: 1.5px solid var(--rk-col, #e5b94c);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-refresh-gold {
+      background: linear-gradient(180deg, rgba(94, 70, 34, 0.92) 0%, rgba(52, 38, 18, 0.96) 100%);
+      border: 1.5px solid #d9b052;
+      border-radius: 8px;
+      color: #fff6dc;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 238, 180, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .btn-refresh-gold:active { transform: scale(0.95); }
+
+    .league-banner-v2 .progress-bar-bg {
+      height: 9px;
+      background: rgba(5, 7, 12, 0.85);
+      border: 1px solid rgba(214, 174, 88, 0.45);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+    .league-banner-v2 .progress-bar-fill {
+      background: linear-gradient(90deg, #9c701c 0%, #e5b94c 55%, #fff0a8 100%);
+      box-shadow: 0 0 10px rgba(240, 198, 86, 0.55);
+    }
+
+    .arena-hint-txt {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e4e8f4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.8);
+      padding: 0 2px;
+    }
+
+    /* Opponent Cards (Ornate Obsidian + Anime Avatar) */
+    .opp-card-v2 {
+      position: relative;
+      overflow: visible;
+      background: linear-gradient(180deg, rgba(14, 19, 32, 0.86) 0%, rgba(9, 12, 22, 0.93) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(214, 174, 88, 0.74);
+      border-radius: 13px;
+      padding: 10px 10px 10px 9px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 240, 190, 0.14);
+    }
+    .opp-avatar-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(229, 185, 76, 0.28), #0d1220 75%);
+      border: 2px solid #e5b94c;
+      box-shadow: 0 0 0 2px rgba(10, 14, 24, 0.9), 0 4px 12px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .opp-avatar-ring svg {
+      width: 115%;
+      height: 115%;
+      display: block;
+    }
+    .opp-center-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .opp-pill-el {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #f4f6fc;
+      background: var(--el-bg, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--el-bd, rgba(255, 255, 255, 0.2));
+      white-space: nowrap;
+    }
+
+    /* Embossed Crimson-Gold Challenge Button */
+    .btn-challenge {
+      background: linear-gradient(180deg, #a61e32 0%, #75101f 52%, #4d0611 100%);
+      border: 1.5px solid #d9b052;
+      border-radius: 8px;
+      color: #fff6e0;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      padding: 8px 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      box-shadow:
+        0 4px 12px rgba(180, 20, 35, 0.45),
+        inset 0 1px 0 rgba(255, 210, 120, 0.38),
+        inset 0 -1.5px 0 rgba(0, 0, 0, 0.65);
+      transition: transform 0.1s ease;
+    }
+    .btn-challenge:active { transform: scale(0.95); }
+    .btn-challenge:disabled {
+      background: linear-gradient(180deg, #3a2327 0%, #241518 100%);
+      border-color: rgba(180, 150, 90, 0.25);
+      color: #7c7070;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Glassy Gold Upgrade for Tower & Shop cards so sub-tab backgrounds shine through */
+    .tower-hero {
+      background: linear-gradient(180deg, rgba(14, 18, 32, 0.80) 0%, rgba(9, 12, 22, 0.90) 100%) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(214, 174, 88, 0.78) !important;
+      overflow: visible !important;
+    }
+    .shop-item {
+      position: relative;
+      overflow: visible;
+      background: linear-gradient(180deg, rgba(14, 19, 32, 0.84) 0%, rgba(9, 13, 22, 0.92) 100%) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(214, 174, 88, 0.52) !important;
+    }
+    .shop-item.rare-item {
+      border-color: rgba(245, 207, 112, 0.85) !important;
+      background: linear-gradient(135deg, rgba(229, 185, 76, 0.18), rgba(14, 19, 32, 0.92)) !important;
+    }
+
+    /* Ranks & Rewards Tab Cards */
+    .rank-list-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .rank-row-card {
+      position: relative;
+      overflow: visible;
+      background: linear-gradient(180deg, rgba(14, 19, 32, 0.84) 0%, rgba(9, 13, 22, 0.92) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(214, 174, 88, 0.48);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rank-row-card.is-current {
+      border-color: #f5cf70;
+      background: linear-gradient(135deg, rgba(229, 185, 76, 0.22), rgba(14, 19, 32, 0.92));
+      box-shadow: 0 0 18px rgba(229, 185, 76, 0.32);
+    }
+    .rank-row-card.is-locked { opacity: 0.78; }
+    .rank-status-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rank-status-tag.cur { background: linear-gradient(180deg, #fae094, #c9962b); color: #141008; }
+    .rank-status-tag.done { background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #34d399; }
+    .rank-status-tag.lock { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: #9aa3b8; }
   </style>
 </head>
 <body>
@@ -2076,7 +2370,7 @@
       const row = document.getElementById('adaptiveHudRow');
       const tab = state.activeTab;
 
-      document.body.className = `tab-${tab}`;
+      document.body.className = tab === 'battle' ? `tab-battle btab-${state.battleTab}` : `tab-${tab}`;
       topbarEl?.classList.toggle('hud-hidden', tab === 'profile');
       titleBannerEl?.classList.toggle('hidden', tab !== 'packs');
 
@@ -3436,6 +3730,165 @@
     document.querySelector(`.nav-btn[data-tab="${state.activeTab}"]`)?.classList.add('active');
     renderActiveView();
     setInterval(() => { if (!isBusy) { renderTopbarAndIdle(); saveState(); } }, 3000);
+  </script>
+
+  <script>
+    // =========================================================================
+    // PATCH v3: BATTLE HUB REDESIGN (ARENA + TOWER + SHOP + 16 RANKS & REWARDS)
+    // =========================================================================
+    function ornCornersHTML() {
+      return '<span class="orn-c c-tl"></span><span class="orn-c c-tr"></span><span class="orn-c c-bl"></span><span class="orn-c c-br"></span>';
+    }
+
+    function renderRankBadgeImg(leagueId, size = 64, color = '#e5b94c') {
+      const num = leagueId + 1;
+      return `
+        <div class="rank-emblem-box" style="width:${size}px;height:${size}px;--rk-col:${color};">
+          <img src="rank_${num}.webp" alt="Rank ${num}"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="rank-emblem-fb" style="width:${Math.round(size * 0.82)}px;height:${Math.round(size * 0.82)}px;">
+            ${ico('trophy', Math.round(size * 0.44), color)}
+          </div>
+        </div>`;
+    }
+
+    const _origRenderTowerSub = renderTowerSub;
+    const _origRenderItemShopSub = renderItemShopSub;
+
+    function renderBattleHub() {
+      const tabsEl = document.getElementById('battleSubTabs');
+      tabsEl.className = 'sub-tabs battle-gold-tabs';
+      tabsEl.innerHTML = `
+        <button class="sub-tab-btn ${state.battleTab === 'arena' ? 'active' : ''}" onclick="switchBattleTab('arena')">${ico('swords', 13)} Арена</button>
+        <button class="sub-tab-btn ${state.battleTab === 'tower' ? 'active' : ''}" onclick="switchBattleTab('tower')">${ico('tower', 13)} Башня</button>
+        <button class="sub-tab-btn ${state.battleTab === 'shop' ? 'active' : ''}" onclick="switchBattleTab('shop')">${ico('potion', 13)} Лавка</button>
+        <button class="sub-tab-btn ${state.battleTab === 'ranks' ? 'active' : ''}" onclick="switchBattleTab('ranks')">${ico('trophy', 13)} Ранги</button>`;
+
+      const box = document.getElementById('battleSubContent');
+      if (state.battleTab === 'arena') {
+        renderArenaSub(box);
+      } else if (state.battleTab === 'tower') {
+        _origRenderTowerSub(box);
+        const hero = box.querySelector('.tower-hero');
+        if (hero) ensureOrnateCorners(hero, 'ornate-md');
+      } else if (state.battleTab === 'ranks') {
+        renderRanksSub(box);
+      } else {
+        _origRenderItemShopSub(box);
+        box.querySelectorAll('.shop-item').forEach(el => ensureOrnateCorners(el, 'ornate-btn'));
+      }
+    }
+
+    function renderArenaSub(box) {
+      const lg = getLeagueByTrophies();
+      const nextLg = getNextLeague();
+      const pct = nextLg ? Math.min(100, Math.round(((state.arena.trophies - lg.min) / (nextLg.min - lg.min)) * 100)) : 100;
+      if (!currentArenaOpps.length) currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), lg);
+      const squad = getTopSquad();
+
+      box.innerHTML = `
+        <div class="league-banner-v2 ornate-md">
+          ${ornCornersHTML()}
+          <div class="league-top-row">
+            ${renderRankBadgeImg(lg.id, 66, lg.color)}
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15.5px;font-weight:900;color:${lg.color};display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                ${ico('trophy', 15, lg.color)} ${lg.name}
+                <span style="font-size:11px;color:var(--text-dim);font-weight:700;">(${lg.id + 1}/16)</span>
+              </div>
+              <div style="font-size:11px;color:#cdd4e6;margin-top:2px;">
+                Кубки: <b style="color:#fff;">${state.arena.trophies}</b>
+                ${nextLg ? `/ ${nextLg.min} до ${nextLg.name}` : '(Макс. лига!)'}
+              </div>
+            </div>
+            <button class="btn-refresh-gold" onclick="refreshArenaOpponents()">Обновить</button>
+          </div>
+
+          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
+
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#c2c9dc;">
+            <span>Победа: <b style="color:#34d399;">+${lg.winCup}</b> • Поражение: <b style="color:#fb7185;">-${lg.loseCup}</b></span>
+            <span>Режим: PvP (Тест-боты)</span>
+          </div>
+        </div>
+
+        <div class="arena-hint-txt">Нажми «Вызов», чтобы увидеть отряд врага и переставить карты:</div>
+
+        ${currentArenaOpps.map((o, idx) => {
+          const leadCard = o.squad[0]?.card || CARDS_DB[0];
+          const avatarSvg = getTransparentAnimeSVG('c_' + leadCard.id, leadCard.style);
+          return `
+            <div class="opp-card-v2 ornate-md">
+              ${ornCornersHTML()}
+              <div class="opp-avatar-ring">${avatarSvg}</div>
+              <div class="opp-center-col">
+                <div style="font-size:13.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${o.name} <span style="font-size:11px;color:#f3c95b;font-weight:800;">(${o.trophies} куб.)</span>
+                </div>
+                <div style="font-size:10.5px;color:#bcc4d9;">
+                  Сила: <b style="color:#fff;">${formatNum(o.totalPow)}</b> • Награда: <b style="color:#fbe08b;">+${formatNum(o.rewardCoins)}</b>
+                </div>
+                <div class="opp-preview-row" style="gap:4px;">
+                  ${o.squad.map(s => {
+                    const el = ELEMENTS[s.card.element] || ELEMENTS.light;
+                    return `<span class="opp-pill-el" style="--el-bg:${el.color}24;--el-bd:${el.color}88;">
+                      ${ico(el.icon, 10, el.color)} <b>${s.card.rank}</b> ${s.card.name.split(' ')[0]}
+                    </span>`;
+                  }).join('')}
+                </div>
+              </div>
+              <button class="btn-challenge" ${state.arena.energy <= 0 || !squad.length ? 'disabled' : ''} onclick="openBattlePrep('arena', ${idx})">
+                ${ico('swords', 13, '#fff6e0')} Вызов
+              </button>
+            </div>`;
+        }).join('')}`;
+    }
+
+    function renderRanksSub(box) {
+      const curLg = getLeagueByTrophies();
+      box.innerHTML = `
+        <div class="arena-hint-txt" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Лиги Арены (16 рангов)</span>
+          <span style="color:var(--gold-bright);">Твои кубки: ${state.arena.trophies}</span>
+        </div>
+        <div class="rank-list-wrap">
+          ${ARENA_LEAGUES.map(l => {
+            const isCur = l.id === curLg.id;
+            const isReached = state.arena.peakTrophies >= l.min || state.arena.trophies >= l.min || !!state.arena.claimedLeagues[l.id];
+            const rewards = [];
+            if (l.reward.coins) rewards.push(`+${formatNum(l.reward.coins)} монет`);
+            if (l.reward.pack) rewards.push(`Пак ${l.reward.pack}`);
+            if (l.reward.item && ITEMS_DB[l.reward.item]) rewards.push(ITEMS_DB[l.reward.item].name);
+            const rewardStr = rewards.length ? rewards.join(' • ') : 'Стартовая лига';
+
+            let badge = `<span class="rank-status-tag lock">${l.min} куб.</span>`;
+            if (isCur) badge = `<span class="rank-status-tag cur">Текущая</span>`;
+            else if (isReached) badge = `<span class="rank-status-tag done">Открыто ✓</span>`;
+
+            return `
+              <div class="rank-row-card ornate-md ${isCur ? 'is-current' : ''} ${!isReached ? 'is-locked' : ''}">
+                ${ornCornersHTML()}
+                ${renderRankBadgeImg(l.id, 48, l.color)}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13.5px;font-weight:900;color:${l.color};">${l.name} <span style="font-size:10px;color:var(--text-dim);">от ${l.min} куб.</span></div>
+                  <div style="font-size:10.5px;color:#fbe08b;font-weight:700;margin-top:2px;">${rewardStr}</div>
+                  <div style="font-size:9.5px;color:#9ea7be;margin-top:1px;">Победа: +${l.winCup} • Поражение: -${l.loseCup}</div>
+                </div>
+                ${badge}
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    (function preloadBattleAssets() {
+      ['bg_arena.webp', 'bg_tower.webp', 'bg_shop.webp', 'bg_ranks.webp'].forEach(src => {
+        const img = new Image(); img.src = src;
+      });
+      for (let i = 1; i <= 16; i++) {
+        const img = new Image(); img.src = `rank_${i}.webp`;
+      }
+      renderActiveView();
+    })();
   </script>
 </body>
 </html>
