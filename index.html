@@ -864,6 +864,383 @@
 
     .toast { position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 95; background: #171a24; border: 1px solid var(--border-gold); color: var(--gold-bright); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; box-shadow: 0 10px 26px rgba(0,0,0,0.65); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  
+    /* =====================================================================
+       LUXURY DARK FANTASY GOLD THEME & PACKS TAB REDESIGN (PATCH v1)
+       ===================================================================== */
+    body {
+      position: relative;
+      background-color: #070a12;
+      background-attachment: fixed;
+    }
+
+    /* Full-screen celestial hall background for Packs tab */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #070a12;
+      background-image:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(229, 185, 76, 0.14), transparent 65%),
+        radial-gradient(circle at 85% 22%, rgba(56, 189, 248, 0.08), transparent 48%);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      transition: opacity 0.25s ease;
+    }
+
+    body.tab-packs::before {
+      background-image:
+        linear-gradient(180deg, rgba(6, 9, 18, 0.56) 0%, rgba(7, 10, 20, 0.34) 44%, rgba(6, 9, 18, 0.72) 100%),
+        url('bg_packs.webp'),
+        radial-gradient(ellipse 90% 55% at 50% 15%, rgba(240, 201, 96, 0.20), #090d1a 70%);
+      background-size: cover, cover, cover;
+      background-position: center, center top, center;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      padding: 10px 12px 86px;
+      gap: 10px;
+    }
+
+    /* Contextual Topbar (Ornate Gold Obsidian Frame) */
+    .topbar {
+      background:        linear-gradient(180deg, rgba(16, 22, 36, 0.88) 0%, rgba(10, 14, 24, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(214, 174, 88, 0.78);
+      border-radius: 14px;
+      padding: 9px 10px;
+      gap: 8px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 1px rgba(251, 224, 139, 0.18),
+        inset 0 1px 0 rgba(255, 244, 200, 0.26);
+    }
+    .topbar.hud-hidden { display: none !important; }
+    .title-banner.hidden { display: none !important; }
+
+    .title-banner {
+      background: transparent;
+      border: none;
+      padding: 1px 2px;
+    }
+
+    .lvl-pill {
+      background: linear-gradient(180deg, #fae094 0%, #d9a43d 55%, #b37e22 100%);
+      color: #141008;
+      border: 1px solid #fff0be;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      box-shadow: 0 2px 10px rgba(229, 185, 76, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .title-name-top {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8f2df;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .top-quick-btns { gap: 6px; }
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(35, 31, 24, 0.92), rgba(18, 17, 16, 0.96));
+      border: 1px solid rgba(214, 174, 88, 0.62);
+      color: #e8c776;
+      box-shadow: inset 0 1px 0 rgba(255, 236, 175, 0.2), 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+    #btnTopHof {
+      border-radius: 50%;
+      border: 1.5px solid #f0c960;
+      background: radial-gradient(circle at 35% 30%, rgba(240, 201, 96, 0.28), rgba(22, 18, 12, 0.94));
+      box-shadow: 0 0 12px rgba(240, 201, 96, 0.4), inset 0 1px 0 rgba(255, 242, 196, 0.45);
+    }
+    #rouletteBtn {
+      border-radius: 50%;
+    }
+
+    .stat-pill {
+      background: linear-gradient(180deg, rgba(16, 22, 36, 0.85), rgba(10, 14, 24, 0.92));
+      border: 1px solid rgba(214, 174, 88, 0.34);
+      padding: 6px 10px;
+      border-radius: 9px;
+      gap: 9px;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.08), inset 0 -2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .stat-label {
+      font-size: 8.5px;
+      color: #a8b0c4;
+      letter-spacing: 0.6px;
+    }
+    .stat-val {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Passive Income Bar (Ornate Glass Banner) */
+    .idle-card {
+      background:        linear-gradient(90deg, rgba(28, 25, 24, 0.86) 0%, rgba(18, 22, 34, 0.84) 55%, rgba(34, 28, 20, 0.88) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(214, 174, 88, 0.72);
+      border-radius: 13px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.22);
+    }
+    .idle-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8ebd0;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    .idle-desc {
+      font-size: 10.5px;
+      color: #c2c8d8;
+    }
+    #claimBtn {
+      background: linear-gradient(180deg, #e7c067 0%, #b5842e 55%, #8a601b 100%);
+      color: #fffdf5;
+      border: 1.5px solid #f7df99;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 14px rgba(229, 185, 76, 0.35), inset 0 1px 0 rgba(255, 248, 220, 0.65);
+    }
+    #claimBtn:disabled {
+      background: linear-gradient(180deg, rgba(42, 38, 34, 0.88), rgba(24, 22, 20, 0.92));
+      color: #9a9486;
+      border-color: rgba(214, 174, 88, 0.35);
+      box-shadow: none;
+    }
+
+    /* Main Pack Stage (Translucent Celestial Glass + Gold Filigree) */
+    .stage-box {
+      background:        radial-gradient(circle at 50% 42%, var(--stage-aura, rgba(240, 201, 96, 0.24)) 0%, rgba(11, 16, 28, 0.66) 66%, rgba(8, 12, 22, 0.80) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(224, 185, 98, 0.82);
+      border-radius: 16px;
+      padding: 13px 12px 14px;
+      gap: 10px;
+      box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 1px rgba(255, 236, 175, 0.18),
+        inset 0 0 30px rgba(229, 185, 76, 0.08);
+    }
+
+    .stage-rank-pill {
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #0e1118;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 14px var(--pack-glow, rgba(229, 185, 76, 0.55)), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .stage-qty-pill {
+      background: rgba(11, 14, 22, 0.78);
+      border: 1px solid rgba(214, 174, 88, 0.55);
+      color: #f3ead3;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.12);
+    }
+
+    .pack-3d-wrap {
+      position: relative;
+      width: 210px;
+      height: 244px;
+    }
+    .pack-3d-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 238, 175, 0.34) 0%, var(--stage-aura, rgba(229, 185, 76, 0.22)) 46%, transparent 72%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    #stagePackName {
+      font-size: 17px !important;
+      font-weight: 900;
+      color: #fbf0cf;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(229, 185, 76, 0.3);
+    }
+    #stagePackOdds {
+      font-size: 11px !important;
+      color: #cdd3e4 !important;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Embossed Dark-Fantasy RPG Buttons */
+    .stage-actions { gap: 8px; margin-top: 2px; }
+    .multi-open-row { gap: 7px; }
+
+    #stageOpenBtn {
+      background: linear-gradient(180deg, #f3cb6c 0%, #c98e2b 52%, #9a6516 100%);
+      color: #fffef8;
+      border: 1.5px solid #fae5a2;
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      text-shadow: 0 1px 3px rgba(60, 34, 4, 0.9);
+      box-shadow:
+        0 0 18px rgba(240, 195, 86, 0.45),
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 250, 225, 0.78),
+        inset 0 -2px 4px rgba(105, 62, 10, 0.65);
+    }
+
+    #stageBuyBtn, #openX5Btn, #openX10Btn, #buyX5Btn {
+      background: linear-gradient(180deg, rgba(66, 51, 36, 0.92) 0%, rgba(36, 28, 22, 0.96) 55%, rgba(24, 19, 16, 0.98) 100%);
+      color: #f6ead0;
+      border: 1.5px solid rgba(206, 164, 84, 0.72);
+      border-radius: 10px;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 232, 175, 0.25),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.55);
+    }
+    #stageBuyBtn { padding: 11px 8px; font-size: 12.5px; }
+    #openX5Btn, #openX10Btn, #buyX5Btn { padding: 9px 6px; font-size: 11.5px; }
+
+    /* Pack Selector Dock (Твои паки) */
+    .pack-dock {
+      background:        linear-gradient(180deg, rgba(16, 20, 32, 0.86) 0%, rgba(10, 13, 22, 0.92) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(214, 174, 88, 0.72);
+      border-radius: 14px;
+      padding: 10px 11px 11px;
+      gap: 9px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 190, 0.16);
+    }
+
+    .pack-strip {
+      gap: 7px;
+      padding: 3px 2px 4px;
+    }
+
+    .mini-pack-item {
+      min-width: 66px;
+      padding: 7px 5px 6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(28, 32, 46, 0.88), rgba(16, 19, 30, 0.94));
+      border: 1.5px solid rgba(180, 152, 98, 0.34);
+      gap: 2px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mini-pack-item.empty {
+      opacity: 0.62;
+    }
+    .mini-pack-item.selected {
+      opacity: 1;
+      border: 1.5px solid #fae196;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(246, 205, 98, 0.34), rgba(54, 40, 18, 0.92) 72%);
+      box-shadow:
+        0 0 16px rgba(240, 198, 86, 0.55),
+        inset 0 0 10px rgba(255, 232, 160, 0.25);
+      transform: translateY(-2px);
+    }
+    .mini-pack-letter {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+    }
+    .mini-pack-item.selected .mini-pack-letter {
+      color: #fff9e6 !important;
+      text-shadow: 0 0 10px rgba(251, 224, 139, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+    .mini-pack-qty {
+      font-size: 10px;
+      font-weight: 800;
+      color: #d6dce8;
+    }
+    .mini-pack-sub {
+      font-size: 9px;
+      font-weight: 800;
+      color: #a9b2c6;
+    }
+    .mini-pack-item.selected .mini-pack-sub {
+      color: #fae196;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      background: linear-gradient(180deg, rgba(14, 18, 28, 0.95) 0%, rgba(8, 11, 18, 0.98) 100%);
+      border-top: 1.5px solid rgba(214, 174, 88, 0.62);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.75);
+    }
+    .nav-btn {
+      border-radius: 8px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-btn.active {
+      color: #fae196;
+      background: radial-gradient(ellipse 80% 70% at 50% 0%, rgba(240, 201, 96, 0.28), transparent 78%);
+      box-shadow: inset 0 2px 0 #f0c960;
+    }
+
+  
+    /* =====================================================================
+       CARVED GOLD CORNER ORNAMENTS (corner_gold.webp — PATCH v2)
+       ===================================================================== */
+    .topbar, .idle-card, .stage-box, .pack-dock {
+      overflow: visible !important;
+    }
+    .idle-card, .stage-box, .pack-dock {
+      position: relative;
+    }
+    #stageOpenBtn, #stageBuyBtn, #claimBtn, #openX5Btn, #openX10Btn, #buyX5Btn {
+      position: relative;
+      overflow: visible !important;
+    }
+
+    .ornate-md { --orn-sz: 28px; --orn-off: -4px; }
+    .ornate-lg { --orn-sz: 42px; --orn-off: -6px; }
+    .ornate-btn { --orn-sz: 17px; --orn-off: -3px; }
+    .ornate-btn-sm { --orn-sz: 14px; --orn-off: -2px; }
+
+    .orn-c {
+      position: absolute;
+      width: var(--orn-sz, 28px);
+      height: var(--orn-sz, 28px);
+      background: url('corner_gold.webp') center / contain no-repeat;
+      pointer-events: none;
+      z-index: 8;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.78));
+    }
+    .orn-c.c-tl { top: var(--orn-off, -4px); left: var(--orn-off, -4px); }
+    .orn-c.c-tr { top: var(--orn-off, -4px); right: var(--orn-off, -4px); transform: scaleX(-1); }
+    .orn-c.c-bl { bottom: var(--orn-off, -4px); left: var(--orn-off, -4px); transform: scaleY(-1); }
+    .orn-c.c-br { bottom: var(--orn-off, -4px); right: var(--orn-off, -4px); transform: scale(-1, -1); }
+
   </style>
 </head>
 <body>
@@ -1148,6 +1525,32 @@
       `;
     }
 
+    function ensureOrnateCorners(el, sizeCls = 'ornate-md') {
+      if (!el) return;
+      el.classList.add(sizeCls);
+      if (el.querySelector(':scope > .orn-c')) return;
+      ['c-tl', 'c-tr', 'c-bl', 'c-br'].forEach(pos => {
+        const s = document.createElement('span');
+        s.className = `orn-c ${pos}`;
+        s.setAttribute('aria-hidden', 'true');
+        el.appendChild(s);
+      });
+    }
+
+    function initOrnateCorners() {
+      ensureOrnateCorners(document.querySelector('.topbar'), 'ornate-md');
+      ensureOrnateCorners(document.querySelector('.idle-card'), 'ornate-md');
+      ensureOrnateCorners(document.getElementById('stageBox'), 'ornate-lg');
+      ensureOrnateCorners(document.querySelector('.pack-dock'), 'ornate-md');
+      ensureOrnateCorners(document.getElementById('stageOpenBtn'), 'ornate-btn');
+      ensureOrnateCorners(document.getElementById('stageBuyBtn'), 'ornate-btn');
+      ensureOrnateCorners(document.getElementById('claimBtn'), 'ornate-btn-sm');
+      ensureOrnateCorners(document.getElementById('openX5Btn'), 'ornate-btn-sm');
+      ensureOrnateCorners(document.getElementById('openX10Btn'), 'ornate-btn-sm');
+      ensureOrnateCorners(document.getElementById('buyX5Btn'), 'ornate-btn-sm');
+    }
+
+
     // =========================================================================
     // 2. РАНГИ, ПАКИ, РУЛЕТКА, УРОВНИ (100 ТИТУЛОВ) И БАЗА КАРТ
     // =========================================================================
@@ -1341,6 +1744,8 @@
     ];
 
     function preloadAssets() {
+      const bgPacks = new Image(); bgPacks.src = 'bg_packs.webp';
+      const cornerGold = new Image(); cornerGold.src = 'corner_gold.webp';
       RANK_KEYS.forEach(r => {
         const k = r.toLowerCase();
         const pImg = new Image(); pImg.src = `${k}.webp`;
@@ -1666,31 +2071,45 @@
       document.getElementById('rouletteDot')?.classList.toggle('show', canSpinRoulette());
       document.getElementById('profNavDot')?.classList.toggle('show', hasUnclaimedAch());
 
+      const topbarEl = document.querySelector('.topbar');
+      const titleBannerEl = document.querySelector('.title-banner');
       const row = document.getElementById('adaptiveHudRow');
       const tab = state.activeTab;
 
+      document.body.className = `tab-${tab}`;
+      topbarEl?.classList.toggle('hud-hidden', tab === 'profile');
+      titleBannerEl?.classList.toggle('hidden', tab !== 'packs');
+
       if (tab === 'packs') {
-        row.className = 'topbar-row cols-3';
-        row.innerHTML = `
-          <div class="stat-pill">${ico('coin',16,'var(--gold)')}<div class="stat-info"><span class="stat-label">Монеты</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>
-          <div class="stat-pill">${ico('bolt',15,'var(--ice)')}<div class="stat-info"><span class="stat-label">Доход / ч</span><span class="stat-val">${formatNum(rateHr)}</span></div></div>
-          <div class="stat-pill">${ico('swords',15,'var(--crimson-glow)')}<div class="stat-info"><span class="stat-label">Сила</span><span class="stat-val">${formatCompact(getSquadPower())}</span></div></div>`;
-      } else if (tab === 'inventory') {
         row.className = 'topbar-row cols-2';
         row.innerHTML = `
-          <div class="stat-pill">${ico('coin',16,'var(--gold)')}<div class="stat-info"><span class="stat-label">Монеты</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>
-          <div class="stat-pill">${ico('bolt',15,'var(--ice)')}<div class="stat-info"><span class="stat-label">Доход / ч</span><span class="stat-val">${formatNum(rateHr)}/ч</span></div></div>`;
+          <div class="stat-pill">${ico('coin',18,'#f3c95b')}<div class="stat-info"><span class="stat-label">Монеты</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>
+          <div class="stat-pill">${ico('bolt',17,'#38bdf8')}<div class="stat-info"><span class="stat-label">Доход / ч</span><span class="stat-val">${formatNum(rateHr)}</span></div></div>`;
+      } else if (tab === 'inventory') {
+        row.className = 'topbar-row cols-1';
+        row.innerHTML = `
+          <div class="stat-pill">${ico('coin',17,'#f3c95b')}<div class="stat-info"><span class="stat-label">Монеты (для прокачки карт)</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>`;
       } else if (tab === 'upgrader') {
         row.className = 'topbar-row cols-1';
         row.innerHTML = `
-          <div class="stat-pill">${ico('coin',16,'var(--gold)')}<div class="stat-info"><span class="stat-label">Доступно монет для усиления шанса</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>`;
+          <div class="stat-pill">${ico('coin',17,'#f3c95b')}<div class="stat-info"><span class="stat-label">Доступно монет для усиления шанса</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>`;
       } else if (tab === 'battle') {
-        const lg = getLeagueByTrophies();
-        row.className = 'topbar-row cols-3';
-        row.innerHTML = `
-          <div class="stat-pill">${ico('swords',15,'var(--crimson-glow)')}<div class="stat-info"><span class="stat-label">Отряд</span><span class="stat-val">${formatCompact(getSquadPower())}</span></div></div>
-          <div class="stat-pill">${ico('bolt',15,'var(--ice)')}<div class="stat-info"><span class="stat-label">Энергия</span><span class="stat-val">${state.arena.energy}/${state.arena.maxEnergy}</span></div></div>
-          <div class="stat-pill">${ico('trophy',15,lg.color)}<div class="stat-info"><span class="stat-label">${lg.name}</span><span class="stat-val">${state.arena.trophies}</span></div></div>`;
+        if (state.battleTab === 'tower') {
+          row.className = 'topbar-row cols-1';
+          row.innerHTML = `
+            <div class="stat-pill">${ico('swords',16,'var(--crimson-glow)')}<div class="stat-info"><span class="stat-label">Сила отряда</span><span class="stat-val">${formatCompact(getSquadPower())}</span></div></div>`;
+        } else if (state.battleTab === 'shop') {
+          row.className = 'topbar-row cols-1';
+          row.innerHTML = `
+            <div class="stat-pill">${ico('coin',17,'#f3c95b')}<div class="stat-info"><span class="stat-label">Монеты</span><span class="stat-val">${formatNum(state.coins)}</span></div></div>`;
+        } else {
+          const lg = getLeagueByTrophies();
+          row.className = 'topbar-row cols-3';
+          row.innerHTML = `
+            <div class="stat-pill">${ico('swords',15,'var(--crimson-glow)')}<div class="stat-info"><span class="stat-label">Отряд</span><span class="stat-val">${formatCompact(getSquadPower())}</span></div></div>
+            <div class="stat-pill">${ico('bolt',15,'var(--ice)')}<div class="stat-info"><span class="stat-label">Энергия</span><span class="stat-val">${state.arena.energy}/${state.arena.maxEnergy}</span></div></div>
+            <div class="stat-pill">${ico('trophy',15,lg.color)}<div class="stat-info"><span class="stat-label">${lg.name}</span><span class="stat-val">${state.arena.trophies}</span></div></div>`;
+        }
       } else {
         row.className = 'topbar-row hidden';
         row.innerHTML = '';
@@ -1698,7 +2117,8 @@
 
       const claimBtn = document.getElementById('claimBtn');
       if (claimBtn) {
-        claimBtn.innerHTML = acc > 0 ? `+${formatNum(acc)} ${ico('coin',13,'#0b0c10')}` : 'Копится...';
+        claimBtn.innerHTML = acc > 0 ? `+${formatNum(acc)} ${ico('coin',14,'#fff4cc')}` : 'Копится...';
+        ensureOrnateCorners(claimBtn, 'ornate-btn-sm');
         claimBtn.disabled = acc <= 0;
         document.getElementById('idleStatus').textContent = rateHr > 0
           ? `${formatNum(rateHr)}/ч • Накоплено: ${formatNum(acc)} / ${formatNum(rateHr * 6)}`
@@ -2238,7 +2658,7 @@
     let battleTimer = null;
 
     function switchBattleTab(tab) {
-      SoundFX.click(); state.battleTab = tab; renderBattleHub();
+      SoundFX.click(); state.battleTab = tab; renderTopbarAndIdle(); renderBattleHub();
     }
 
     function renderBattleHub() {
@@ -2914,7 +3334,11 @@
 
       document.getElementById('stageBox').style.setProperty('--stage-aura', `${ri.color}2b`);
       const pill = document.getElementById('stageRankPill');
-      pill.textContent = `РАНГ ${pack.id}`; pill.style.background = ri.color;
+      pill.textContent = `РАНГ ${pack.id}`;
+      pill.style.setProperty('--pack-glow', ri.color);
+      pill.style.background = ri.animTier === 'ur'
+        ? 'linear-gradient(90deg, #67e8f9 0%, #fde68a 55%, #f59e0b 100%)'
+        : `linear-gradient(135deg, #ffffff55 0%, ${ri.color} 45%, ${ri.color} 100%)`;
       document.getElementById('stageQtyPill').textContent = `В наличии: ${qty} шт.`;
 
       const foil = document.getElementById('stagePackFoil');
@@ -2924,10 +3348,14 @@
 
       document.getElementById('stagePackName').textContent = `${pack.name} • ${pack.series}`;
       document.getElementById('stagePackOdds').textContent = `Шансы: ${pack.oddsLabel}`;
-      document.getElementById('stageOpenBtn').disabled = qty <= 0;
-      document.getElementById('stageOpenBtn').textContent = qty > 0 ? `Открыть x1 (${qty})` : 'Нет в наличии';
-      document.getElementById('stageBuyBtn').disabled = state.coins < pack.price;
-      document.getElementById('stageBuyBtn').innerHTML = `Купить ${formatNum(pack.price)} ${ico('coin', 13, 'var(--gold)')}`;
+      const openBtn = document.getElementById('stageOpenBtn');
+      openBtn.disabled = qty <= 0;
+      openBtn.textContent = qty > 0 ? `Открыть x1 (${qty})` : 'Нет в наличии';
+      ensureOrnateCorners(openBtn, 'ornate-btn');
+      const buyBtn = document.getElementById('stageBuyBtn');
+      buyBtn.disabled = state.coins < pack.price;
+      buyBtn.innerHTML = `Купить ${formatNum(pack.price)} ${ico('coin', 13, 'var(--gold)')}`;
+      ensureOrnateCorners(buyBtn, 'ornate-btn');
       document.getElementById('openX5Btn').disabled = qty < 2;
       document.getElementById('openX10Btn').disabled = qty < 2;
       document.getElementById('buyX5Btn').disabled = state.coins < pack.price * 5;
@@ -2936,7 +3364,8 @@
       document.getElementById('totalPacksOwnedLabel').textContent = `Всего: ${total}`;
       document.getElementById('packStrip').innerHTML = PACKS.map(p => {
         const q = state.packInventory[p.id] || 0;
-        return `<div class="mini-pack-item ${p.id === state.selectedPackId ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')"><span class="mini-pack-rank" style="background:${RANKS[p.id].color};">${p.id}</span><span style="font-size:11.5px;font-weight:900;">${q} шт.</span><span style="font-size:9.5px;color:var(--gold);font-weight:700;">${formatCompact(p.price)}</span></div>`;
+        const isSel = p.id === state.selectedPackId;
+        return `<div class="mini-pack-item ${isSel ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')"><span class="mini-pack-letter" style="color:${RANKS[p.id].color};">${p.id}</span><span class="mini-pack-qty">${q} шт.</span><span class="mini-pack-sub">${isSel ? 'Выбрано' : formatCompact(p.price)}</span></div>`;
       }).join('');
     }
     function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView(); }
@@ -2999,7 +3428,12 @@
 
     if (tg) { try { tg.ready(); tg.expand(); } catch {} }
     initStaticIcons();
+    initOrnateCorners();
     preloadAssets();
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`view-${state.activeTab}`)?.classList.add('active');
+    document.querySelector(`.nav-btn[data-tab="${state.activeTab}"]`)?.classList.add('active');
     renderActiveView();
     setInterval(() => { if (!isBusy) { renderTopbarAndIdle(); saveState(); } }, 3000);
   </script>
