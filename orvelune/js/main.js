@@ -1,0 +1,10 @@
+initStaticIcons()
+document.querySelector('.topbar').innerHTML=`<button id="player" onclick="switchTab('profile')"></button><span id="cash"></span><button aria-label="Тест" onclick="openCheatModal()">${ico('wrench',19)}</button><button aria-label="Настройки" onclick="openSettingsModal()">${ico('gear',22)}</button>`
+if (tg) {try {tg.ready();tg.expand()}catch{}}
+if(state.profileTab==='stars')state.profileTab='main'
+switchTab(state.activeTab)
+setInterval(()=>{if(!isBusy){renderTopbarAndIdle();saveState()}},3000)
+window.addEventListener('pagehide',()=>{if(!isBusy)saveState()})
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!isBusy)renderTopbarAndIdle()
+})

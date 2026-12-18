@@ -1,0 +1,39 @@
+const CARDS_DB = `Фрея|Капитан прилива|Человек|25
+Ида|Хранительница рукописей|Человек|32
+Мио|Ловец жемчуга|Нэкомата|23
+Эстель|Сад утренних рос|Эльф|147
+Наоми|Песнь полудня|Человек|33
+Люме|Пыльца сна|Фея|64
+Аой|Стрела ледника|Человек|36
+Тильда|Мастер дирижаблей|Гном|52
+Нерис|Голос отмели|Русалка|78
+Найра|Танец шёлка|Человек|30
+Рен|Закатная клятва|Вампир|215
+Альба|Белый шквал|Гарпия|41
+Кагура|Гнев горы|Они|98
+Мэй|Настоятельница храма|Человек|71
+Фаэль|Покровительница рощ|Дух леса|314
+Рокси|Громовые струны|Человек|26
+Ио|Протокол прилива|Андроид|35
+Веспера|Графиня ночи|Демон|402
+Аврелия|Солнечный обет|Жрица|44
+Юэ|Хитрость луны|Кицунэ|365
+Сафира|Страж небосвода|Ангел|521
+Ириса|Слёзы севера|Ледяная ведьма|113
+Брюн|Сталь рассвета|Валькирия|48
+Каэдэ|Последний снег|Богиня|850
+Селена|Корона Орвелюна|Лунная богиня|999
+Никта|Императрица бездны|Драконица|776
+Серафина|Первое пламя|Серафим|668`.split('\n').map((line,i)=>{
+ const [name,role,race,age]=line.split('|'), rank=RANK_KEYS[Math.floor(i/3)]
+ const element='water light nature nature fire light water fire water fire dark light fire light nature fire water dark light nature light water fire nature light dark fire'.split(' ')[i]
+ return {id:rank.toLowerCase()+(i%3+1),rank,name,role,age,race,element,title:role+' · '+race+' · '+age+' г.',art:i}
+})
+function renderCharacterArt(c){
+ const a=c.art,k=[0,4,8].indexOf(a)
+ return `<span class="portrait" role="img" aria-label="${c.name}" style="background-image:url(art/${k<0?'heroes'+Math.floor(a/9):'alt'}.webp);background-size:300% ${k<0?300:100}%;background-position:${(k<0?a%3:k)*50}% ${Math.floor(a%9/3)*50}%"></span>`
+}
+function renderPackVisual(p){
+ const i=RANK_KEYS.indexOf(p.id)
+ return `<span class="wrapper" style="background-position:${[6.1,50,94][i%3]}% ${[2.2,48.3,94.6][Math.floor(i/3)]}%"><b>${p.id}</b></span>`
+}
