@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ORVELUNE — Anime Card Gacha</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/orvelune.css">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="css/game.min.css?v=0e0567c3a694">
 </head>
-<body>
+<body class="tab-home">
   <div class="toast" id="toast"></div>
 
   <!-- CINEMATIC PACK OPENING OVERLAY -->
@@ -81,7 +81,7 @@
     </section>
 
     <!-- VIEW 2: INVENTORY -->
-    <section class="view" id="view-inventory"><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title">Коллекция (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
@@ -107,7 +107,7 @@
     </section>
 
     <!-- VIEW 3: UPGRADER -->
-    <section class="view" id="view-upgrader"><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title" id="upgTitleHead">Апгрейдер карт</div>
@@ -203,19 +203,6 @@
     </div>
   </div>
 
-<script src="js/icons.js"></script>
-<script src="js/rules.js"></script>
-<script src="js/roster.js"></script>
-<script src="js/state.js"></script>
-<script src="js/world.js"></script>
-<script src="js/collection.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/profile.js"></script>
-<script src="js/arena.js"></script>
-<script src="js/combat.js"></script>
-<script src="js/tower.js"></script>
-<script src="js/navigation.js"></script>
-<script src="js/lobby.js"></script>
-<script src="js/transfer.js"></script>
-<script src="js/main.js"></script>
+<script defer src="js/game.min.js?v=3d508487ec39"></script>
+
 </body></html>

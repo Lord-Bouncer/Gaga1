@@ -6,6 +6,7 @@
       document.getElementById('settingsModalContent').innerHTML = `
         <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;">${ico('gear', 18, 'var(--gold)')} Настройки игры</div>
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+          <div class="setting-row">Лёгкая графика<label class="switch"><input type="checkbox" ${state.settings.light?'checked':''} onchange="toggleSetting('light',this.checked)"><span class="slider"></span></label></div>
           <div class="setting-row">
             <div><div style="font-size:12.5px;font-weight:800;">Анимация открытия паков</div><div style="font-size:10.5px;color:var(--text-dim);">Отключи для мгновенного дропа</div></div>
             <label class="switch"><input type="checkbox" ${state.settings.packAnimation ? 'checked' : ''} onchange="toggleSetting('packAnimation', this.checked)" /><span class="slider"></span></label>
@@ -23,7 +24,7 @@
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }
-    function toggleSetting(key, val) { state.settings[key] = val; saveState(); if (val) SoundFX.click(); }
+    function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if (val) SoundFX.click(); }
 
     function openCheatModal() {
       SoundFX.click();

@@ -34,6 +34,6 @@ function renderTowerSub(box){
  <div class="trail"><svg viewBox="0 0 300 300" preserveAspectRatio="none"><path d="M150 30 C250 30 277 83 220 90 S10 102 80 150 S295 170 215 210 S30 220 105 270" stroke="#f6daff" stroke-width="3" fill="none"/></svg>
  ${nodes.map((n,k)=>`<span class="${n===f?'here':n<f?'done':''}" style="left:${[50,73,27,72,35][k]}%;top:${10+k*20}%">${n}</span>`).join('')}</div>
  <footer><strong>${t.isBoss?'Босс · ':f%5===0?'Элита · ':''}Этаж ${f}</strong>
- <small>Сила ${formatNum(t.totalPow)} · +${formatNum(t.rewardCoins)} монет · +${t.rewardXp} XP</small>
+ <small>${stat('swords',formatNum(t.totalPow))} · ${stat('coin','+'+formatNum(t.rewardCoins))} · ${stat('xp','+'+t.rewardXp+' XP')}${t.rewardPack?' · Пак '+t.rewardPack:''}${t.rewardItem?renderPotionIconImg(t.rewardItem,22):''}</small>
  <button class="btn btn-primary" onclick="openBattlePrep('tower',${f})">В бой</button></footer></div>`
 }

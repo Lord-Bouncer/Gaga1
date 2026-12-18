@@ -2,7 +2,7 @@
       clearInterval(battleClockInt);
       battleClockInt = setInterval(() => {
         if (!battle || battle.finished || battlePaused) return;
-        battle.elapsedSec += 1;
+        if(!document.hidden)battle.elapsedSec += 1;
         const rb = document.getElementById('bTopRibbon');
         if (rb) rb.textContent = formatBattleRibbon();
       }, 1000);
@@ -106,30 +106,8 @@
         <div class="arena-fs-stage ${isTower ? 'mode-tower' : 'mode-arena'}" id="bStageEl">
           <div class="arena-top-ribbon" id="bTopRibbon">${formatBattleRibbon()}</div>
 
-          <div class="arena-opp-hud">
-            <div class="arena-opp-left">
-              <div class="arena-opp-profile">
-                <div class="arena-av-circle">${enAvSvg}</div>
-                <div style="min-width:0;">
-                  <div class="arena-opp-name">${b.cfg.enemyName}</div>
-                  <div class="arena-opp-pow">${ico('swords', 12, '#f5cf70')} ${formatCompact(enTotalPow)}</div>
-                </div>
-                ${!isTower ? `
-                  <div class="arena-opp-rank-wrap">
-                    ${renderRankBadgeImg(enLg.id, 42, enLg.color)}
-                    <span class="arena-opp-rank-pill">${enLg.name}</span>
-                  </div>` : ''}
-              </div>
-              <div class="arena-enemy-pots" id="bEnemyPots"></div>
-            </div>
-
-            <div class="arena-ctrl-btns">
-              <button class="arena-ctrl-btn ${state.battleSpeed === 2 ? 'is-on' : ''}" id="bSpeedBtn" onclick="toggleBattleSpeed()">x${state.battleSpeed}</button>
-              <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" onclick="toggleBattleAuto()">AUTO</button>
-              <button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()">⏸</button>
-            </div>
-          </div>
-
+          <div class="duelist">${duelist(enAvSvg,b.cfg.enemyName,enTotalPow,isTower?null:enLg)}
+          <div class="arena-enemy-pots" id="bEnemyPots"></div></div>
           <div class="arena-cards-row ${b.enemySquad.length === 2 ? 'cols-2' : ''} ${b.enemySquad.length === 1 && b.enemySquad[0].isBoss ? 'boss-solo' : ''}" id="bEnemyRow"></div>
 
           <div class="arena-center-zone">
@@ -143,21 +121,15 @@
 
           <div class="arena-cards-row ${b.mySquad.length === 2 ? 'cols-2' : ''}" id="bMyRow"></div>
 
-          <div class="arena-bottom-hud">
-            <div class="arena-player-box">
-              <div class="arena-player-av-wrap">
-                <div class="arena-av-circle" style="width:48px;height:48px;border-color:#fbe08b;">${myAvSvg}</div>
-                <span class="arena-player-rank-pill">${myLg.name}</span>
-              </div>
-              <div class="arena-player-info">
-                <div style="font-size:11.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${getMyDisplayName()}</div>
-                <div class="arena-opp-pow" style="font-size:11px;">${ico('swords', 11, '#f5cf70')} ${formatCompact(myTotalPow)}</div>
-              </div>
-            </div>
-
+          <div class="duelist ally">${duelist(myAvSvg,getMyDisplayName(),myTotalPow,isTower?null:myLg)}
             <div class="arena-potions-dock" id="bPotionBar"></div>
           </div>
-
+          <div class="actions controls">
+            <button class="arena-ctrl-btn" onclick="if(confirm('Сдаться и засчитать поражение?'))surrenderBattle()">Сдаться</button>
+            ${isTower?'<button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()">Пауза</button>':''}
+            <button class="arena-ctrl-btn ${state.battleSpeed===2?'is-on':''}" id="bSpeedBtn" onclick="toggleBattleSpeed()">x${state.battleSpeed}</button>
+            <button class="arena-ctrl-btn ${battleAuto?'is-on':''}" id="bAutoBtn" onclick="toggleBattleAuto()">Авто</button>
+          </div>
           <!-- Pause Overlay -->
           <div class="arena-sub-overlay" id="bPauseOverlay">
             <div class="arena-overlay-box ornate-md">
@@ -192,7 +164,7 @@
         if (epEl.children.length !== 3) {
           epEl.innerHTML = ['heal', 'shield', 'fury'].map(k => `
             <div class="arena-mini-pot" data-potion="${k}">
-              ${renderPotionIconImg(k, 14)}
+              ${renderPotionIconImg(k, 24)}
               <span class="arena-mini-pot-cnt">x0</span>
             </div>`).join('');
         }
@@ -218,7 +190,7 @@
               <div class="arena-slot" id="bEnSlot_${i}">
                 <div class="arena-hp-wrap">
                   <span class="arena-el-dot" style="--el-c:${el.color};">${ico(el.icon, 10, el.color)}</span>
-                  <div class="arena-hp-track"><div class="arena-hp-fill enemy" style="width:100%;"></div></div>
+                  ${ico("heart",12)}<div class="arena-hp-track"><div class="arena-hp-fill enemy" style="width:100%;"></div></div>
                 </div>
                 <div class="arena-card-box" id="bEnCard_${i}" onclick="manualAttackEnemy(${i})">
                   ${renderEnemyUnitCard(f, 'sm')}
@@ -250,7 +222,7 @@
                 ${renderFramedCard(f.card, { size: 'sm', forceUnlocked: true })}
               </div>
               <div class="arena-hp-wrap">
-                <div class="arena-hp-track"><div class="arena-hp-fill ally" style="width:100%;"></div></div>
+                ${ico("heart",12)}<div class="arena-hp-track"><div class="arena-hp-fill ally" style="width:100%;"></div></div>
               </div>
               <div class="arena-ult-mini"><div class="arena-ult-mini-fill" style="width:0%;"></div></div>
             </div>`).join('');
@@ -375,6 +347,7 @@
       clearTimeout(battleTimer);
       if (!battle || battle.finished || battlePaused) return;
       battleTimer = setTimeout(() => {
+        if(document.hidden){suspendedFight=battle;return}
         if (!battle || battle.finished || battlePaused) return;
         if (battle.turn === 'my' && !battleAuto) {
           battle.waitingManual = true;
@@ -555,7 +528,7 @@
           summaryHtml = `
             ${ornCornersHTML()}
             <div style="font-size:20px;font-weight:900;color:#34d399;text-shadow:0 0 14px rgba(52,211,153,0.5);">ПОБЕДА НА АРЕНЕ!</div>
-            <div style="font-size:12.5px;color:#fbe08b;font-weight:800;">+${oldLg.winCup} кубков • +${formatNum(cfg.opp.rewardCoins)} монет • +${cfg.opp.rewardXp} XP</div>
+            <div style="font-size:12.5px;color:#fbe08b;font-weight:800;">${stat('trophy','+'+oldLg.winCup)} · ${stat('coin','+'+formatNum(cfg.opp.rewardCoins))} · ${stat('xp','+'+cfg.opp.rewardXp+' XP')}</div>
             ${leagueBonus}
             <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
           currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), getLeagueByTrophies());
@@ -583,7 +556,7 @@
           summaryHtml = `
             ${ornCornersHTML()}
             <div style="font-size:20px;font-weight:900;color:#34d399;">ЭТАЖ ${td.floor} ПРОЙДЕН!</div>
-            <div style="font-size:12.5px;color:#fbe08b;font-weight:800;">+${formatNum(td.rewardCoins)} монет • +${formatNum(td.rewardXp)} XP${td.rewardPack ? ` • Пак ${td.rewardPack}` : ''}${td.rewardItem ? ` • ${ITEMS_DB[td.rewardItem].name}` : ''}</div>
+            <div style="font-size:12.5px;color:#fbe08b;font-weight:800;">${stat('coin','+'+formatNum(td.rewardCoins))} · ${stat('xp','+'+formatNum(td.rewardXp)+' XP')}${td.rewardPack ? ` • Пак ${td.rewardPack}` : ''}${td.rewardItem ? ` • ${ITEMS_DB[td.rewardItem].name}` : ''}</div>
             <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
         } else {
           if (!battle.surrendered) addXP(15);
@@ -680,3 +653,15 @@
       startBattleClock();
       scheduleNextTurn(700);
     }
+
+let suspendedFight=null
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&suspendedFight){
+   if(battle===suspendedFight&&!battle.finished&&!battlePaused&&!battle.waitingManual)scheduleNextTurn(300)
+   suspendedFight=null
+ }
+})
+function duelist(art,name,pow,lg){
+ return `<div class="crest"><div class="arena-av-circle">${art}</div>${lg?renderRankBadgeImg(lg.id,25,lg.color):''}</div>
+ <div class="fighter"><strong>${name}</strong>${stat('swords',formatCompact(pow))}${lg?`<small style="color:${lg.color}">${lg.name}</small>`:''}</div>`
+}

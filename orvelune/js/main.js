@@ -3,8 +3,8 @@ document.querySelector('.topbar').innerHTML=`<button id="player" onclick="switch
 if (tg) {try {tg.ready();tg.expand()}catch{}}
 if(state.profileTab==='stars')state.profileTab='main'
 switchTab(state.activeTab)
-setInterval(()=>{if(!isBusy){renderTopbarAndIdle();saveState()}},3000)
+setInterval(()=>{if(!document.hidden&&!isBusy)renderTopbarAndIdle()},3000)
 window.addEventListener('pagehide',()=>{if(!isBusy)saveState()})
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&!isBusy)renderTopbarAndIdle()
+ if(document.hidden&&!isBusy)saveState();else if(!isBusy)renderTopbarAndIdle()
 })

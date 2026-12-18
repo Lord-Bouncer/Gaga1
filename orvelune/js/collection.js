@@ -1,34 +1,3 @@
-    function renderFramedCard(card, opts = {}) {
-      const ri = RANKS[card.rank];
-      const el = ELEMENTS[card.element] || ELEMENTS.light;
-      const owned = opts.forceUnlocked ? 1 : (state.owned[card.id] || 0);
-      const unlocked = owned > 0;
-      const lvl = opts.customLvl ?? getCardLevel(card.id);
-      const isMax = lvl >= ri.maxLvl;
-      const pow = opts.customPower ?? getCardPower(card, lvl);
-      const inc = getCardIncomeHr(card, lvl);
-      const sizeCls = opts.size ? `size-${opts.size}` : '';
-      const holoCls = opts.holo && ri.animTier === 'ur' ? 'ur-holo' : '';
-      const clickAttr = opts.onclick ? `onclick="${opts.onclick}"` : '';
-      const iconSz = opts.size === 'sm' ? 9 : (opts.size === 'lg' ? 15 : 12);
-
-      return `
-        <div class="fcard r-${card.rank} ${sizeCls} ${holoCls} ${unlocked ? '' : 'locked'}" style="--rc-color:${ri.color};--rc-glow:${ri.color}40;" ${clickAttr}>
-          <div class="fcard-fallback-bg">
-            <span class="fcard-fallback-rank">${card.rank}</span>
-            <div class="fcard-fallback-bar-name"></div>
-            <div class="fcard-fallback-bar-stats"></div>
-          </div>
-          <span class="rank-tag">${card.rank}</span>
-          <div class="fcard-char-window">${renderCharacterArt(card)}</div>
-          <div class="fcard-elem-slot" style="--el-color:${el.color};" title="${el.name}">${ico(el.icon, iconSz, el.color)}</div>
-          <div class="fcard-lvl-slot ${isMax ? 'maxed' : ''}">${isMax ? 'MAX' : `L${lvl}`}</div>
-          ${opts.showDup && unlocked ? `<span class="fcard-dup-pill">x${owned}</span>` : ''}
-          <div class="fcard-name-slot">${card.name}</div>
-          <div class="fcard-pow-slot">${formatCompact(pow)}</div>
-          <div class="fcard-inc-slot">+${formatCompact(inc)}/ч</div>
-        </div>`;
-    }
     function claimAccumulated() {
       processPassiveIncome();
       const whole = Math.floor(state.accumulatedCoins); if (whole <= 0) return showToast('Доход пока копится');
@@ -53,25 +22,24 @@
         const x1 = 100 + 100 * Math.cos(a1), y1 = 100 + 100 * Math.sin(a1);
         const x2 = 100 + 100 * Math.cos(a2), y2 = 100 + 100 * Math.sin(a2);
         const midDeg = i * step + step / 2;
-        slices += `<path d="M100,100 L${x1},${y1} A100,100 0 0,1 ${x2},${y2} Z" fill="${['#252363','#583581','#192960','#37336a','#213467','#493170','#242859','#853958'][i]}" stroke="#eac883" stroke-width="1.5"/>
-          <g transform="rotate(${midDeg} 100 100)"><text x="100" y="29" fill="#fff" font-size="8.8" font-weight="900" text-anchor="middle">${s.short}</text><text x="100" y="58" fill="#ffdb83" font-size="21" text-anchor="middle">${['✦','✧','✚','♢','ϟ','♢','✦','♛'][i]}</text></g>`;
+        slices += `<path d="M100,100 L${x1},${y1} A100,100 0 0,1 ${x2},${y2} Z" fill="${i===7?'url(#jack)':i%2?'url(#violet)':'url(#indigo)'}" stroke="#eac883" stroke-width="1.5"/>
+          <g transform="rotate(${midDeg} 100 100)"><text x="100" y="20" fill="#fff" font-size="8.8" font-weight="900" text-anchor="middle">${['400','1 200','Зелье ×2','Пак F ×2','+3','Пак E','Пак D','Пак S'][i]}</text>${i===2?'<image href="pot_heal.webp" x="76" y="16" width="48" height="48"/>':i===7?'<image href="pot_revive.webp" x="76" y="16" width="48" height="48"/>':`<g transform="translate(86 27) scale(1.17)" color="#ffdc8a">${SVG_PATHS[['coin','coin','heart','cards','energy','shield','swords','crown'][i]]}</g>`}</g>`;
       });
-      return `<svg viewBox="0 0 200 200" style="width:100%;height:100%;display:block;">${slices}</svg>`;
+      return `<svg viewBox="0 0 200 200" style="width:100%;height:100%;display:block;"><defs>${[['indigo','#283775'],['violet','#48236e'],['jack','#a0377e']].map(([id,tint])=>`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="100"><stop stop-color="#ab64ff"/><stop offset=".34" stop-color="#120e38"/><stop offset=".76" stop-color="${tint}"/><stop offset="1" stop-color="#0b1130"/></radialGradient>`).join('')}</defs>${slices}</svg>`;
     }
 
     function openRouletteModal() {
       SoundFX.click();
       const ready = canSpinRoulette();
       document.getElementById('rouletteModalContent').innerHTML = `
-        <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;color:var(--gold-bright);">${ico('roulette',18,'var(--gold)')} Ежедневная рулетка</div>
-        <div style="font-size:11px;color:var(--text-dim);">1 бесплатная крутка раз в день. Монеты, паки, энергия и Джекпот!</div>
+        <div class="host"><h2>Колесо<br>Фортуны</h2><p>Раз в день · бесплатно</p></div>
         <div class="roulette-wrap">
           <div class="roulette-pin"></div>
           <div class="roulette-wheel" id="dailyWheelEl" style="transform:rotate(${rouletteAngle}deg);">${buildRouletteSVG()}</div>
-          <div class="roulette-hub">✦</div>
+          <div class="roulette-hub">${relic("star")}</div>
         </div>
-        <div id="rouletteResText" style="font-size:12px;font-weight:800;min-height:18px;color:var(--gold-bright);"></div>
-        <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить рулетку!' : 'Уже крутил сегодня — приходи завтра'}</button>
+        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" style="font-size:12px;font-weight:800;min-height:18px;color:var(--gold-bright);"></div>
+        <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Уже крутил сегодня — приходи завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
       document.getElementById('rouletteModal').classList.add('open');
     }
@@ -104,7 +72,7 @@
         const rewardMsg = ROULETTE_SECTORS[winIdx].apply();
         state.roulette.lastSpinDate = getTodayStr();
         SoundFX.win(); haptic('success');
-        const resEl = document.getElementById('rouletteResText');
+        byId('spinRouletteBtn').textContent='Следующая попытка завтра';const resEl = document.getElementById('rouletteResText');
         if (resEl) resEl.textContent = `Выигрыш: ${rewardMsg}`;
         showToast(rewardMsg);
         isBusy = false; saveState(); renderActiveView();
@@ -237,42 +205,6 @@
     // =========================================================================
     // 11. ПРОКАЧКА КАРТ (С НОВОЙ РАМКОЙ И СТИХИЕЙ)
     // =========================================================================
-    function openCardModal(cardId) {
-      const card = CARDS_DB.find(c => c.id === cardId);
-      if (!card) return;
-      const count = state.owned[card.id] || 0;
-      if (!count) return previewCard(card);
-      SoundFX.click();
-      const ri = RANKS[card.rank], el = ELEMENTS[card.element], lvl = getCardLevel(card.id);
-      const power = getCardPower(card), nextPower = lvl < ri.maxLvl ? getCardPower(card, lvl + 1) : power;
-      const inc = getCardIncomeHr(card), dupsAvailable = count - 1;
-      const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
-      const cost=trainingCost(card);
-      const canUpgrade = !maxed && state.coins>=cost.total;
-
-      document.getElementById('cardModalContent').innerHTML = `
-        <div style="font-size:11px;font-weight:800;color:var(--gold-bright);">УРОВЕНЬ ${lvl} / ${ri.maxLvl} • ДУБЛЕЙ: ${dupsAvailable}</div>
-        <button class="favorite" onclick="chooseHero('${card.id}')">♡ В лобби</button><div style="width:min(190px,29vh);">${renderFramedCard(card, { size: 'lg', forceUnlocked: true, holo: true })}</div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:${el.color};font-weight:800;">
-          ${ico(el.icon, 14, el.color)} Стихия: ${el.name} • Сильна против: ${ELEMENTS[el.beats].name} (+25%)
-        </div>
-        <div style="font-size:11px;color:var(--text-dim);">${card.title} • Потолок силы: ${formatNum(ri.maxPower)}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
-          <div class="stat-box"><span class="stat-box-label">Боевая сила</span><span class="stat-box-val" style="color:var(--crimson-glow);display:flex;align-items:center;justify-content:center;gap:4px;">${ico('swords', 14)} ${formatNum(power)}</span></div>
-          <div class="stat-box"><span class="stat-box-label">Доход / час</span><span class="stat-box-val" style="color:var(--gold-bright);display:flex;align-items:center;justify-content:center;gap:4px;">${ico('bolt', 14)} ${formatNum(inc)}</span></div>
-        </div>
-        <div style="width:100%;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:6px;">
-          ${maxed
-            ? `<div style="font-size:12px;font-weight:900;color:var(--gold-bright);">МАКСИМАЛЬНЫЙ УРОВЕНЬ РАНГА ${card.rank}</div>`
-            : `<div style="font-size:11.5px;font-weight:800;">Прокачка до LVL ${lvl + 1} (${formatNum(power)} → ${formatNum(nextPower)})</div>
-               <div style="font-size:11px;color:var(--text-dim);">Дубли ${cost.spent}/${copiesNeeded} · <b>${formatNum(cost.total)} монет</b>${cost.extra?' (включая '+formatNum(cost.extra)+' за недостающие дубли)':''}</div>
-               <button class="btn btn-emerald" style="width:100%;" ${canUpgrade ? '' : 'disabled'} onclick="upgradeCardLevel('${card.id}')">${ico('arrowUp', 14)} Прокачать героиню</button>`
-          }
-        </div>
-        <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('cardModal')">Закрыть</button>`;
-      document.getElementById('cardModal').classList.add('open');
-    }
-
     function trainingCost(card){
       const {copiesNeeded,coinsNeeded}=getCardUpgradeCost(card)
       const spent=Math.min(copiesNeeded,Math.max(0,(state.owned[card.id]||0)-1))
@@ -421,7 +353,7 @@
       const tSlot = document.getElementById('upgTargetSlot');
       tSlot.classList.toggle('filled', !!tCard);
       document.querySelector('.wheel-center .target-art')?.remove()
-      if(tCard)document.querySelector('.wheel-center').insertAdjacentHTML('afterbegin',`<div class="target-art">${renderCharacterArt(tCard)}</div>`)
+      if(tCard)document.querySelector('.wheel-center').insertAdjacentHTML('afterbegin',`<div class="target-art">${renderFramedCard(tCard,{forceUnlocked:true})}</div>`)
       tSlot.innerHTML = tCard
         ? `<span class="mini-pack-rank" style="background:${RANKS[tCard.rank].color};">${tCard.rank}</span>
            <div style="font-size:11px;font-weight:800;">${tCard.name}</div>
@@ -512,12 +444,11 @@
     function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView(); }
 
     function renderFilterChips() {
-      document.getElementById('rankFilterChips').innerHTML = ['ALL', ...RANK_KEYS].map(r => `<button class="chip ${state.filterRank === r ? 'active' : ''}" onclick="setRankFilter('${r}')">${r === 'ALL' ? 'Все ранги' : r}</button>`).join('');
-      document.getElementById('elemFilterChips').innerHTML = ['ALL', ...ELEMENT_KEYS].map(e => {
-        if (e === 'ALL') return `<button class="chip ${state.filterElem === 'ALL' ? 'active' : ''}" onclick="setElemFilter('ALL')">Все стихии</button>`;
-        const el = ELEMENTS[e];
-        return `<button class="chip ${state.filterElem === e ? 'active' : ''}" onclick="setElemFilter('${e}')">${ico(el.icon, 11, state.filterElem === e ? '#08090d' : el.color)} ${el.name}</button>`;
-      }).join('');
+      const filter=(id,key,values,title,callback)=>{
+        byId(id).innerHTML=`<select aria-label="${title}" onchange="${callback}(this.value)">${['ALL',...values].map(k=>`<option value="${k}" ${state[key]===k?'selected':''}>${k==='ALL'?title:ELEMENTS[k]?.name||k}</option>`).join('')}</select>`
+      }
+      filter('rankFilterChips','filterRank',RANK_KEYS,'Ранг','setRankFilter')
+      filter('elemFilterChips','filterElem',ELEMENT_KEYS,'Стихия','setElemFilter')
     }
     function setRankFilter(r) { SoundFX.click(); state.filterRank = r; renderFilterChips(); renderInventory(); }
     function setElemFilter(e) { SoundFX.click(); state.filterElem = e; renderFilterChips(); renderInventory(); }
@@ -545,8 +476,17 @@
       document.getElementById('invOwnedCount').textContent = getUniqueCount();
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
       if(!list.length){byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
-      document.getElementById('inventoryGrid').innerHTML = list.map(c =>
-        renderFramedCard(c, { showDup: true, onclick: `openCardModal('${c.id}')` })
-      ).join('');
+      mountAlbum(list)
     }
-
+let albumObserver
+function mountAlbum(list){
+ const grid=byId('inventoryGrid')
+ albumObserver?.disconnect()
+ const draw=c=>renderFramedCard(c,{showDup:true,onclick:`openCardModal('${c.id}')`})
+ if(!window.IntersectionObserver){grid.innerHTML=list.map(draw).join('');return}
+ albumObserver=new IntersectionObserver(entries=>{
+   for(const e of entries)e.target.innerHTML=e.isIntersecting?draw(list[e.target.dataset.index]):''
+ },{rootMargin:'180px'})
+ grid.innerHTML=list.map((_,i)=>`<div style="aspect-ratio:2/3" data-index="${i}"></div>`).join('')
+ for(const el of grid.children)albumObserver.observe(el)
+}
