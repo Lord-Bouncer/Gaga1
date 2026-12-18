@@ -540,7 +540,7 @@
           summaryHtml = `
             ${ornCornersHTML()}
             <div style="font-size:20px;font-weight:900;color:#fb7185;">ПОРАЖЕНИЕ</div>
-            <div style="font-size:12px;color:#cbd5e1;">-${oldLg.loseCup} кубков • +12 XP. Попробуй сменить отряд или прожать зелья!</div>
+            <div style="font-size:12px;color:#cbd5e1;">${oldLg.loseCup?'−'+oldLg.loseCup+' кубков':'Кубки защищены'} • +12 XP. Попробуй сменить отряд или прожать зелья!</div>
             <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
         }
       } else {

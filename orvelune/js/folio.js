@@ -23,13 +23,28 @@ function trimArt(rank){
  'M5 32L9 19L5 11L17 9L30 5M8 19L17 9L13 14',
  'M4 32Q4 11 22 5L34 4L18 9Q13 18 8 13L6 24L16 14Q6 27 4 32'
  ][n]
- return `<svg class="engraving" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
- <path d="${d}" fill="none" stroke="url(#rim)" stroke-width="1.25"/>
+ const metal=`url(#forge-${rank})`
+ const motifs=[
+ 'M3 16L4 4L16 3L6 6Z',
+ 'M3 23Q17 20 9 10Q7 19 3 23M10 9Q20 17 23 3Q19 7 10 9',
+ 'M2 32L5 12L9 8L6 21ZM8 9L12 5L32 2L21 6Z',
+ 'M2 35Q3 10 16 15C24 10 16 4 14 9C20 10 18 13 14 12Q3 9 2 35',
+ 'M2 34L5 14L10 6L17 4L13 8L9 14L7 24L6 17ZM4 5L11 3L5 10Z',
+ 'M3 30L3 10L10 3L30 3L12 6L7 11ZM5 21L13 12L9 20L7 18ZM21 5L12 13L20 9L18 7Z',
+ 'M2 39Q8 19 13 20Q5 16 8 11Q12 15 16 13Q13 7 5 5Q2 12 6 20Z',
+ 'M2 32L5 22L5 8L10 5L22 5L32 2L23 7L13 7L7 13L7 23ZM6 15L15 6L14 12L9 16Z',
+ 'M2 35Q6 16 4 4Q18 7 33 2Q27 8 15 8L24 9Q22 12 12 11L17 13Q15 16 9 14L10 22L7 18Q8 29 2 35Z'
+ ]
+ return `<svg class="engraving"  viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
+ <path d="${d}" fill="none" stroke="${metal}" stroke-width="1.25"/>
  <path d="M4 23V127M96 23V127M22 4H78M22 146H78" fill="none" stroke="#fff1b7" stroke-width=".58"/>
  ${['','translate(100 0) scale(-1 1)','translate(0 150) scale(1 -1)','translate(100 150) scale(-1 -1)'].map(t=>`<g transform="${t}">
- <path d="${pattern}" fill="#15112c99" stroke="url(#rim)" stroke-width="1"/>
+ <path d="${pattern}" fill="#15112c99" stroke="${metal}" stroke-width="1"/>
  <path d="M3 32C2 12 12 1 32 3C10 1 1 10 3 32M4 21Q10 19 11 12Q6 13 4 21M13 11Q18 11 22 4Q15 6 13 11M8 8Q3 7 3 3Q7 3 8 8" stroke="#fff1b1" stroke-width=".45" fill="url(#rim)"/>
  <path d="M8 3L9 7L14 8L9 9L8 14L7 9L3 8L7 7Z" fill="#fff3b1"/>
+ <path d="${motifs[n]}" fill="${metal}" stroke="#fff4b1" stroke-width=".34"/>
+ <path d="M5 5L9 6L10 10L6 9Z" fill="var(--jewel)" stroke="var(--metal)" stroke-width=".5"/>
+ ${n>=5?`<path d="M27 3Q38 6 46 2L50 5L54 2Q63 6 73 3Q60 8 50 6Q40 8 27 3" fill="${metal}"/>`:''}
  <path d="M50 0L53 3L50 6L47 3Z" fill="var(--jewel)" stroke="#ffdfa1" stroke-width=".7"/>
  </g>`).join('')}</svg>`
 }
@@ -37,13 +52,15 @@ function renderFramedCard(card,opts={}){
  const rank=card.rank,el=ELEMENTS[card.element],count=state.owned[card.id]||0
  const [,title,tint,shade]=editions[RANK_KEYS.indexOf(rank)]
  const lvl=opts.customLvl??getCardLevel(card.id)
+ const stars=starCount(card,lvl)
  const tag=opts.onclick?'button':'div'
- return `<${tag} class="fcard collectible r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
+ return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
  <span class="print">${renderCharacterArt(card,opts.size==='lg')}</span>${trimArt(rank)}
  <b class="rank-tag" title="${title}">${rank}</b>
  <span class="gem" title="${el.name}">${ico(el.icon,16,el.color)}</span>
  <span class="plate">${card.name}</span>
- <small class="lv">${ico('star',10)}${lvl}</small>
+ <small class="lv">Ур. ${lvl}</small>
+ <span class="stellar" aria-label="${stars} из 5 звёзд">${Array.from({length:5},(_,i)=>`<i class="${i<stars?'lit':''}">★</i>`).join('')}</span>
  ${opts.showDup&&count>1?`<span class="copies">${ico('cards',11)}${count-1}</span>`:''}</${tag}>`
 }
 function viewer(c){
@@ -52,7 +69,7 @@ function viewer(c){
  <div class="slab"><div class="recto">${renderFramedCard(c,{forceUnlocked:true,size:'lg'})}</div>
  <div class="verso" style="background-image:url(art/reverse/${i}.webp)"><b>${c.rank}</b><span>ORVELUNE</span></div>
  <i class="edge"></i><i class="edge opposite"></i></div></div>
- <div class="inspect"><button data-flip>↻ Перевернуть</button><button data-zoom>＋ Увеличить</button></div></div>`
+ <div class="inspect"><button data-flip>↻ Перевернуть</button></div></div>`
 }
 function mountViewer(){
  const scene=document.querySelector('#cardModal .spinspace'),slab=scene.querySelector('.slab'),wrap=scene.parentElement
@@ -78,11 +95,6 @@ function mountViewer(){
    angle=Math.round(angle/180)*180;draw()
  }
  wrap.querySelector('[data-flip]').onclick=()=>{angle+=180;draw()}
- wrap.querySelector('[data-zoom]').onclick=e=>{
-   const full=wrap.classList.toggle('magnify')
-   e.currentTarget.textContent=full?'− Свернуть':'＋ Увеличить'
-   if(full)wrap.parentElement.scrollTop=0
- }
 }
 function openCardModal(id){
  const c=CARDS_DB.find(x=>x.id===id)
@@ -107,3 +119,5 @@ function metric(icon,label,value){
 function stat(icon,value){
  return `<span class="stat">${ico(icon,17)}${value}</span>`
 }
+
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${editions.map(([rank,,metal,jewel])=>`<linearGradient id="forge-${rank}" x1="0" x2="1" y1=".1" y2=".75">${[metal,'#fff9ce',jewel,metal,'#fffce2',jewel,metal].map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</defs></svg>`)

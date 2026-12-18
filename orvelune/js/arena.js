@@ -120,7 +120,7 @@
          <small>${stat('trophy',state.arena.trophies+(nextLg?' / '+nextLg.min:''))}</small>
          <progress max="100" value="${pct}"></progress>
          <span>${ico('energy',18)} Энергия <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b></span></div></div>
-        <div class="duelhead"><small>Боты · Поражение ${stat('trophy','−'+lg.loseCup)}</small><button onclick="refreshArenaOpponents()">↻ Обновить</button></div>
+        <div class="matchBar"><div>Соперники <small>· боты</small><span>${lg.loseCup?`При поражении ${stat('trophy','−'+lg.loseCup)}`:'Кубки защищены'}</span></div><button class="btn" onclick="refreshArenaOpponents()">↻ Обновить</button></div>
         ${currentArenaOpps.map((o,idx)=>`
         <article class="opp-card-v2 rival">
           <div class="duelhead"><strong>${o.name}</strong>${stat('trophy',o.trophies)}${stat('swords',formatNum(o.totalPow))}</div>
@@ -158,7 +158,7 @@
                 <div style="flex:1;min-width:0;">
                   <div style="font-size:18px;font-weight:900;color:${l.color};">${l.name} <span style="font-size:10px;color:var(--text-dim);">от ${l.min} куб.</span></div>
                   <div style="font-size:10.5px;color:#fbe08b;font-weight:700;margin-top:2px;">${rewardStr}</div>
-                  <div style="font-size:9.5px;color:#9ea7be;margin-top:1px;">Победа: +${l.winCup} • Поражение: -${l.loseCup}</div>
+                  <div style="font-size:9.5px;color:#9ea7be;margin-top:1px;">Победа: +${l.winCup} • ${l.loseCup?'Поражение −'+l.loseCup:'Кубки защищены'}</div>
                 </div>
                 <div class="award">${l.reward.coins||l.reward.pack||l.reward.item?relic("chest"):""}${badge}</div>
               </div>`;

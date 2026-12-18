@@ -2,7 +2,18 @@
     function switchProfileTab(tab) { SoundFX.click(); state.profileTab = tab; renderProfileView(); }
     function setHofCategory(cat) { SoundFX.click(); state.hofCategory = cat; renderProfileView(); }
     function getMyDisplayName() { const u = tg?.initDataUnsafe?.user; return u ? String([u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Игрок').replace(/[<>]/g,'') : 'Ты (Игрок)'; }
-    function getAchProgress(a) { return a.type === 'packs' ? state.stats.packsOpened : (a.type === 'wins' ? state.arena.wins : (a.type === 'tower' ? state.tower.maxFloor : state.stats.upgWins)); }
+    function getAchProgress(a) {
+      switch(a.type){
+       case 'packs':return state.stats.packsOpened
+       case 'wins':return state.arena.wins
+       case 'tower':return state.tower.maxFloor
+       case 'upg':return state.stats.upgWins
+       case 'unique':return getUniqueCount()
+       case 'stars':return CARDS_DB.reduce((n,c)=>n+(state.owned[c.id]?starCount(c):0),0)
+       case 'rare':return CARDS_DB.filter(c=>state.owned[c.id]&&c.rank===a.rank).length
+       default:return 0
+      }
+    }
     function hasUnclaimedAch() { return ACHIEVEMENTS.some(a => !state.claimedAchievements[a.id] && getAchProgress(a) >= a.target); }
     function claimAch(id) {
       const a = ACHIEVEMENTS.find(x => x.id === id);
@@ -48,13 +59,25 @@
         box.innerHTML=`<h2>Зал славы</h2>
           <div class="hof-filters">${Object.entries(tabs).map(([id,t])=>`<button class="btn ${id===cat?'btn-primary':''}" onclick="setHofCategory('${id}')">${t[0]}</button>`).join('')}</div>
           <div class="scorebox">${tabs[cat][1]}<small>Твоё место #${myPlace} · Тестовый рейтинг</small></div>
-          <div class="podium">${[1,0,2].map(i=>`<div><div class="medal">${renderCharacterArt(list[i].isMe?favorite():CARDS_DB[(i*7+3)%27])}<b>${i+1}</b></div>${list[i].name}<br>${fmt(list[i])}</div>`).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${renderCharacterArt(p.isMe ? favorite() : CARDS_DB[(i*7+3)%27])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">LVL ${p.level} • ${getLevelTitle(p.level)}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
+          <div class="podium">${[1,0,2].map(i=>`<div><div class="medal">${renderCharacterArt(list[i].isMe?favorite():CARDS_DB[(i*7+3)%27])}<b>${i+1}</b></div>${list[i].name}<br>${fmt(list[i])}</div>`).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${renderCharacterArt(p.isMe ? favorite() : CARDS_DB[(i*7+3)%27])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
       } else if (state.profileTab === 'ach') {
-        box.innerHTML = `<h2>Достижения</h2><div class="goals">${relic('crown')}<progress max="${ACHIEVEMENTS.length}" value="${ACHIEVEMENTS.filter(a=>getAchProgress(a)>=a.target).length}"></progress>${ACHIEVEMENTS.filter(a=>getAchProgress(a)>=a.target).length} / ${ACHIEVEMENTS.length}</div><div class="ach-list">${ACHIEVEMENTS.map(a => {
-          const cur = Math.min(getAchProgress(a), a.target), done = !!state.claimedAchievements[a.id], ready = !done && cur >= a.target;
-          return `<div class="ach-card ${done ? 'claimed' : ''} ${ready ? 'ready' : ''}">${ico(({tower:'tower',wins:'swords',packs:'pack'})[a.type]||'star',29)}<div style="flex:1"><progress max="${a.target}" value="${cur}"></progress><div style="font-size:16px;font-weight:800;">${a.title}</div><div style="font-size:11px;color:var(--text-dim);">${a.desc} (${cur}/${a.target})</div><div style="font-size:11px;color:var(--gold);font-weight:800;">+${formatNum(a.coins)} монет${a.pack ? ` + Пак ${a.pack}` : ''}</div></div><button class="btn btn-sm ${ready ? 'btn-primary' : 'btn-secondary'}" ${ready ? '' : 'disabled'} onclick="claimAch('${a.id}')">${done ? ico('check', 14, 'var(--emerald)') : (ready ? 'Забрать' : `${Math.round(cur/a.target*100)}%`)}</button></div>`;
-        }).join('')}</div>`;
-      } else {
-        box.textContent = 'Покупки пока отключены';
+        renderHonours(box)
       }
     }
+let achievementGroup=''
+function renderHonours(box){
+ const records=ACHIEVEMENTS.map((a,i)=>{
+   const done=!!state.claimedAchievements[a.id],cur=done?a.target:Math.min(getAchProgress(a),a.target)
+   return {a,i,cur,done,ready:!done&&cur>=a.target}
+ })
+ const total=records.filter(r=>r.done||r.ready).length
+ const entries=records.filter(r=>!achievementGroup||r.a.type===achievementGroup)
+ entries.sort((a,b)=>b.ready-a.ready||a.done-b.done||a.a.target-b.a.target)
+ box.innerHTML=`<h2>Достижения</h2><div class="goals">${relic('crown')}<progress max="${records.length}" value="${total}"></progress>${total} / ${records.length}</div>
+ <select class="groupChoice" aria-label="Категория достижений" onchange="achievementGroup=this.value;renderProfileView()"><option value="">Все достижения</option>${Object.entries(journeys).map(([k,[name]])=>`<option value="${k}" ${achievementGroup===k?'selected':''}>${name}</option>`).join('')}</select>
+ <div class="ach-list">${entries.map(({a,i,cur,done,ready})=>`<article class="honour ${done?'complete':ready?'earned':''}">
+ <i class="insignia" style="background-image:url(art/medals${Math.floor(i/25)}.webp);background-position:${i%5*25}% ${Math.floor(i%25/5)*25}%"></i>
+ <section><strong>${a.title}</strong><small>${a.desc}</small><div class="track"><progress max="${a.target}" value="${cur}"></progress>${cur}/${a.target}</div>
+ <div class="loot">${stat('coin','+'+formatNum(a.coins))} ${a.pack?`<span class="rewardPack">${renderPackVisual({id:a.pack})}</span> Пак ${a.pack}`:''}</div></section>
+ ${done?'<span class="seal" aria-label="Получено">✓</span>':ready?`<button class="btn btn-primary" onclick="claimAch('${a.id}')">Забрать</button>`:`<span>${Math.floor(cur/a.target*100)}%</span>`}</article>`).join('')}</div>`
+}

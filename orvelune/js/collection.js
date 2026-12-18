@@ -23,11 +23,35 @@
         const x2 = 100 + 100 * Math.cos(a2), y2 = 100 + 100 * Math.sin(a2);
         const midDeg = i * step + step / 2;
         slices += `<path d="M100,100 L${x1},${y1} A100,100 0 0,1 ${x2},${y2} Z" fill="${i===7?'url(#jack)':i%2?'url(#violet)':'url(#indigo)'}" stroke="#eac883" stroke-width="1.5"/>
-          <g transform="rotate(${midDeg} 100 100)"><text x="100" y="20" fill="#fff" font-size="8.8" font-weight="900" text-anchor="middle">${['400','1 200','Зелье ×2','Пак F ×2','+3','Пак E','Пак D','Пак S'][i]}</text>${i===2?'<image href="pot_heal.webp" x="76" y="16" width="48" height="48"/>':i===7?'<image href="pot_revive.webp" x="76" y="16" width="48" height="48"/>':`<g transform="translate(86 27) scale(1.17)" color="#ffdc8a">${SVG_PATHS[['coin','coin','heart','cards','energy','shield','swords','crown'][i]]}</g>`}</g>`;
+          <g transform="rotate(${midDeg} 100 100)"><path d="M-1 0L100 100" opacity="0"/><path d="M91 7L97 6L100 4L103 6L109 7L100 6Z" fill="#ffdd81"/></g>`
       });
-      return `<svg viewBox="0 0 200 200" style="width:100%;height:100%;display:block;"><defs>${[['indigo','#283775'],['violet','#48236e'],['jack','#a0377e']].map(([id,tint])=>`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="100"><stop stop-color="#ab64ff"/><stop offset=".34" stop-color="#120e38"/><stop offset=".76" stop-color="${tint}"/><stop offset="1" stop-color="#0b1130"/></radialGradient>`).join('')}</defs>${slices}</svg>`;
+      return `<svg viewBox="0 0 200 200" style="width:100%;height:100%;display:block;"><defs>${[['indigo','#283775'],['violet','#48236e'],['jack','#a0377e']].map(([id,tint])=>`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="100"><stop stop-color="#ab64ff"/><stop offset=".34" stop-color="#120e38"/><stop offset=".76" stop-color="${tint}"/><stop offset="1" stop-color="#0b1130"/></radialGradient>`).join('')}</defs>${slices}</svg>`+ROULETTE_SECTORS.map((s,i)=>{
+ const pack=[null,null,null,'F',null,'E','D',null][i]
+ const sprite=[0,1,null,null,2,null,null,3][i]
+ const art=pack?renderPackVisual({id:pack}):i===2?'<img src="pot_heal.webp" alt="">':`<i style="background-position:${sprite%2*100}% ${Math.floor(sprite/2)*100}%"></i>`
+ return `<div class="slice" style="--angle:${(i+.5)*step}deg"><div class="gift">${art}</div><b>${['400','1 200','Зелье ×2','Пак F ×2','+3','Пак E','Пак D','Джекпот'][i]}</b></div>`
+ }).join('')
     }
 
+    let wheelCountdown
+    function updateWheelTime(){
+      const btn=byId('spinRouletteBtn')
+      if(!byId('rouletteModal').classList.contains('open')||!btn){clearInterval(wheelCountdown);return}
+      if(canSpinRoulette()){
+        clearInterval(wheelCountdown)
+        if(!isBusy){btn.disabled=false;btn.textContent='Крутить'}
+        return
+      }
+      const now=new Date(),midnight=new Date(now)
+      midnight.setUTCHours(24,0,0,0)
+      const seconds=Math.ceil((midnight-now)/1000)
+      btn.textContent='Через '+[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
+    }
+    function watchWheel(){
+      clearInterval(wheelCountdown)
+      updateWheelTime()
+      if(!canSpinRoulette())wheelCountdown=setInterval(updateWheelTime,1000)
+    }
     function openRouletteModal() {
       SoundFX.click();
       const ready = canSpinRoulette();
@@ -36,12 +60,12 @@
         <div class="roulette-wrap">
           <div class="roulette-pin"></div>
           <div class="roulette-wheel" id="dailyWheelEl" style="transform:rotate(${rouletteAngle}deg);">${buildRouletteSVG()}</div>
-          <div class="roulette-hub">${relic("star")}</div>
+          <div class="roulette-hub">${navigationEmblem("packs")}</div>
         </div>
         <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" style="font-size:12px;font-weight:800;min-height:18px;color:var(--gold-bright);"></div>
-        <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Уже крутил сегодня — приходи завтра'}</button>
+        <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
-      document.getElementById('rouletteModal').classList.add('open');
+      document.getElementById('rouletteModal').classList.add('open');watchWheel();
     }
 
     function spinDailyRoulette() {
@@ -64,6 +88,7 @@
 
       document.getElementById('dailyWheelEl').style.transform = `rotate(${rouletteAngle}deg)`;
 
+      byId('dailyWheelEl').querySelector('.winner')?.classList.remove('winner')
       let ticks = 0;
       const tInt = setInterval(() => { ticks++; SoundFX.tick(); if (ticks >= 26) clearInterval(tInt); }, 145);
 
@@ -72,7 +97,7 @@
         const rewardMsg = ROULETTE_SECTORS[winIdx].apply();
         state.roulette.lastSpinDate = getTodayStr();
         SoundFX.win(); haptic('success');
-        byId('spinRouletteBtn').textContent='Следующая попытка завтра';const resEl = document.getElementById('rouletteResText');
+        watchWheel();byId('dailyWheelEl').querySelectorAll('.slice')[winIdx].classList.add('winner');const resEl = document.getElementById('rouletteResText');
         if (resEl) resEl.textContent = `Выигрыш: ${rewardMsg}`;
         showToast(rewardMsg);
         isBusy = false; saveState(); renderActiveView();
@@ -218,11 +243,16 @@
       const cost=trainingCost(card);
       if (maxed || dups<0 || state.coins<cost.total) return;
       state.owned[cardId]-=cost.spent; state.coins-=cost.total;
+      const oldStars=starCount(card)
       state.cardLevels[cardId] = getCardLevel(cardId) + 1;
       addXP(20 * RANKS[card.rank].order);
       SoundFX.win(); haptic('success');
       showToast(`${card.name} повышена до LVL ${state.cardLevels[cardId]}`);
       saveState(); openCardModal(cardId); renderActiveView();
+      if(starCount(card)>oldStars){
+        byId('cardModalContent').querySelector('.stellar').classList.add('kindle')
+        showToast(`${card.name} · ${starCount(card)} ★`)
+      }
     }
 
     // =========================================================================
@@ -343,24 +373,15 @@
 
       const inSlot = document.getElementById('upgInputSlot');
       inSlot.classList.toggle('filled', upgSelectedInputs.length > 0);
-      inSlot.innerHTML = upgSelectedInputs.length > 0
-        ? `<div style="font-size:11px;color:var(--emerald);font-weight:900;">Ставка: ${upgSelectedInputs.length}/5</div>
-           <div style="font-size:11px;font-weight:800;">${upgSelectedInputs.map(id=>`<span class="tiny">${renderCharacterArt(CARDS_DB.find(c=>c.id===id))}</span>`).join('')}</div>
-           <div style="font-size:9.5px;color:var(--text-dim);">Нажми, чтобы изменить</div>`
-        : `${ico('cards', 20, 'var(--gold)')}<div style="font-size:11.5px;font-weight:800;">Выбрать ставку</div><div style="font-size:9.5px;color:var(--text-dim);">До 5 дублей</div>`;
-
-      const tCard = CARDS_DB.find(c => c.id === upgTargetId);
-      const tSlot = document.getElementById('upgTargetSlot');
-      tSlot.classList.toggle('filled', !!tCard);
-      document.querySelector('.wheel-center .target-art')?.remove()
-      if(tCard)document.querySelector('.wheel-center').insertAdjacentHTML('afterbegin',`<div class="target-art">${renderFramedCard(tCard,{forceUnlocked:true})}</div>`)
-      tSlot.innerHTML = tCard
-        ? `<span class="mini-pack-rank" style="background:${RANKS[tCard.rank].color};">${tCard.rank}</span>
-           <div style="font-size:11px;font-weight:800;">${tCard.name}</div>
-           <div style="font-size:9.5px;color:var(--text-dim);">Сменить цель</div>`
-        : `${ico('spark', 20, 'var(--gold)')}<div style="font-size:11.5px;font-weight:800;">Выбрать цель</div><div style="font-size:9.5px;color:var(--text-dim);">Карта выше рангом</div>`;
-
-      document.getElementById('upgSpinBtn').disabled = !(upgSelectedInputs.length > 0 && tCard && !isBusy);
+      const target=CARDS_DB.find(c=>c.id===upgTargetId)
+      for(const [slot,label,items,hint] of [
+        [inSlot,'Ставка · '+upgSelectedInputs.length+'/5',upgSelectedInputs.map(id=>CARDS_DB.find(c=>c.id===id)),'Выбрать дубли'],
+        [byId('upgTargetSlot'),'Желаемая карта',target?[target]:[],'Выбрать цель']
+      ]){
+        slot.classList.toggle('filled',!!items.length)
+        slot.innerHTML=`<b>${label}</b><div class="offering" style="--n:${items.length}">${items.length?items.map(c=>renderFramedCard(c,{forceUnlocked:true})).join(''):ico('spark',35)}</div><small>${items.length?'Изменить':hint}</small>`
+      }
+      document.getElementById('upgSpinBtn').disabled = !(upgSelectedInputs.length > 0 && target && !isBusy);
     }
 
     function spinUpgrader() {

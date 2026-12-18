@@ -47,7 +47,7 @@
 
     function defaultState() {
       return {
-        coins: 200,
+        coins: 200, favorite:null,
         starsSpent: 0,
         xp: 0,
         level: 1,
@@ -202,7 +202,7 @@
         state.arena.energy = state.arena.maxEnergy;
         up = true;
       }
-      if (up) { SoundFX.win(); haptic('success'); showToast(`Уровень ${state.level}: ${getLevelTitle(state.level)}`); }
+      if (up) { SoundFX.win(); haptic('success'); showToast(`Новый уровень · ${state.level}`); }
     }
 
     function getLeagueByTrophies(t = state.arena.trophies) {

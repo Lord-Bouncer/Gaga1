@@ -82,24 +82,6 @@
       { id: 'jackpot', short: 'ДЖЕКПОТ',  weight: 2,  color: '#be123c', apply: () => { state.packInventory.S = (state.packInventory.S || 0) + 1; state.items.revive = (state.items.revive || 0) + 1; return 'ДЖЕКПОТ! Пак S + Зелье воскрешения!'; } }
     ];
 
-    // 100 уникальных титулов (10 ступеней × 10 рангов + Бог Коллекции)
-    const TITLE_TIERS = [
-      'Искатель Искры', 'Странник Эфира', 'Хранитель Колоды', 'Адепт Арканы', 'Клинок Ордена',
-      'Мастер Стихий', 'Рыцарь Астрала', 'Архонт Затмения', 'Владыка Небес', 'Абсолют Этерии'
-    ];
-    const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-    function getLevelTitle(lvl) {
-      if (lvl >= 100) return 'Бог Коллекции (MAX)';
-      const tier = Math.min(9, Math.floor((lvl - 1) / 10));
-      const step = (lvl - 1) % 10;
-      return `${TITLE_TIERS[tier]} ${ROMAN[step]}`;
-    }
-
-    // Усложнённая кривая XP (долгая прогрессия на месяцы)
-    function getXpForNextLevel(lvl) {
-      return Math.round(180 * Math.pow(lvl, 2.35) + 350 * lvl);
-    }
-
     const HOF_RIVALS = [
       { name: 'Kuro_Sama',    tag: 'KS', level: 64, season: 5420, alltime: 6150, tower: 142, power: 1120000, unique: 27, coins: 1850000 },
       { name: 'SakuraQueen',  tag: 'SQ', level: 52, season: 4510, alltime: 4980, tower: 110, power: 680000,  unique: 25, coins: 920000  },
@@ -124,3 +106,29 @@
       { id: 't_10',  type: 'tower', target: 10,  title: 'Победитель Босса',  desc: 'Пройди 10-й этаж Башни',coins: 1200,  pack: 'D' },
       { id: 't_50',  type: 'tower', target: 50,  title: 'Покоритель Башни',  desc: 'Пройди 50-й этаж Башни',coins: 8000,  pack: 'A' }
     ];
+    function getXpForNextLevel(lvl) {
+      return Math.round(180 * Math.pow(lvl, 2.35) + 350 * lvl);
+    }
+
+// Keep existing IDs stable so claimed rewards survive updates.
+const journeys={
+ packs:['Призыв','Открыто паков',[250,500,750,1000],['Алое письмо','Круг призыва','Сокровищница','Звёздные врата']],
+ wins:['Арена','Победы на арене',[30,60,100,200,350,500],['Скрещение клинков','Львиный щит','Триумф','Лавры чемпиона','Феникс','Орёл империи']],
+ tower:['Башня','Пройдено этажей',[5,25,75,100,200],['Кристальные ступени','Лунная башня','Небесный бастион','Парящие острова','Повелитель времени']],
+ upg:['Апгрейдер','Успешные апгрейды',[3,20,50,100,200],['Подкова судьбы','Колесо удачи','Магистр чар','Звёздная кузня','Великий алхимик']],
+ unique:['Коллекция','Уникальные героини',[1,3,6,9,12,15,21,27],['Первая встреча','Начало летописи','Золотой свиток','Витраж судеб','Хранитель альбома','Архивариус','Звездочёт','Полное созвездие']],
+ stars:['Прокачка','Звёзды всех героинь',[1,3,5,10,20,40,75],['Бутон','Звёздная брошь','Комета','Светоч','Рождение солнца','Галактика','Крылья вечности']],
+ rare:['Редкие','Героини ранга',[1,1,1,1,3],['Солнечная печать','Рубиновое сердце','Призма','Сияние небес','Небесный трон']]
+}
+for(const [type,[,caption,goals,titles]] of Object.entries(journeys)){
+ goals.forEach((target,i)=>{
+  const rank=type==='rare'?['S','SS','SSS','UR','UR'][i]:null
+  const tier=Math.floor(5*i/(goals.length-1))
+  ACHIEVEMENTS.push({id:type+'_'+target+(rank||''),type,title:titles[i],target,rank,
+    desc:caption+(rank?' '+rank:''),coins:[200,500,1200,2400,5000,10000][tier],
+    pack:[null,'F','E','D','C','A'][tier]})
+ })
+}
+function starCount(card,level=getCardLevel(card.id)){
+ return Math.min(5,Math.floor(5*level/RANKS[card.rank].maxLvl))
+}

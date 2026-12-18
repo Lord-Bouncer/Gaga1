@@ -30,6 +30,7 @@ const CARDS_DB = `Фрея|Капитан прилива|Человек|25
  return {id:rank.toLowerCase()+(i%3+1),rank,name,role,age,race,element,title:role+' · '+race+' · '+age+' г.',art:i}
 })
 function renderCharacterArt(c,hq=false){
+ if(!c)return relic('star')
  if(!hq)return `<img loading="lazy" decoding="async" class="portrait" src="art/thumb/${c.art}.webp" alt="${c.name}">`
  const a=c.art,k=[0,4,8].indexOf(a)
  return `<span class="portrait" role="img" aria-label="${c.name}" style="background-image:url(art/${k<0?'heroes'+Math.floor(a/9):'alt'}.webp);background-size:300% ${k<0?300:100}%;background-position:${(k<0?a%3:k)*50}% ${Math.floor(a%9/3)*50}%"></span>`
