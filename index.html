@@ -4516,7 +4516,7 @@
       if (state.battleTab === 'arena') {
         renderArenaSub(box);
       } else if (state.battleTab === 'tower') {
-        _origRenderTowerSub(box);
+        renderTowerSub(box);
         const hero = box.querySelector('.tower-hero');
         if (hero) ensureOrnateCorners(hero, 'ornate-md');
       } else if (state.battleTab === 'ranks') {
@@ -5558,7 +5558,6 @@
     }
 
     // Patch renderTowerSub to display mob names cleanly
-    const _v4RenderTowerSub = renderTowerSub;
     function renderTowerSub(box) {
       const f = state.tower.floor;
       const td = getTowerFloorData(f);
@@ -5672,7 +5671,6 @@
     }
 
     // Patch launchEliminationBattle to preserve isMob & mob reference
-    const _v4LaunchBattle = launchEliminationBattle;
     function launchEliminationBattle() {
       if (isBusy || !pendingBattleConfig) return;
       const chosenSquad = (state.squadOrder || [])
@@ -5743,8 +5741,8 @@
     }
 
     // Patch renderBattleModalShell for boss-solo class & mob/boss avatar
-    const _v4RenderBattleShell = renderBattleModalShell;
-    function renderBattleModalShell() {
+    const _v4RenderBattleShell = window.renderBattleModalShell;
+    window.renderBattleModalShell = function() {
       _v4RenderBattleShell();
       if (!battle) return;
       const enRow = document.getElementById('bEnemyRow');
@@ -5765,8 +5763,8 @@
     }
 
     // Patch updateBattleUI to use renderEnemyUnitCard for mobs & bosses
-    const _v4UpdateBattleUI = updateBattleUI;
-    function updateBattleUI() {
+    const _v4UpdateBattleUI = window.updateBattleUI;
+    window.updateBattleUI = function() {
       _v4UpdateBattleUI();
       if (!battle) return;
       const b = battle;
