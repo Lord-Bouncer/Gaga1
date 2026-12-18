@@ -155,7 +155,7 @@
       };
     }
 
-    function getUniqueCount() { return Object.keys(state.owned).filter(id => state.owned[id] > 0).length; }
+    function getUniqueCount() { return CARDS_DB.filter(c => state.owned[c.id] > 0).length; }
 
     function getIncomePerHour() {
       let sum = 0;

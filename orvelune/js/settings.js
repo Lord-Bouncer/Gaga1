@@ -34,7 +34,7 @@
           <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('coins100k')">${ico('coin', 14)} +100 000 монет</button>
           <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('coins1m')">${ico('coin', 14)} +1 000 000 монет</button>
           <button class="btn btn-crimson" style="width:100%;" onclick="applyCheat('packs5')">${ico('pack', 14)} +5 паков КАЖДОГО ранга (F → UR)</button>
-          <button class="btn btn-emerald" style="width:100%;" onclick="applyCheat('unlockAll')">${ico('cards', 14)} Открыть все 27 карт (тест всех рамок)</button>
+          <button class="btn btn-emerald" style="width:100%;" onclick="applyCheat('unlockAll')">${ico('cards', 14)} Открыть все ${CARDS_DB.length} карт (тест всех рамок)</button>
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('resetRoulette')">${ico('roulette', 14, 'var(--gold)')} Сбросить таймер рулетки (крутить снова)</button>
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('potions5')">${ico('potion', 14, 'var(--emerald)')} +5 ВСЕХ зелий (включая Воскрешение)</button>
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('trophies300')">${ico('trophy', 14, 'var(--gold)')} +300 кубков Арены (тест Лиг)</button>
@@ -49,7 +49,7 @@
       if (type === 'coins100k') { state.coins += 100000; showToast('+100 000 монет'); }
       else if (type === 'coins1m') { state.coins += 1000000; showToast('+1 000 000 монет'); }
       else if (type === 'packs5') { for (const r of RANK_KEYS) state.packInventory[r] = (state.packInventory[r] || 0) + 5; showToast('+5 паков всех рангов'); }
-      else if (type === 'unlockAll') { for (const c of CARDS_DB) state.owned[c.id] = Math.max(2, state.owned[c.id] || 0); showToast('Все 27 карт открыты (по x2)'); }
+      else if (type === 'unlockAll') { for (const c of CARDS_DB) state.owned[c.id] = Math.max(2, state.owned[c.id] || 0); showToast(`Все ${CARDS_DB.length} карт открыты (по x2)`); }
       else if (type === 'resetRoulette') { state.roulette.lastSpinDate = null; showToast('Рулетка снова доступна!'); }
       else if (type === 'potions5') { for (const k of ITEM_KEYS) state.items[k] = (state.items[k] || 0) + 5; showToast('+5 всех зелий добавлено'); }
       else if (type === 'trophies300') { state.arena.trophies += 300; state.arena.peakTrophies = Math.max(state.arena.peakTrophies, state.arena.trophies); showToast(`Кубки: ${state.arena.trophies} (${getLeagueByTrophies().name})`); }

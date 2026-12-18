@@ -9,7 +9,7 @@ function chooseHero(id){
  switchTab('home')
 }
 function previewCard(c){
- byId('cardModalContent').innerHTML=`<h2>${c.name}</h2><div style="width:min(60vw,29vh)">${renderFramedCard(c,{forceUnlocked:true})}</div><p>${c.title}</p><p>Пока нет в коллекции</p><button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs');selectPack('${c.rank}')">К пакам</button><button class="btn btn-secondary" onclick="hideModal('cardModal')">Закрыть</button>`
+ byId('cardModalContent').innerHTML=`<h2>${c.name}</h2><div style="width:min(60vw,29vh)">${renderFramedCard(c,{forceUnlocked:true})}</div><p>${c.title}</p><p>${c.rank} · Ур. 1–${RANKS[c.rank].maxLvl} · Сила ${formatNum(RANKS[c.rank].basePower)}–${formatNum(RANKS[c.rank].maxPower)}<br>Пока нет в коллекции</p><button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs');selectPack('${c.rank}')">К пакам</button><button class="btn btn-secondary" onclick="hideModal('cardModal')">Закрыть</button>`
  byId('cardModal').classList.add('open')
 }
 function heroScene(){

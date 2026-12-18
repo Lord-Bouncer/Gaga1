@@ -8,17 +8,23 @@
 
         const base = Math.max(240, myPower);
         const mults = [0.85, 1.0, 1.18];
-        const tierMaxRank = Math.min(8, Math.max(2, Math.floor(league.id / 2) + 2));
-
-        return mults.map((m, idx) => {
-          const totalPow = Math.round(base * m * (0.96 + Math.random() * 0.08));
-          const pool = CARDS_DB.filter(c => RANKS[c.rank].order <= tierMaxRank + 1).sort(() => Math.random() - 0.5).slice(0, 3);
-          const w = [0.37, 0.33, 0.30];
-          const squad = pool.map((c, i) => ({
-            card: c,
-            power: Math.max(80, Math.round(totalPow * w[i])),
-            lvl: Math.min(RANKS[c.rank].maxLvl, Math.max(1, Math.round(league.id * 1.4 + 1)))
-          }));
+        // Match against actual playable card levels, including rank caps.
+        return mults.map((m,idx)=>{
+          let remaining=Math.round(base*m*(.96+Math.random()*.08))
+          const squad=[]
+          for(const share of [.37,.53,1]){
+            const target=Math.max(100,remaining*share)
+            const distance=rank=>Math.max(0,RANKS[rank].basePower-target,target-RANKS[rank].maxPower)
+            const rank=[...RANK_KEYS].sort((a,b)=>distance(a)-distance(b))[0]
+            const pool=CARDS_DB.filter(c=>c.rank===rank&&!squad.some(x=>x.card.id===c.id))
+            const card=pool[Math.floor(Math.random()*pool.length)]
+            const r=RANKS[rank]
+            const progress=Math.min(1,Math.max(0,(target-r.basePower)/(r.maxPower-r.basePower)))
+            const lvl=1+Math.round((r.maxLvl-1)*progress**(1/1.15))
+            const power=getCardPower(card,lvl)
+            squad.push({card,lvl,power})
+            remaining-=power
+          }
           return {
             matchedPower:myPower,id: `pvp_${idx}`,
             name: names[idx][0],

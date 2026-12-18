@@ -247,7 +247,8 @@
       const power = getCardPower(card), nextPower = lvl < ri.maxLvl ? getCardPower(card, lvl + 1) : power;
       const inc = getCardIncomeHr(card), dupsAvailable = count - 1;
       const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
-      const canUpgrade = !maxed && dupsAvailable >= copiesNeeded && state.coins >= coinsNeeded;
+      const cost=trainingCost(card);
+      const canUpgrade = !maxed && state.coins>=cost.total;
 
       document.getElementById('cardModalContent').innerHTML = `
         <div style="font-size:11px;font-weight:800;color:var(--gold-bright);">УРОВЕНЬ ${lvl} / ${ri.maxLvl} • ДУБЛЕЙ: ${dupsAvailable}</div>
@@ -264,7 +265,7 @@
           ${maxed
             ? `<div style="font-size:12px;font-weight:900;color:var(--gold-bright);">МАКСИМАЛЬНЫЙ УРОВЕНЬ РАНГА ${card.rank}</div>`
             : `<div style="font-size:11.5px;font-weight:800;">Прокачка до LVL ${lvl + 1} (${formatNum(power)} → ${formatNum(nextPower)})</div>
-               <div style="font-size:11px;color:var(--text-dim);">Цена: <b>${copiesNeeded} дубл.</b> (есть ${dupsAvailable}) + <b>${formatNum(coinsNeeded)} монет</b></div>
+               <div style="font-size:11px;color:var(--text-dim);">Дубли ${cost.spent}/${copiesNeeded} · <b>${formatNum(cost.total)} монет</b>${cost.extra?' (включая '+formatNum(cost.extra)+' за недостающие дубли)':''}</div>
                <button class="btn btn-emerald" style="width:100%;" ${canUpgrade ? '' : 'disabled'} onclick="upgradeCardLevel('${card.id}')">${ico('arrowUp', 14)} Прокачать героиню</button>`
           }
         </div>
@@ -272,12 +273,19 @@
       document.getElementById('cardModal').classList.add('open');
     }
 
+    function trainingCost(card){
+      const {copiesNeeded,coinsNeeded}=getCardUpgradeCost(card)
+      const spent=Math.min(copiesNeeded,Math.max(0,(state.owned[card.id]||0)-1))
+      const extra=(copiesNeeded-spent)*RANKS[card.rank].value*2
+      return {total:coinsNeeded+extra,spent,extra}
+    }
     function upgradeCardLevel(cardId) {
       const card = CARDS_DB.find(c => c.id === cardId);
       const dups = (state.owned[cardId] || 0) - 1;
       const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
-      if (maxed || dups < copiesNeeded || state.coins < coinsNeeded) return;
-      state.owned[cardId] -= copiesNeeded; state.coins -= coinsNeeded;
+      const cost=trainingCost(card);
+      if (maxed || dups<0 || state.coins<cost.total) return;
+      state.owned[cardId]-=cost.spent; state.coins-=cost.total;
       state.cardLevels[cardId] = getCardLevel(cardId) + 1;
       addXP(20 * RANKS[card.rank].order);
       SoundFX.win(); haptic('success');
@@ -327,12 +335,12 @@
         }
         grid.innerHTML = list.map(c => {
           const used = upgSelectedInputs.filter(id => id === c.id).length;
-          const left = (state.owned[c.id] || 0) - used;
+          const left = Math.max(0,(state.owned[c.id] || 0) - used - 1);
           return `
             <div class="drawer-card ${used > 0 ? 'selected' : ''}" onclick="toggleUpgInput('${c.id}')">
               ${renderFramedCard(c, { size: 'sm', forceUnlocked: true })}
               ${used > 0 ? `<span style="position:absolute;top:6px;right:6px;z-index:9;background:var(--emerald);color:#08090d;font-size:9px;font-weight:900;padding:1px 5px;border-radius:4px;">+${used}</span>` : ''}
-              <div style="font-size:9.5px;color:var(--text-dim);font-weight:800;">Ост: ${left}</div>
+              <div style="font-size:9.5px;color:var(--text-dim);font-weight:800;">Дубли: ${left}</div>
             </div>`;
         }).join('');
       } else {
@@ -348,12 +356,13 @@
     function toggleUpgInput(cardId) {
       if (isBusy) return;
       const used = upgSelectedInputs.filter(id => id === cardId).length, owned = state.owned[cardId] || 0;
-      if (used >= owned) {
+      if(owned<2)return showToast('Последняя копия остаётся в коллекции');
+      if (used >= owned-1) {
         const idx = upgSelectedInputs.lastIndexOf(cardId);
         if (idx !== -1) upgSelectedInputs.splice(idx, 1);
       } else if (upgSelectedInputs.length >= 5) { showToast('Максимум 5 карт в ставке'); return; }
       else {
-        if (owned - used === 1) showToast('Внимание: выбрана последняя копия');
+
         upgSelectedInputs.push(cardId);
       }
       SoundFX.click(); updateUpgraderUI(); renderDrawerGrid();
@@ -368,7 +377,7 @@
       const spares = [];
       for (const c of CARDS_DB) {
         const extra = (state.owned[c.id] || 0) - 1;
-        for (let i = 0; i < extra; i++) spares.push({ id: c.id, val: RANKS[c.rank].value });
+        for (let i = 0; i < Math.min(extra,5); i++) spares.push({ id: c.id, val: RANKS[c.rank].value });
       }
       if (!spares.length) { showToast('Нет свободных дублей'); return; }
       spares.sort((a, b) => b.val - a.val);
@@ -427,7 +436,7 @@
       const { chance, coinBoost, inputVal } = getUpgraderCalc();
       const targetCard = CARDS_DB.find(x => x.id === upgTargetId);
       if (!targetCard || !upgSelectedInputs.length) return;
-      if(upgSelectedInputs.some(id=>upgSelectedInputs.filter(x=>x===id).length>(state.owned[id]||0))){clearUpgrader();showToast('Состав коллекции изменился');return}
+      if(upgSelectedInputs.some(id=>upgSelectedInputs.filter(x=>x===id).length>=(state.owned[id]||0))){clearUpgrader();showToast('Состав коллекции изменился');return}
 
       isBusy = true; document.getElementById('upgSpinBtn').disabled = true;
       for (const id of upgSelectedInputs) state.owned[id] = Math.max(0, (state.owned[id] || 0) - 1);
@@ -513,9 +522,15 @@
     function setRankFilter(r) { SoundFX.click(); state.filterRank = r; renderFilterChips(); renderInventory(); }
     function setElemFilter(e) { SoundFX.click(); state.filterElem = e; renderFilterChips(); renderInventory(); }
 
+    let albumFilter='all'
     function renderInventory() {
+      const have=getUniqueCount(), total=CARDS_DB.length
+      byId('album').innerHTML=`<div><strong>${have===total?'Коллекция собрана':'Собрано'} · ${have} / ${total}</strong><progress max="${total}" value="${have}"></progress></div><select aria-label="Статус карты" onchange="albumFilter=this.value;renderInventory()">
+      ${Object.entries({all:'Все карты',owned:'Получены',missing:'Не собраны'}).map(([v,n])=>`<option value="${v}" ${albumFilter===v?'selected':''}>${n}</option>`).join('')}</select>`
+
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase(), sort = document.getElementById('sortSelect').value;
       const list = CARDS_DB.filter(c =>
+        (albumFilter==='all'||(albumFilter==='owned')===!!state.owned[c.id]) &&
         (state.filterRank === 'ALL' || c.rank === state.filterRank) &&
         (state.filterElem === 'ALL' || c.element === state.filterElem) &&
         (!q || `${c.name} ${c.title}`.toLowerCase().includes(q))
@@ -529,6 +544,7 @@
       });
       document.getElementById('invOwnedCount').textContent = getUniqueCount();
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
+      if(!list.length){byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
       document.getElementById('inventoryGrid').innerHTML = list.map(c =>
         renderFramedCard(c, { showDup: true, onclick: `openCardModal('${c.id}')` })
       ).join('');
