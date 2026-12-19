@@ -6,6 +6,13 @@
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="css/game.min.css?v=7ae42daeff4c">
+<style>
+/* Keep the helm and the extended hand above the income panel on short phones. */
+@media (max-height: 740px) and (min-aspect-ratio: 1/2) {
+  #lobby .scene img.illustration[src$="/portraits/0.webp"],
+  #lobby .scene img.illustration[src$="/portraits/25.webp"] { object-position: 50% 46%; }
+}
+</style>
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
