@@ -3,9 +3,11 @@ try { state.order=restoreOrder(state.order) }
 catch { try{localStorage.setItem(STORAGE_KEY+'_order_backup',JSON.stringify(state.order))}catch{} state.order=newOrder() }
 GuildService.tick()
 initStaticIcons()
-document.querySelector('.topbar').innerHTML=`<button id="player" onclick="state.profileTab='main';switchTab('profile')"></button><button id="leagueShortcut" onclick="state.battleTab='ranks';switchTab('battle')"></button><span id="cash"></span><button class="tool" aria-label="Тест" onclick="openCheatModal()">${ico('wrench',19)}</button><button class="tool" aria-label="Настройки" onclick="openSettingsModal()">${ico('gear',22)}</button>`
+document.querySelector('.topbar').innerHTML=`<button id="player" onclick="openPassport()"></button><button id="leagueShortcut" onclick="state.battleTab='ranks';switchTab('battle')"></button><span id="cash"></span><button class="tool" aria-label="Тест" onclick="openCheatModal()">${ico('wrench',19)}</button><button class="tool" aria-label="Настройки" onclick="openSettingsModal()">${ico('gear',22)}</button>`
 if (tg) {try {tg.ready();tg.expand()}catch{}}
-if(state.profileTab==='stars')state.profileTab='main'
+if(!['home','inventory','packs','battle','guild','weapons','upgrader','profile'].includes(state.activeTab))state.activeTab='home'
+if(!['main','hof','ach'].includes(state.profileTab))state.profileTab='main'
+initRoutes()
 switchTab(state.activeTab)
 setInterval(()=>{if(!document.hidden&&!isBusy)renderTopbarAndIdle()},3000)
 window.addEventListener('pagehide',()=>{if(!isBusy)saveState()})

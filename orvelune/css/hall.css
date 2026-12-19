@@ -1,0 +1,91 @@
+/* Guild hall · one scrolling surface below the persistent controls */
+body.tab-guild .app-shell{height:var(--screen);min-height:0;padding-bottom:var(--bar);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.tab-guild #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
+#view-guild.active{display:flex;flex-direction:column;min-height:0;gap:0;padding:0;margin:0 -12px;color:#fff4dc;background:linear-gradient(#080e25bd,#101636ea 56%,#080e23),url(../art/hall/sky.webp) center/cover;text-align:center;font:500 13px/1.35 var(--ledger)}
+.hallHead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:46px;background:linear-gradient(#090f25,#11193a88)}
+.hallHead h1,#view-guild h2,#view-guild h3,.guildLeaders header,.raidInvite strong{font:600 clamp(21px,6.1vw,28px)/1.08 var(--royal);color:#fff1c8;margin:0;text-shadow:0 2px 4px #050619}
+.hallHead h1:before,.hallHead h1:after{content:"✦";color:#ddb779;font-size:.55em;vertical-align:middle;margin:0 2vw}
+.hallHead button{height:44px;background:transparent;color:#ffe4a8;font:24px Georgia;position:relative}
+.hallHead button:first-child{font-size:36px}
+.hallHead sup{position:absolute;background:#96264d;right:1px;top:3px;border-radius:20px;padding:2px 5px;font:12px var(--ledger)}
+#guildScroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;min-height:0;padding:0 4% 12px;flex:1}
+#guildScroll small{display:block;color:#ddd9ee;font:500 clamp(11px,3vw,13px)/1.35 var(--ledger)}
+#guildScroll .simLabel{margin:8px 0;color:#b9bbd4}
+#guildScroll button,#guildScroll summary{min-height:44px;cursor:pointer}
+#guildScroll .btn{width:auto;padding:6px 16px;margin:3px;font:600 17px/1.1 var(--royal)}
+#guildScroll .btn-primary{background:url(../art/royal/action.svg) center/100% 100% no-repeat;color:#351b12;min-width:50%;border:0;font-size:21px;padding-inline:24px;filter:saturate(.75)}
+#guildScroll .btn-primary:before{display:none}
+#guildScroll .btn:disabled{opacity:.62;filter:grayscale(.8)}
+.guildSky{margin:0 -4.4%;padding:0 4% 8px;background:linear-gradient(transparent 55%,#111631 98%),url(../art/hall/sky.webp) center/cover}
+.winged{display:grid;justify-items:center;align-items:end;height:clamp(110px,calc(var(--room)*.245),210px);background:url(../art/raid/5.webp) center 44%/auto 120% no-repeat;mask-image:radial-gradient(ellipse 32% 75% at center,#000 45%,transparent 99%)}
+.winged .crest35{margin:0 0 7%;width:36px;height:36px}
+.winged .crest35 svg{width:24px}
+#view-guild .guildSky h2{font-size:clamp(25px,7vw,34px);overflow-wrap:anywhere}
+.guildSky>span{display:inline-block;border-block:1px solid #dcb87599;margin-top:5px;padding:2px 16px;background:linear-gradient(90deg,transparent,#140e29,transparent)}
+.buffBand,.hallActions button,.guildLeaders button,.myPlace{color:#ffe7ae;background:linear-gradient(#28254a,#0c1028);border:1px solid #ad8c62;font:600 17px var(--royal);border-radius:6px}
+.buffBand{display:flex;align-items:center;justify-content:center;gap:8px;width:94%;margin:2px auto 10px;background:radial-gradient(ellipse,#503581,#171938 72%);box-shadow:inset 0 0 0 3px #161530,inset 0 0 0 4px #e0b37199;font-size:20px}
+.hallPanel,.raidInvite,.houseEntry,.prizeBlade,#guildScroll .rune,.bossStrip{border:1px solid #bca07199;box-shadow:inset 0 0 0 2px #090e28,inset 0 0 0 3px #d4ae6e32;background:linear-gradient(110deg,#101731ed,#24294ad9);padding:10px;border-radius:9px;margin:6px 0;overflow-wrap:anywhere}
+#guildScroll progress{display:block;width:100%;height:12px;appearance:none;background:#0b0c21;border:1px solid #ebc786;border-radius:10px;overflow:hidden;margin:5px auto;accent-color:#ab68fc}
+#guildScroll progress::-webkit-progress-bar{background:#0b0c21}
+#guildScroll progress::-webkit-progress-value{background:linear-gradient(#eddcff,#a64de6 44%,#6a31c8)}
+.raidInvite{text-align:left;position:relative;height:clamp(109px,calc(var(--room)*.185),142px);background:linear-gradient(90deg,#0e122c 5%,#101432e6 34%,transparent 74%),var(--boss) right 17%/69% auto no-repeat;margin-bottom:26px}
+.raidInvite strong{font-size:21px}
+#guildScroll .raidInvite progress{width:39%;margin:6px 0}
+#guildScroll .raidInvite small{font-size:10px;text-shadow:0 1px 3px #000}
+#guildScroll .raidInvite .btn{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.guildLeaders header,.hallActions,.raidScore p,.houseEntry:not([hidden]),.member35,.prizeBlade,.housePreview{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.guildLeaders{padding:0 10px 4px}
+.guildLeaders header{font-size:20px}
+.guildLeaders button,#guildScroll .myPlace{background:none;border:none;color:#f7d796}
+.hallActions{margin:5px auto}
+.hallActions button{flex:1}
+.hallActions [aria-pressed=true]{background:linear-gradient(#fff0b3,#dca05b);color:#25132b}
+.hallRow{display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto;gap:6px;padding:4px 2px;align-items:center;text-align:left;min-height:45px;border-top:1px solid #b8996047}
+.hallRow strong,.houseEntry strong{display:block;font:600 17px/1.1 var(--royal);overflow-wrap:anywhere}
+.hallRow b:last-of-type{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#ffe2ab}
+.hallRow>.portrait,.member35>.portrait,.member35>.userSeal,.hallRow>.userSeal,.hallRow .crest35,.pickRaid>.portrait{position:relative;inset:auto;width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #ecc890;margin:0;flex:none}
+.hallRow .crest35{border-radius:6px;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%)}
+.hallRow .crest35 svg{width:22px}
+.placeNum{color:#ffe7bc;text-align:center;line-height:28px}
+#hallRows{max-height:clamp(176px,calc(var(--room)*.42),320px);overflow:auto;scrollbar-width:thin}
+#hallRows .hallRow{background:#202944db;border:1px solid #8687a255;margin-bottom:4px;padding:5px 7px;border-radius:6px;min-height:52px}
+#hallRows .ourRow{background:linear-gradient(105deg,#58452c,#25213b);border-color:#e9bf7e}
+#hallRows .hallRow:nth-child(-n+3) .placeNum{border-radius:50%;background:radial-gradient(#643c20,#261b28);box-shadow:inset 0 0 0 2px currentColor;color:#ffda7d}
+#hallRows .hallRow:nth-child(2) .placeNum{color:#d6e7ff}
+#hallRows .hallRow:nth-child(3) .placeNum{color:#d79671}
+.raidStage{position:relative;margin:0 -4.4%;height:clamp(207px,calc(var(--room)*.55),435px);background:linear-gradient(#090d23a6,transparent 19% 46%,#10142d 98%),var(--boss) center 8%/cover;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6%;text-shadow:0 1px 4px #000}
+.raidStage h2{font-size:28px!important}
+.raidScore{margin:20px 0 24px;padding:0 16px}
+.raidScore time{display:inline-block;transform:translateY(-50%);background:#35245c;border:1px solid #d7bd85;border-radius:20px;padding:2px 18px;font-variant-numeric:tabular-nums}
+.raidScore p{margin:0 0 4px}
+.raidScore b{color:#ffdc95}
+#guildScroll .raidScore .btn{margin-bottom:-18px}
+.bossStrip{height:clamp(70px,12dvh,111px);background:linear-gradient(transparent 55%,#080d28),var(--boss) center 10%/cover;display:grid;align-items:end;font:600 18px var(--royal);text-shadow:0 1px 3px #000}
+.prizeBlade{text-align:left;justify-content:center;gap:14px;background:radial-gradient(at left,#524279,#11152d 66%)}
+.prizeBlade img{width:28%;height:clamp(98px,17dvh,149px);object-fit:contain}
+.prizeBlade small{margin:6px 0}
+[data-page=personal] .hallRow{grid-template-columns:26px 34px minmax(0,1fr) auto 32px}
+.hallRow .armIcon{width:32px;height:40px;object-fit:contain}
+.gateHall img{display:block;width:65%;margin:auto;filter:saturate(.65);mask-image:radial-gradient(ellipse,#000 35%,transparent 72%)}
+#guildScroll input{width:100%;padding:12px;background:#0a1028;color:#fff4dc;border:1px solid #be9863;border-radius:8px}
+.houseEntry{text-align:left;padding:6px}
+.houseEntry>div{flex:1}
+#guildScroll .houseEntry .btn{min-width:0;padding:6px;font-size:15px}
+#guildScroll .rune{font-size:13px}
+#guildScroll .member35{justify-content:flex-start;overflow-wrap:anywhere}
+#ledgerBox .raidArt{background-position:center 9%}
+.pickRaid{position:sticky;top:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:5;gap:3px;padding:6px 0}
+#ledgerBox .pickRaid button{width:auto;min-width:0;padding:5px}
+.crestList{display:grid;grid-template-columns:repeat(3,1fr)}
+.crestList label{display:grid;place-items:center;position:relative}
+#ledgerBox .crestList input{position:absolute;opacity:0}
+.crestList input:checked+span,.crestList input:focus-visible+span{outline:2px solid #ffdc7f}
+@media(max-height:700px){
+ .raidStage{height:clamp(175px,calc(var(--room)*.46),273px)}
+ .raidScore p{margin:0}
+ .winged{height:100px}
+ .guildSky{padding-bottom:2px}
+ .buffBand{margin-bottom:4px}
+}
+@media(max-width:355px){.hallHead h1{font-size:18px}.hallRow{gap:3px}.houseEntry .crest35{width:32px;height:32px;margin:0}}
+

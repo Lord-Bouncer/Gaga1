@@ -4,17 +4,19 @@
       else if (state.activeTab === 'inventory') { renderFilterChips(); renderInventory(); }
       else if(state.activeTab==='weapons')renderArsenal();else if (state.activeTab === 'upgrader') updateUpgraderUI();
       else if (state.activeTab === 'battle') renderBattleHub();
+      else if(state.activeTab==='guild')paintGuild();
       else if (state.activeTab === 'profile') renderProfileView();
     }
 
     function switchTab(tab) {
       if (isBusy) return;
+      trackRoute(tab)
       if(state.activeTab!==tab){SoundFX.click(); haptic('light')} state.activeTab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(`view-${tab}`)?.classList.add('active');
       document.querySelector(`.nav-btn[data-tab="${['upgrader','weapons'].includes(tab)?'inventory':tab}"]`)?.classList.add('active');
-      window.scrollTo(0,0); renderActiveView(); saveState();
+      window.scrollTo(0,0); renderActiveView(); saveState(); syncRoutes(); passportTip();
     }
 
     function hideModal(id) {
