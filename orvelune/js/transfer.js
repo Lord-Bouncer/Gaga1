@@ -21,6 +21,8 @@ async function importGame(file){
   }
   const clean=defaultState()
   copy(clean,p)
+  for(const [k,,lo,hi] of comfortFields)if(Number.isFinite(p.settings?.[k]))clean.settings[k]=Math.max(lo,Math.min(hi,p.settings[k]))
+  for(const k of ["night","calm"])clean.settings[k]=!!p.settings?.[k]
   clean.battleSpeed=[1,2].includes(p.battleSpeed)?p.battleSpeed:1; clean.arena.maxEnergy=5
   for(const {id} of CARDS_DB){
    for(const k of ['owned','cardLevels'])if(Number.isSafeInteger(p[k]?.[id])&&p[k][id]>0)clean[k][id]=p[k][id]

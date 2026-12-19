@@ -38,7 +38,7 @@
       if (main) {
         const maxed=state.level>=100,cap=getXpForNextLevel(state.level)
         const lg=getLeagueByTrophies(),count=getUniqueCount()
-        box.innerHTML=`<section class="passport"><div class="medal">${renderCharacterArt(favorite())}</div><div><strong>${getMyDisplayName()}</strong>
+        box.innerHTML=`<section class="passport"><div class="medal">${accountPortrait()}</div><div><strong>${getMyDisplayName()}</strong>
         <div class="duelhead"><span>Ур. ${state.level}</span>${stat('xp',maxed?'MAX':formatNum(state.xp)+' / '+formatNum(cap)+' XP')}</div>
         <progress aria-label="Опыт уровня" value="${maxed?1:state.xp}" max="${maxed?1:cap}"></progress></div></section>
         <div class="records"><button onclick="switchTab('inventory')">${navigationEmblem("inventory")} Коллекция <b>${count} / ${CARDS_DB.length}</b></button>
@@ -73,9 +73,9 @@
             const player=list[i]
             return `<div class="place-${i+1} ${player.isMe?'mine':''}">
               ${i===0?relic('crown'):''}
-              <div class="medal">${renderCharacterArt(player.isMe?favorite():CARDS_DB[(i*7+3)%CARDS_DB.length])}<b>${i+1}</b></div>
+              <div class="medal">${player.isMe?accountPortrait():renderCharacterArt(CARDS_DB[(i*7+3)%CARDS_DB.length])}<b>${i+1}</b></div>
               <strong>${player.isMe&&player.name!=='Ты (Игрок)'?'Вы · ':''}${player.name}</strong>${fmt(player)}</div>`
-          }).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${renderCharacterArt(p.isMe ? favorite() : CARDS_DB[(i*7+3)%CARDS_DB.length])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
+          }).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${p.isMe ? accountPortrait() : renderCharacterArt(CARDS_DB[(i*7+3)%CARDS_DB.length])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
       } else if (state.profileTab === 'ach') {
         renderHonours(box)
       }

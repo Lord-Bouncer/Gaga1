@@ -1,0 +1,74 @@
+/* The mask belongs to the photo alone. Keep laurel, podium and league decoration outside. */
+.userSeal{display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;aspect-ratio:1;width:100%;height:100%;flex:none;isolation:isolate;background:radial-gradient(#483462,#121733);color:#ffebbb;font:600 16px var(--royal);line-height:1}
+body .userSeal>img,body #profileSubContent .userSeal img.portrait,body #player .userSeal img.portrait{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center 14%;transform:none;border-radius:50%;background:#151636;z-index:1}
+#profileSubContent .medal>.userSeal{position:absolute;inset:0;font-size:22px}
+#profileSubContent .medal:after,#profileSubContent .medal>b{z-index:3;pointer-events:none}
+#profileSubContent .passport .medal{align-self:center;flex-shrink:0;height:auto;aspect-ratio:1}
+.avatarSelect{display:flex;align-items:center;gap:10px;font:600 17px var(--royal);padding-inline:6px;color:#fae3b2}
+#avatarSample{width:37px;height:37px;border:1px solid #d5b27d;border-radius:50%}
+.avatarSelect select,.select35{background:#12162d;color:#fcecc7;font:500 14px var(--ledger);border:1px solid #aa865c;padding:8px;border-radius:9px;min-width:0}
+.avatarSelect select{margin-left:auto;width:auto}
+.slab .verso img{width:100%;height:100%;object-fit:cover;display:block}
+#cardModal #cardModalContent .verso{border:none;box-shadow:none;background:#10152c}
+#cardModal .verso:after{opacity:0}
+#cardModal .held .verso:after{opacity:calc(.36 * var(--shine))}
+#cardModal #cardModalContent:not(:has(.sample)){width:min(100%,470px);padding:10px 12px;gap:6px;max-height:calc(var(--visible-height,100dvh) - 16px);border:1px solid #dcbc81;box-shadow:inset 0 0 0 4px #0e1127,inset 0 0 0 5px #99744596,0 12px 28px #030517a8;background:linear-gradient(#080e25dc,#16173652 34%,#0a0e25f5 65%),url(../art/palace.webp) center/cover}
+#cardModalContent:not(:has(.sample)) .folio-head{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:0;position:relative;flex:none;border:none;padding:2px 0;text-align:center;background:none}
+#cardModalContent:not(:has(.sample)) .folio-head div{grid-column:2}
+#cardModalContent:not(:has(.sample)) .folio-head strong{font:600 clamp(24px,7vw,32px)/1 var(--royal);color:#ffeac4}
+#cardModalContent:not(:has(.sample)) .folio-head small{display:block;color:#dac597;font:500 13px/1.35 var(--ledger);margin-top:4px}
+#cardModalContent .dismiss{justify-self:end;width:40px;height:40px;background:radial-gradient(#312749,#11142e);border:1px solid #c9ab7a;color:#ffe9bf}
+#cardModalContent .exhibit{padding:9px 0 0;background:radial-gradient(ellipse,#ad8adb44,transparent 71%)}
+#cardModalContent .spinspace{width:min(58vw,31dvh,248px);height:auto;max-height:none;aspect-ratio:2/3}
+#cardModalContent .inspect button{background:url(../art/royal/rail.svg) center/100% 100% no-repeat;border:none;font:600 15px var(--royal);min-height:36px;padding:4px 26px;color:#f4dfb1}
+#cardModalContent .ancestry{font:500 13px/1.4 var(--ledger);color:#c8c8db;margin:4px 0 8px}
+#cardModalContent .ancestry span{display:flex;align-items:center;justify-content:center;gap:4px;font:600 14px/1.45 var(--ledger);color:#ecd39b}
+#cardModalContent .numbers{padding:9px 2px;background:linear-gradient(100deg,#191932,#272746,#141631);border:1px solid #ad8b565e;border-radius:12px;gap:0}
+#cardModalContent .numbers>div{background:none;border:none;border-radius:0;padding:0 2px}
+#cardModalContent .numbers>div+div{border-left:1px solid #d0a66955}
+#cardModalContent .numbers strong{font:600 clamp(13px,4vw,17px) var(--ledger);color:#ffe2ae}
+#cardModalContent .numbers small{color:#d5d4e5;font-size:12px}
+#cardModalContent .training{padding:5px 3px;border:none;font:500 13px var(--ledger);color:#e4daef}
+.levelLine{height:5px;margin:12px 6px 1px;border-radius:8px;background:#43405f;overflow:hidden}
+.levelLine i{display:block;height:100%;background:linear-gradient(90deg,#8555cf,#e9beed,#efc680)}
+#cardModalContent .price{background:linear-gradient(90deg,transparent,#2b264e,transparent);padding:7px 0;font:500 14px/1.45 var(--ledger)}
+#cardModalContent .price strong{font:600 17px var(--ledger)}
+#cardModalContent .actions{flex:none;padding:3px 0 1px}
+#cardModalContent .actions button{min-height:46px;font-size:clamp(16px,5vw,22px)}
+/* Balanced ambient light, keep text and content icons independent. */
+body.tab-inventory{--lightness:.69}
+body.tab-upgrader,body.tab-profile{--lightness:.8}
+body.tab-packs{--lightness:.87}
+body.tab-home{--lightness:1.12}
+#view-profile #profileSubContent,#view-battle #battleSubContent,#battleModal #bStageEl,#prepModal #prepModalContent,#rouletteModalContent,#cardModal #cardModalContent:not(:has(.sample)){background-color:rgb(8 11 31 / clamp(0%,calc(100% - var(--brightness)*var(--lightness)*95%),75%));background-blend-mode:normal,multiply}
+#cardModalContent .spinspace:before,.mini-orbit:before,.bt-map .bt-node.is-current:before,.wheel-wrap:before{opacity:var(--shine)}
+body .nav-btn.active{filter:drop-shadow(0 0 calc(6px * var(--shine)) #d5aa668c)}
+/* Separate ambience for each hall. Surfaces use a common pair of materials. */
+body{--hue:228;--ink:hsl(var(--hue) 52% 9%);--silk:hsl(var(--hue) 40% 19%);--trim:#c5a274;--paper:#f5e6ca;--metalwash:linear-gradient(112deg,#9b6036,#e4b979 16%,#f7e1ae 49%,#ddb06c 82%,#965b35);--veil:linear-gradient(145deg,var(--silk),var(--ink) 80%);--blue:var(--ink);--metal:var(--trim);--text-main:var(--paper)}
+body.tab-packs{--hue:252}
+body.tab-upgrader{--hue:265}
+body.tab-profile{--hue:218}
+body.btab-arena{--hue:239}
+body.btab-shop{--hue:278}
+body.btab-tower{--hue:207}
+body.btab-ranks{--hue:222}
+html[data-tone="1"] body{--hue:215;--trim:#a6c1de;--paper:#e5efff;--metalwash:linear-gradient(110deg,#819dbb,#eaf5ff,#91accd)}
+html[data-tone="2"] body{--hue:296;--trim:#dea98a;--paper:#ffedda;--metalwash:linear-gradient(115deg,#bd7860,#ffdabb,#ce896d)}
+body .topbar,body .bottom-nav,body .book,body #profileSubTabs,body #battleSubTabs{background:linear-gradient(90deg,transparent,#ffffff06,transparent),var(--veil);border-color:var(--trim);color:var(--paper)}
+body :is(#battleSubTabs,#profileSubTabs,.book) button:not(.active){color:var(--paper)}
+body :is(.book,#battleSubTabs,#profileSubTabs) button{padding-inline:0;text-align:center;justify-content:center;letter-spacing:0}
+body :is(.book,#battleSubTabs,#profileSubTabs) button.active,body.tab-inventory .book button:first-child,body.tab-upgrader .book button:last-child,body .btn.btn-primary{color:#281805;background-color:var(--trim);filter:saturate(.77) brightness(.95);text-shadow:0 1px #fff5}
+body :is(.bt-shop-item,.bt-opp,.numbers,.passport,.comfort,.levelLine,.price,.ach-row,.bt-prep-tools){background:var(--veil);border-color:var(--trim);color:var(--paper)}
+body .nav-btn{color:var(--paper)}
+body .nav-btn.active{color:#ffe0a6}
+body .view.active:not(#view-home){background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--ink) 48%,transparent) 63%,var(--ink))}
+body .fcard.collectible .print img.portrait,body .fcard.collectible:is(.r-S,.r-SS,.r-SSS,.r-UR) .print img.portrait{inset:0;width:100%;height:92%;object-position:var(--focus) top;mask-image:linear-gradient(#000 77%,transparent)}
+body .fcard.collectible .print{inset:0;width:100%;height:100%}
+body .fcard.collectible .print:after{pointer-events:none}
+body #cardModalContent .ancestry span{display:flex;align-items:center;justify-content:center}
+body #cardModalContent .ancestry span svg{position:static;display:inline-block;flex:none}
+body #cardModalContent .numbers,body #cardModalContent .price{background:var(--veil)}
+body .comfort select{padding-block:3px}
+body .fcard.collectible .print:before{content:"";position:absolute;inset:0 0 auto;height:92%;background:var(--bleed) center top/cover;transform-origin:50% 0;transform:translateY(var(--lift)) scaleY(-1);filter:blur(2px);opacity:.88}
+body .fcard.collectible:is([class*="r-"]) .print img.portrait{top:var(--lift);height:92%;mask-image:linear-gradient(transparent,#000 1%,#000 73%,transparent 93%)}
+body .fcard.collectible .print{background-color:#141329}

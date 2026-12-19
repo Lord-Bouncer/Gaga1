@@ -59,8 +59,8 @@ function renderTopbarAndIdle(){
  document.body.className='tab-'+state.activeTab+(state.activeTab==='battle'?' btab-'+state.battleTab:'')
  document.documentElement.classList.toggle('light',!!state.settings.light)
  const lg=getLeagueByTrophies(),next=getXpForNextLevel(state.level)
- const stamp=[favorite()?.id,state.level,state.xp,lg.id].join('/')
- if(byId('player').dataset.key!==stamp){byId('player').dataset.key=stamp;byId('player').innerHTML=`<span class="avatar">${renderCharacterArt(favorite())}</span><span class="${next>99999?'large-xp':''}">Ур. ${state.level}<small>${state.level>=100?'MAX':state.xp+' / '+next+' XP'}</small><i style="--pct:${state.level>=100?100:Math.min(100,state.xp/next*100)}%"></i></span>`
+ const stamp=[state.settings.heroAvatar,favorite()?.id,state.level,state.xp,lg.id].join('/')
+ if(byId('player').dataset.key!==stamp){byId('player').dataset.key=stamp;byId('player').innerHTML=`<span class="avatar">${accountPortrait()}</span><span class="${next>99999?'large-xp':''}">Ур. ${state.level}<small>${state.level>=100?'MAX':state.xp+' / '+next+' XP'}</small><i style="--pct:${state.level>=100?100:Math.min(100,state.xp/next*100)}%"></i></span>`
  byId('leagueShortcut').innerHTML=renderRankBadgeImg(lg.id,44,lg.color)
  byId('leagueShortcut').ariaLabel='Ранги · '+lg.name
  }
