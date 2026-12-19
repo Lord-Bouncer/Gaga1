@@ -39,7 +39,12 @@
       if(!byId('rouletteModal').classList.contains('open')||!btn){clearInterval(wheelCountdown);return}
       if(canSpinRoulette()){
         clearInterval(wheelCountdown)
-        if(!isBusy){btn.disabled=false;btn.textContent='Крутить'}
+        if(!isBusy){
+          btn.disabled=false
+          const result=byId('rouletteResText')
+          if(result?.textContent==='Сегодня награда получена') result.textContent='Одна бесплатная попытка'
+          btn.textContent='Крутить'
+        }
         return
       }
       const now=new Date(),midnight=new Date(now)
@@ -56,13 +61,13 @@
       SoundFX.click();
       const ready = canSpinRoulette();
       document.getElementById('rouletteModalContent').innerHTML = `
-        <div class="host"><h2>Колесо<br>фортуны</h2><p>Раз в день · бесплатно</p></div>
+        <div class="host"><h2>Колесо<br>фортуны</h2><p>Ежедневный подарок</p></div>
         <div class="roulette-wrap">
           <div class="roulette-pin"></div>
           <div class="roulette-wheel" id="dailyWheelEl" style="--spin:${rouletteAngle}deg">${buildRouletteSVG()}</div>
           <div class="roulette-hub">${navigationEmblem("packs")}</div>
         </div>
-        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status"></div>
+        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status">${ready?"Одна бесплатная попытка":"Сегодня награда получена"}</div>
         <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
       byId('rouletteModal').classList.add('open')
@@ -222,11 +227,11 @@
       document.getElementById('multiModalContent').innerHTML = `
         <div style="font-size:15px;font-weight:900;color:var(--gold-bright);">Призыв ${pack.id} · ×${drops.length}</div>
         <div style="font-size:11px;color:var(--emerald);font-weight:700;">Получено +${formatNum(pack.xp * drops.length)} XP</div>
-        <div class="multi-drop-grid">
+        <div class="multi-drop-grid" data-count="${drops.length}">
           ${drops.map(d => `
             <div style="position:relative;">
               ${renderFramedCard(d.card, { size: 'sm', forceUnlocked: true })}
-              ${d.isNew ? '<span style="position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">Новая</span>' : ''}
+              ${d.isNew ? '<span style="position:absolute;top:5px;right:4px;z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">Новая</span>' : ''}
             </div>`).join('')}
         </div>
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('multiModal')">Забрать всё</button>`;
@@ -541,7 +546,7 @@
       });
       document.getElementById('invOwnedCount').textContent = getUniqueCount();
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
-      byId("inventoryGrid").scrollTop=0; if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
+      if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
       mountAlbum(list)
       grid.scrollTop=previous
     }

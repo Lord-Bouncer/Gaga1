@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 72" preserveAspectRatio="none">
+<defs>
+<linearGradient id="a"><stop stop-color="#95602b"/><stop offset=".1" stop-color="#ffe296"/><stop offset=".28" stop-color="#9d623a"/><stop offset=".52" stop-color="#ffefbe"/><stop offset=".7" stop-color="#d89651"/><stop offset=".9" stop-color="#fff4ce"/><stop offset="1" stop-color="#906030"/></linearGradient>
+<linearGradient id="b" x2=".09" y2="1"><stop stop-color="#465077"/><stop offset=".19" stop-color="#252d51"/><stop offset=".7" stop-color="#0e1430"/><stop offset="1" stop-color="#28243d"/></linearGradient>
+<g id="wing" fill="url(#a)"><path d="M3 36L24 25L40 10L32 27L55 20L40 32L61 36L40 40L55 52L32 45L40 62L24 47Z"/>
+<path fill="#fff3cd" d="M6 36L28 34L34 19L35 33L50 36L35 39L34 53L28 38Z"/><path d="M23 36L32 29L40 36L32 43Z" fill="#62429b" stroke="#fff9ce"/></g>
+</defs>
+<path d="M8 36L36 6H157Q195 7 200 1Q205 7 243 6H364L392 36L364 66H243Q205 65 200 71Q195 65 157 66H36Z" fill="url(#b)" stroke="url(#a)" stroke-width="2"/>
+<path d="M27 27L41 10H359L373 27M27 45L41 62H359L373 45" fill="none" stroke="url(#a)" opacity=".8"/>
+<use href="#wing"/><use href="#wing" transform="translate(400) scale(-1 1)"/></svg>

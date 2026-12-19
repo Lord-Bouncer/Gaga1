@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" preserveAspectRatio="none">
+<defs>
+<radialGradient id="halo"><stop stop-color="#b779ff" stop-opacity="0"/><stop offset=".65" stop-color="#8c3dff" stop-opacity=".16"/><stop offset=".8" stop-color="#a667ff" stop-opacity=".7"/><stop offset=".86" stop-color="#efc7ff" stop-opacity=".9"/><stop offset="1" stop-color="#6332fa" stop-opacity="0"/></radialGradient>
+<g id="star"><path d="M0-199L5-177L24-172L5-167L0-145L-5-167L-24-172L-5-177Z" fill="#ffefac" stroke="#fff5d5"/><path d="M0-191L4-172L0-153L-4-172Z" fill="#a04dce"/></g>
+<g id="oct"><use href="#star"/><path d="M0-172L140 0L0 172L-140 0Z" fill="none" stroke="#fff7db" stroke-width="1"/><circle cx="65" cy="-157" r="4" fill="#fff9ff"/></g>
+</defs>
+<circle r="200" fill="url(#halo)"/>
+<g fill="none" stroke="#fff0b7"><circle r="172" stroke-width="2"/><circle r="179"/><circle r="158" stroke-width="6" stroke-dasharray="1 9"/><circle r="146"/><circle r="122" stroke="#e4caff"/></g>
+<use href="#oct"/><use href="#oct" transform="rotate(45)"/><use href="#oct" transform="rotate(90)"/><use href="#oct" transform="rotate(135)"/><use href="#star" transform="rotate(180)"/><use href="#star" transform="rotate(225)"/><use href="#star" transform="rotate(270)"/><use href="#star" transform="rotate(315)"/></svg>
