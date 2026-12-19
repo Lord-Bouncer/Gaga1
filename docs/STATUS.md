@@ -2,7 +2,11 @@
 
 [Изменения и проверка](qa-3.6/README.md). Визуальный выпуск [3.5](https://github.com/Lord-Bouncer/Gaga1/pull/4) и [3.5.1](https://github.com/Lord-Bouncer/Gaga1/pull/5). В 3.6 добавлены арсенал и локальные гильдии. Ниже журнал предыдущих этапов.
 
-# ORVELUNE · Обновление 3.4
+[Игра 3.6](https://lord-bouncer.github.io/Gaga1/orvelune/?build=723ac3a) · [Исходники 6cf34b2](https://github.com/Lord-Bouncer/Gaga1/tree/6cf34b2fa136a934ed13ae0790fc83b1a7d6052d/orvelune) · [Публикация 723ac3a](https://github.com/Lord-Bouncer/Gaga1/commit/723ac3af14168f05bbca03e93f914388b6de43cb) · [PR 3.6](https://github.com/Lord-Bouncer/Gaga1/pull/6)
+
+[ТЗ на будущую переработку 26 героинь](project/ORVELUNE_26_HEROINES_ART_TZ.md) добавлено в документацию. Изображения в игре не менялись.
+
+## Архив · Обновление 3.4
 
 Проект работает без сервера. [Запуск с телефона](https://lord-bouncer.github.io/Gaga1/orvelune/) · [ТЗ на колесо фортуны](ORVELUNE_ROULETTE_V3_1.md)
 
@@ -10,7 +14,7 @@
 
 [Открытые пункты и критерии проверки](project/NEXT.md) · [Паспорт проекта](project/00_MASTER_GDD.md) · [Передача новому агенту](project/ORVELUNE_ALL.md)
 
-Открыты рубашки всех девяти рангов, выбор аватара (Telegram или героиня) и окно просмотра и улучшения карты. В текущую сборку эти правки ещё не включены.
+Замечания к рубашкам, аватару и окну героини реализованы в 3.5.
 
 ## Версия 3.4
 
