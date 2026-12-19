@@ -6,13 +6,13 @@ from urllib.parse import urljoin
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 parts = [
-    '00_MASTER_GDD.md', 'NEXT.md', '../qa-3.6/README.md', 'ORVELUNE_PROJECT_CONTEXT.md', '../STATUS.md',
+    '00_MASTER_GDD.md', 'NEXT.md', 'START_NEXT_AGENT.md', '../qa-3.6/README.md', 'ORVELUNE_PROJECT_CONTEXT.md', '../STATUS.md',
     '../../orvelune/README.md', '../qa-3.4/README.md', '../qa-3.3/README.md',
     '../qa-3.2/README.md', '../INTERFACE-3.3.md', 'ORVELUNE_FINAL_DESIGN_ALL.md',
     'ORVELUNE_Premium_Polish_TZ.md', 'ORVELUNE_LOBBY_V3_1.md',
     '../ORVELUNE_ROULETTE_V3_1.md', 'ORVELUNE_CARDS_UPGRADE_V3_1.md',
     'ORVELUNE_SUMMON_V3_1.md', 'ORVELUNE_BATTLE_V3_1.md', 'ORVELUNE_PROFILE_V3_1.md',
-    'ORVELUNE_WEAPONS_V2.md', 'ORVELUNE_GUILDS_V2.md', 'ORVELUNE_26_HEROINES_ART_TZ.md',
+    'ORVELUNE_WEAPONS_V2.md', 'ORVELUNE_GUILDS_V2.md', 'ORVELUNE_PROFILE_MOVE.md', 'ORVELUNE_26_HEROINES_ART_TZ.md',
 ]
 intro = """# ORVELUNE · Единый файл для передачи проекта
 

@@ -1,5 +1,7 @@
 # ORVELUNE — Master Project Document / GDD
 
+> [План следующего агента](START_NEXT_AGENT.md) · 1. [Героини](ORVELUNE_26_HEROINES_ART_TZ.md) → 2. [Гильдии, раздел 11](ORVELUNE_GUILDS_V2.md) → 3. [Профиль и перенос в шапку](ORVELUNE_PROFILE_MOVE.md). Это будущие изменения. В целевой навигации пятое место занимает Гильдия.
+
 **Паспорт проекта · редакция 1.7 · ORVELUNE 3.6**
 
 [Игра 3.6](https://lord-bouncer.github.io/Gaga1/orvelune/?build=723ac3a) · [Исходники 6cf34b2](https://github.com/Lord-Bouncer/Gaga1/tree/6cf34b2fa136a934ed13ae0790fc83b1a7d6052d/orvelune) · [Публикация 723ac3a](https://github.com/Lord-Bouncer/Gaga1/commit/723ac3af14168f05bbca03e93f914388b6de43cb) · [Текущие замечания](NEXT.md) · [История исправлений](../STATUS.md) · [Снимки 3.6](../qa-3.6/README.md)
