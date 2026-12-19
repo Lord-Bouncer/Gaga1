@@ -48,6 +48,27 @@ function trimArt(rank){
  <path d="M50 0L53 3L50 6L47 3Z" fill="var(--jewel)" stroke="#ffdfa1" stroke-width=".7"/>
  </g>`).join('')}</svg>`
 }
+// One heraldic die per rank. SVG coordinates keep the inscription and bevel aligned at all scales.
+const rankDies = new Map()
+function dieStamp(rank){
+ if(rankDies.has(rank)) return rankDies.get(rank)
+ const w=rank.length===3?92:rank.length===2?78:60
+ const m=w/2,alloy='url(#forge-'+rank+')'
+ const stamp=`<svg class="die" viewBox="0 0 ${w} 68" style="--span:${w*.45}%" aria-hidden="true">
+ <path fill="${alloy}" stroke="#34203b" stroke-width="1" d="M1 2H${w-1}L${w-5} 12Q${w} 41 ${m+7} 52L${m} 64L${m-7} 52Q1 44 4 12Z"/>
+ <path fill="var(--jewel)" d="M5 5H${w-5}Q${w-2} 42 ${m} 54Q2 42 5 5"/>
+ <path fill="url(#dieShade)" stroke="#ffedb4" d="M5 5H${w-5}Q${w-2} 42 ${m} 54Q2 42 5 5"/>
+ <path fill="#fffdf3" opacity=".22" d="M6 6H${w-6}L${w-7} 12Q${m} 6 8 25Z"/>
+ <path fill="url(#rim)" d="M0 5L10 5L3 13Z M${w} 5h-10l7 8Z M${m-16} 48L${m} 52L${m+16} 48L${m} 60Z"/>
+ <path d="M${m} 43l2.4 7 6 2-6 2-2.4 8-2.4-8-6-2 6-2Z" fill="#ffffdb"/>
+ <text x="50%" y="39" text-anchor="middle" fill="url(#leafGold)" stroke="#260d19" stroke-width="2.6" paint-order="stroke" font-family="Georgia,serif" font-size="${rank.length===3?33:39}" font-weight="bold" letter-spacing="-1.7">${rank}</text></svg>`
+ rankDies.set(rank,stamp)
+ return stamp
+}
+function starGems(stars){
+ return `<span class="stellar" aria-label="${stars} из 5 звёзд"><svg viewBox="0 0 110 26" aria-hidden="true">${[0,1,2,3,4].map(i=>`<g transform="translate(${11+i*22} ${i===2?12:14}) scale(${i===2?1.12:.94})"><path d="M0 -11L3 -3.5L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -3.5Z" fill="${i<stars?'url(#rim)':'#191731'}" stroke="${i<stars?'#fffbd3':'#d4ad72'}" stroke-width="1.25"/><path d="M0 0V-10L3 -3L10 -3L0 0L6 9L0 5.5L-6 9Z" fill="${i<stars?'#fff6b8':'#72564c'}"/></g>`).join('')}</svg></span>`
+}
+
 function renderFramedCard(card,opts={}){
  const rank=card.rank,el=ELEMENTS[card.element],count=state.owned[card.id]||0
  const [,title,tint,shade]=editions[RANK_KEYS.indexOf(rank)]
@@ -56,12 +77,12 @@ function renderFramedCard(card,opts={}){
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
  <span class="print">${renderCharacterArt(card,opts.size==='lg')}</span>${trimArt(rank)}
- <b class="rank-tag" title="${title}">${rank}</b>
- <span class="gem" title="${el.name}">${ico(el.icon,16,el.color)}</span>
- <span class="plate">${card.name}</span>
- <small class="lv">Ур. ${lvl}</small>
- <span class="stellar" aria-label="${stars} из 5 звёзд">${Array.from({length:5},(_,i)=>`<i class="${i<stars?'lit':''}">★</i>`).join('')}</span>
- ${opts.showDup&&count>1?`<span class="copies">${ico('cards',11)}${count-1}</span>`:''}</${tag}>`
+ ${dieStamp(rank)}
+ <span class="jewelMark" title="${el.name}">${ico(el.icon,16,el.color)}</span>
+ <span class="heroInscription" style="--size:${Math.min(14,101/Math.max(1,card.name.length))}cqw">${card.name}</span>
+ <small class="grade" aria-label="Уровень ${lvl}"><span>Ур.</span>${lvl}</small>
+ ${starGems(stars)}
+ ${opts.showDup&&count>1?`<span class="stockFlag" aria-label="Дубли: ${count-1}">+${count-1}</span>`:''}</${tag}>`
 }
 function viewer(c){
  const i=RANK_KEYS.indexOf(c.rank)

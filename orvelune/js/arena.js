@@ -62,9 +62,8 @@
             <div class="bt-shop-scene" aria-hidden="true"></div>
             <div class="bt-shop-veil" aria-hidden="true"></div>
             <div class="bt-shop-copy">
-              <span class="bt-kicker">Алхимия</span>
               <h2>Лавка зелий</h2>
-              <p>Зелья действуют только в бою. Запас пополняется здесь.</p>
+              <p>Зелья для боя</p>
             </div>
           </header>
           <div class="bt-shop-list">
@@ -81,7 +80,7 @@
                     <p class="bt-shop-desc">${it.desc}</p>
                     <div class="bt-shop-meta">
                       <span class="bt-stock ${qty ? 'has' : 'zero'}">Остаток: ${qty}</span>
-                      <span class="bt-limit">Лимит в бою: ${it.limit}</span>
+                      <span class="bt-limit">За бой: ${it.limit}</span>
                     </div>
                   </div>
                   <button class="bt-buy" ${state.coins < it.price ? 'disabled' : ''} onclick="buyPotion('${k}')" aria-label="Купить ${it.name} за ${formatNum(it.price)} монет">
@@ -188,7 +187,7 @@
                     <span>${ico('trophy', 12)} +${lg.winCup}</span>
                   </div>
                 </div>
-                <button class="bt-cta" ${state.arena.energy <= 0 || !squad.length ? 'disabled' : ''} onclick="openBattlePrep('arena',${idx})">Вызов ${ico('arrowRight', 12)}</button>
+                <button class="bt-cta" ${state.arena.energy <= 0 || !squad.length ? 'disabled' : ''} onclick="openBattlePrep('arena',${idx})">${ico('swords',16)} Вызов</button>
               </div>
             </article>`).join('')}
           </div>

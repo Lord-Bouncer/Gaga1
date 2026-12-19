@@ -20,7 +20,7 @@
             <label class="switch"><input type="checkbox" ${state.settings.uiSounds ? 'checked' : ''} onchange="toggleSetting('uiSounds', this.checked)" /><span class="slider"></span></label>
           </div>
         </div>
-        <div class="book"><button onclick="exportGame()">Сохранить файл</button><button onclick="byId('loadGame').click()">Загрузить файл</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
+        <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }

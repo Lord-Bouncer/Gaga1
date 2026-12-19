@@ -222,11 +222,11 @@
       document.getElementById('multiModalContent').innerHTML = `
         <div style="font-size:15px;font-weight:900;color:var(--gold-bright);">Призыв ${pack.id} · ×${drops.length}</div>
         <div style="font-size:11px;color:var(--emerald);font-weight:700;">Получено +${formatNum(pack.xp * drops.length)} XP</div>
-        <div class="multi-drop-grid">
+        <div class="multi-drop-grid" data-count="${drops.length}">
           ${drops.map(d => `
             <div style="position:relative;">
               ${renderFramedCard(d.card, { size: 'sm', forceUnlocked: true })}
-              ${d.isNew ? '<span style="position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">Новая</span>' : ''}
+              ${d.isNew ? '<span style="position:absolute;top:5px;right:4px;z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">Новая</span>' : ''}
             </div>`).join('')}
         </div>
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('multiModal')">Забрать всё</button>`;
@@ -541,7 +541,7 @@
       });
       document.getElementById('invOwnedCount').textContent = getUniqueCount();
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
-      byId("inventoryGrid").scrollTop=0; if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
+      if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
       mountAlbum(list)
       grid.scrollTop=previous
     }

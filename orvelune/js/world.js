@@ -55,7 +55,7 @@ function renderTowerSub(box){
     <div class="bt-nodes">${nodes.map((n,k)=>{
       const pos=TOWER_NODE_POS[k]||[50,50]
       const cls=n===f?'is-current':n<f?'is-done':'is-future'
-      return `<span class="bt-node ${cls}" style="--x:${pos[0]}%;--y:${pos[1]}%" aria-label="Этаж ${n}${n===f?', текущий':''}"><b>${n}</b></span>`
+      return `<span class="bt-node ${cls} ${n%10===0?'summit':n%5===0?'elite':''}" style="--x:${pos[0]}%;--y:${pos[1]}%" aria-label="Этаж ${n}${n===f?', текущий':''}"><b>${n}</b>${n%5===0?'<i>'+ico(n%10===0?'crown':'swords',15)+'</i>':''}</span>`
     }).join('')}</div>
     <div class="bt-boss-preview">
       <span class="bt-boss-label">Босс зоны</span>

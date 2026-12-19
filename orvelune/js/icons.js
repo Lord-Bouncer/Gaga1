@@ -145,6 +145,8 @@ function relic(name){
  return `<svg class="relic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="url(#rim)"/><circle cx="32" cy="32" r="27" fill="url(#enamel)" stroke="#754622"/><g stroke="#ffe3a2" stroke-linejoin="round" fill="url(#rim)">${paths[name]}</g><path fill="#fff5" d="M8 31Q15 1 43 9L35 14Q17 16 8 31"/></svg>`
 }
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="successBeam" x2="1" y2="1"><stop stop-color="#ffae41"/><stop offset=".48" stop-color="#ffffce"/><stop offset="1" stop-color="#ffb448"/></linearGradient><linearGradient id="leafGold" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".35" stop-color="#fffefa"/><stop offset=".62" stop-color="#ebb45b"/><stop offset="1" stop-color="#fffbd0"/></linearGradient>
+<radialGradient id="dieShade" cx=".46" cy=".2" r=".79"><stop stop-color="#0b0b22" stop-opacity=".18"/><stop offset=".84" stop-color="#0c0d26" stop-opacity=".94"/><stop offset="1" stop-color="#05081d" stop-opacity=".7"/></radialGradient>
 <linearGradient id="rim" x2="0.35" y2="1"><stop stop-color="#fffdd5"/><stop offset=".23" stop-color="#eaa134"/><stop offset=".46" stop-color="#fff5b4"/><stop offset=".7" stop-color="#a44d16"/><stop offset="1" stop-color="#ffdc68"/></linearGradient>
 <radialGradient id="enamel"><stop stop-color="#956bfb"/><stop offset=".72" stop-color="#2e2274"/><stop offset="1" stop-color="#060923"/></radialGradient></defs></svg>`)
 

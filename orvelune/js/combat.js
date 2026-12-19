@@ -103,7 +103,7 @@
 
       const myTotalPow = b.mySquad.reduce((s, f) => s + f.power, 0);
       const enTotalPow = b.enemySquad.reduce((s, f) => s + f.power, 0);
-      const vsImg = isTower ? 'tower_vs.webp' : 'arena_vs.webp';
+
 
       document.getElementById('battleModalContent').innerHTML = `
         <div class="arena-fs-stage ${isTower ? 'mode-tower' : 'mode-arena'}" id="bStageEl">
@@ -113,11 +113,8 @@
           <div class="arena-cards-row ${b.enemySquad.length === 2 ? 'cols-2' : ''} ${b.enemySquad.length === 1 && b.enemySquad[0].isBoss ? 'boss-solo' : ''}" id="bEnemyRow"></div>
 
           <div class="arena-center-zone">
-            <div class="arena-vs-emblem">
-              <img src="${vsImg}" alt="VS" onerror="if(!this.dataset.fb && this.src.indexOf('tower_vs')!==-1){this.dataset.fb=1;this.src='arena_vs.webp';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
-              <div class="arena-vs-fb">VS</div>
-            </div>
-            <div class="arena-turn-banner" id="bTurnBanner">Твой ход</div>
+            <div class="arena-vs-emblem" aria-hidden="true"></div>
+            <div class="arena-turn-banner" id="bTurnBanner">${navigationEmblem("battle")}<span>Твой ход</span></div>
             <div class="arena-action-log" id="bActionLog">${b.actionText}</div>
           </div>
 
@@ -249,10 +246,10 @@
       if (tb) {
         if (b.turn === 'my') {
           tb.className = 'arena-turn-banner';
-          tb.textContent = b.waitingManual ? 'Выбери цель' : 'Твой ход';
+          tb.lastElementChild.textContent = b.waitingManual ? 'Выбери цель' : 'Твой ход';
         } else {
           tb.className = 'arena-turn-banner enemy-turn';
-          tb.textContent = 'Ход соперника';
+          tb.lastElementChild.textContent = 'Ход соперника';
         }
       }
       const logEl = document.getElementById('bActionLog');

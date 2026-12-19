@@ -41,12 +41,12 @@
         box.innerHTML=`<section class="passport"><div class="medal">${renderCharacterArt(favorite())}</div><div><strong>${getMyDisplayName()}</strong>
         <div class="duelhead"><span>Ур. ${state.level}</span>${stat('xp',maxed?'MAX':formatNum(state.xp)+' / '+formatNum(cap)+' XP')}</div>
         <progress aria-label="Опыт уровня" value="${maxed?1:state.xp}" max="${maxed?1:cap}"></progress></div></section>
-        <div class="records"><button onclick="switchTab('inventory')">${ico('cards',25)} Коллекция <b>${count} / ${CARDS_DB.length}</b></button>
-        <button onclick="switchTab('battle');switchBattleTab('arena')">${ico('trophy',25)} Победы <b>${state.arena.wins}</b></button>
-        <button onclick="switchTab('battle');switchBattleTab('tower')">${ico('tower',25)} Этаж <b>${state.tower.floor}</b></button></div>
+        <div class="records"><button onclick="switchTab('inventory')">${navigationEmblem("inventory")} Коллекция <b>${count} / ${CARDS_DB.length}</b></button>
+        <button onclick="switchTab('battle');switchBattleTab('arena')">${navigationEmblem("battle")} Победы <b>${state.arena.wins}</b></button>
+        <button onclick="switchTab('battle');switchBattleTab('tower')">${navigationEmblem("home")} Этаж <b>${state.tower.floor}</b></button></div>
         <button class="leagueSeal" onclick="switchTab('battle');switchBattleTab('ranks')">${renderRankBadgeImg(lg.id,92)}<span>${lg.name}　${stat('trophy',state.arena.trophies)}</span></button>
-        <div class="numbers">${metric('swords','Отряд',formatCompact(getSquadPower()))}${metric('pack','Открыто',state.stats.packsOpened)}${metric('star','Апгрейды',state.stats.upgWins)}${metric('income','В час',formatCompact(getIncomePerHour()))}</div>
-        <div class="actions"><button class="btn" onclick="openSettingsModal()">${ico('gear')} Настройки</button><button class="btn" onclick="switchProfileTab('ach')">Награды ›</button></div>
+        <details class="profileMore"><summary>Статистика игрока</summary><div class="numbers">${metric('swords','Отряд',formatCompact(getSquadPower()))}${metric('pack','Открыто',state.stats.packsOpened)}${metric('star','Апгрейды',state.stats.upgWins)}${metric('income','В час',formatCompact(getIncomePerHour()))}</div>
+        </details><div class="actions"><button class="btn" onclick="openSettingsModal()">${ico('gear')} Настройки</button><button class="btn" onclick="switchProfileTab('ach')">Награды ›</button></div>
         <details><summary>Управление прогрессом</summary><button class="btn btn-danger" onclick="resetDemo()">Сбросить прогресс</button></details>`
       } else if (state.profileTab === 'hof') {
         const tabs={unique:['Карты','Уникальные героини без дублей','cards'],season:['Сезон','Кубки арены в этом сезоне','trophy'],alltime:['Пик','Рекорд кубков арены за всё время','crown'],tower:['Башня','Высший пройденный этаж','tower'],power:['Сила','Сила текущего отряда','swords']}
