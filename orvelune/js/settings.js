@@ -5,6 +5,7 @@
       SoundFX.click();
       document.getElementById('settingsModalContent').innerHTML = `
         <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;">${ico('gear', 18, 'var(--gold)')} Настройки игры</div>
+        ${comfortPanel()}
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="setting-row">Лёгкая графика<label class="switch"><input type="checkbox" ${state.settings.light?'checked':''} onchange="toggleSetting('light',this.checked)"><span class="slider"></span></label></div>
           <div class="setting-row">
@@ -59,3 +60,43 @@
       SoundFX.coin(); haptic('success'); saveState(); renderActiveView();
     }
 
+
+const comfortFields=[
+ ['brightness','Яркость фона',55,110,80],
+ ['saturation','Насыщенность фона',30,115,87],
+ ['shine','Свечение',0,100,55]
+]
+function comfortValue(key){
+ const [, ,lo,hi,base]=comfortFields.find(row=>row[0]===key)
+ const n=Number(state.settings[key])
+ return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):base
+}
+function applyComfort(){
+ const root=document.documentElement
+ const night=!!state.settings.night
+ const brightness=comfortValue('brightness')/100*(night?.75:1)
+ const saturation=comfortValue('saturation')/100*(night?.87:1)
+ const shine=comfortValue('shine')/100*(night?.55:1)
+ const key=[brightness,saturation,shine,night,!!state.settings.calm].join('/')
+ if(root.dataset.comfort===key)return
+ root.dataset.comfort=key
+ root.classList.toggle('night',night)
+ root.classList.toggle('calm',!!state.settings.calm)
+ for(const [name,n] of Object.entries({brightness,saturation,shine}))root.style.setProperty('--'+name,n)
+}
+function adjustComfort(input){
+ state.settings[input.name]=input.type==='checkbox'?input.checked:Number(input.value)
+ if(input.type==='range')input.nextElementSibling.textContent=input.value+'%'
+ applyComfort()
+}
+function comfortPanel(){
+ return `<fieldset class="comfort"><legend>Комфорт</legend>
+ ${comfortFields.map(([key,label,lo,hi])=>`<label>${label}<input type="range" min="${lo}" max="${hi}" name="${key}" value="${comfortValue(key)}" oninput="adjustComfort(this)" onchange="saveState()"><output>${comfortValue(key)}%</output></label>`).join('')}
+ ${[['night','Ночной режим'],['calm','Без декоративных анимаций']].map(([key,label])=>`<label>${label}<input type="checkbox" name="${key}" ${state.settings[key]?'checked':''} onchange="adjustComfort(this);saveState()"></label>`).join('')}
+ <button type="button" onclick="resetComfort()">Вернуть стандартное оформление</button></fieldset>`
+}
+function resetComfort(){
+ for(const key of [...comfortFields.map(row=>row[0]),'night','calm'])delete state.settings[key]
+ applyComfort();saveState()
+ document.querySelector('#settingsModalContent .comfort').outerHTML=comfortPanel()
+}

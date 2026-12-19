@@ -95,8 +95,25 @@ function renderHonours(box){
  box.innerHTML=`<h2>Достижения</h2><div class="goals">${relic('crown')}<span>Выполнено</span><progress aria-label="Выполнено достижений" max="${records.length}" value="${total}"></progress>${total} / ${records.length}</div>
  <span role="status" id="awardNotice"></span><select class="groupChoice" aria-label="Категория достижений" onchange="achievementGroup=this.value;renderProfileView()"><option value="">Все достижения</option>${Object.entries(journeys).map(([k,[name]])=>`<option value="${k}" ${achievementGroup===k?'selected':''}>${name}</option>`).join('')}</select>
  <div class="ach-list">${entries.map(({a,i,cur,done,ready})=>`<article class="honour ${done?'complete':ready?'earned':''}">
- <i class="insignia" style="background-image:url(art/medals${Math.floor(i/25)}.webp);background-position:${i%5*25}% ${Math.floor(i%25/5)*25}%"></i>
+ ${achievementMedal(i)}
  <section><strong>${a.title}</strong><small>${a.desc}</small><div class="track"><progress max="${a.target}" value="${cur}"></progress>${cur}/${a.target}</div>
  <div class="loot">${stat('coin','+'+formatNum(a.coins))} ${a.pack?`<span class="rewardPack">${renderPackVisual({id:a.pack})}</span> Пак ${a.pack}`:''}</div></section>
  ${done?'<span class="seal" aria-label="Получено">✓ <small>Получено</small></span>':ready?`<button class="btn btn-primary" onclick="claimAch('${a.id}')">Забрать</button>`:`<span>${Math.floor(cur/a.target*100)}%</span>`}</article>`).join('')}</div>`
+}
+// Bounding rectangles in the two 780px sprite sheets, including displaced rows.
+const medalRects=[
+ [20,7,123,144],[158,25,147,112],[328,22,125,121],[468,22,154,118],[634,5,132,146],
+ [9,162,133,139],[170,172,126,129],[316,161,145,137],[479,160,133,142],[622,161,158,139],
+ [6,334,143,115],[160,312,149,146],[318,316,138,136],[468,314,151,145],[628,322,145,131],
+ [11,464,134,139],[158,473,151,120],[316,468,147,131],[475,461,143,147],[626,465,150,138],
+ [9,613,139,153],[156,612,152,154],[312,611,158,151],[470,620,152,145],[628,607,144,157],
+ [6,15,149,131],[171,4,128,143],[316,1,135,151],[468,10,151,135],[637,8,126,139],
+ [3,167,148,126],[152,176,162,120],[318,165,144,135],[482,154,122,143],[623,162,149,134],
+ [7,303,149,144],[168,305,137,139],[322,303,132,147],[472,308,134,140],[625,301,151,146],
+ [9,465,150,117],[182,450,122,141],[312,452,151,138],[473,460,142,123],[623,457,157,128],
+ [9,599,141,143],[161,594,150,148],[321,595,133,147],[469,606,144,122],[620,591,160,153]
+]
+function achievementMedal(i){
+ const [x,y,w,h]=medalRects[i]||medalRects[0]
+ return `<i class="insignia"><svg style="aspect-ratio:${w}/${h}" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><image href="art/medals${i<25?0:1}.webp" width="780" height="780"/></svg></i>`
 }

@@ -54,6 +54,7 @@ function updateIncome(){
  earn.innerHTML=getUniqueCount()?`${ico('coin',18)} ${coinLabel(state.accumulatedCoins)}<small>+${coinLabel(getIncomePerHour())} / ч · до 6 ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
 }
 function renderTopbarAndIdle(){
+ applyComfort()
  processPassiveIncome()
  document.body.className='tab-'+state.activeTab+(state.activeTab==='battle'?' btab-'+state.battleTab:'')
  document.documentElement.classList.toggle('light',!!state.settings.light)
@@ -89,7 +90,7 @@ function coinLabel(n){
  return `<span aria-label="${formatNum(n)}" title="${formatNum(n)}">${label.replace('.00','').replace('.',',')}</span>`
 }
 function animateIncome(){
- if(state.settings.light||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return
+ if(state.settings.calm||state.settings.light||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return
  const from=byId('earn')?.getBoundingClientRect(),to=byId('cash')?.getBoundingClientRect()
  if(!from||!to)return
  for(let i=0;i<4;i++){

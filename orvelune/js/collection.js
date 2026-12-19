@@ -198,7 +198,7 @@
         ov.style.setProperty('--ov-bg', `${rInfo.color}38`);
         burst.style.setProperty('--burst-color', rInfo.color); burst.classList.add('flash');
         if (tier === 'ur' || tier === 'high') { rays.style.setProperty('--rays-color', `${rInfo.color}48`); rays.classList.add('spin'); }
-        const pCnt = state.settings.light || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : tier==='ur'?20:tier==='high'?14:7;
+        const pCnt = state.settings.calm || state.settings.light || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : tier==='ur'?20:tier==='high'?14:7;
         for (let i = 0; i < pCnt; i++) {
           const ang = (Math.PI * 2 * i) / pCnt, dist = 85 + Math.random() * 145;
           const d = document.createElement('div'); d.className = 'spark-dot';
