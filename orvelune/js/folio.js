@@ -10,43 +10,61 @@ const editions=[
  ['SSS','Созвездие','#99ffff','#977aff','M2 18Q12 12 18 2H82Q88 12 98 18V132Q88 138 82 148H18Q12 138 2 132Z'],
  ['UR','Небесные врата','#ffe599','#bd69de','M2 22Q14 20 14 8L22 2H78L86 8Q86 20 98 22V128Q86 130 86 142L78 148H22L14 142Q14 130 2 128Z']
 ]
+// The metalwork rises around the portrait. Each corner has its own silhouette.
+const castings=[
+ 'M2 14V2H14L11 5H5V11Z',
+ 'M3 25Q2 12 18 4Q13 13 6 14Q13 17 3 25M8 5Q17 0 25 3Q13 9 8 5',
+ 'M2 34L5 9L12 3L29 2L8 10ZM4 24L12 12L9 22Z',
+ 'M3 33Q4 19 13 10Q19 2 28 4Q14 5 16 11Q16 18 10 15Q4 21 3 33M4 13Q1 3 12 3Z',
+ 'M1 43L4 13L12 3L35 2L19 6L6 17ZM4 29L15 10L11 24L7 20ZM5 4L11 4L4 11Z',
+ 'M1 42Q2 6 37 2L17 8L20 12L13 11L13 18L9 15L5 30ZM3 17L4 3L18 3Q9 5 3 17M6 39L10 22L12 30Z',
+ 'M2 47Q2 21 14 12Q22 8 18 3L37 2L20 8Q18 17 11 19L13 28L8 23ZM3 24Q10 10 12 4L4 4L8 10ZM4 50L8 33L10 39Z',
+ 'M2 53L3 15L7 3L38 2L18 8L5 23L11 18ZM6 43L13 22L12 34ZM13 16L19 10L28 9L17 13ZM9 51L14 38L13 46Z',
+ 'M1 54Q3 16 6 9L14 3L44 1L18 7L7 16Q17 12 20 9Q13 20 7 21L11 20L5 32L9 29ZM5 56Q9 31 16 24Q16 30 10 38L12 37ZM6 6L12 2H2V16Z'
+]
+function ceremonialBorder(n,metal){
+ if(n<6)return ''
+ const left=[
+ `<path d="M2 91Q15 72 3 56Q19 78 2 99Q8 91 8 109Q3 103 2 91" fill="${metal}"/>
+ ${[0,1,2,3,4].map(i=>`<path d="M6 11C-5 7 1 -3 6 4C13 -2 17 7 6 11" fill="#982848" stroke="${metal}" stroke-width=".8" transform="rotate(${i*72} 6 11)"/>`).join('')}
+ <circle cx="6" cy="11" r="2" fill="#fff1bc"/>`,
+ '<path d="M1 40L8 61L4 76L9 99L2 90L5 75ZM3 116L8 119L4 141L18 146L28 142L21 149H2Z" fill="#948aff" stroke="#a7efff" stroke-width=".5"/><path d="M1 56L9 65L2 91L6 65ZM12 3L16 9L34 6L18 11L11 20Z" fill="#defaff"/>',
+ `<path d="M1 37Q8 58 2 91Q13 70 7 53Q12 60 12 69Q16 49 1 37" fill="${metal}"/>
+ ${[0,1,2,3].map(i=>`<path d="M4 13Q7 6 28 3Q19 10 4 13Z" transform="rotate(${i*12} 4 13) scale(${1-i*.1})" fill="${metal}" stroke="#fff9dd" stroke-width=".4"/>`).join('')}
+ <path d="M2 141Q12 142 30 134Q26 141 15 142L24 143L14 146L33 148H5Z" fill="${metal}" stroke="#ffe8b7" stroke-width=".55"/>`
+ ][n-6]
+ return `<g>${left}</g><g transform="translate(100 0) scale(-1 1)">${left}</g>`
+}
 function trimArt(rank){
- const n=RANK_KEYS.indexOf(rank), d=editions[n][4]
- const pattern=[
- 'M5 18V6H17M8 13V9H13',
- 'M5 26Q4 6 25 5Q17 16 6 16Q13 7 19 7',
- 'M4 23L8 9L23 4L12 12Z',
- 'M4 25Q6 5 25 4Q6 15 14 16Q21 14 14 10',
- 'M4 20L14 5H30L14 9L8 20L18 11',
- 'M5 28Q5 5 28 5L12 10L8 22L17 13L7 15',
- 'M5 26L9 9L26 5L12 12Z M6 18L18 6',
- 'M5 32L9 19L5 11L17 9L30 5M8 19L17 9L13 14',
- 'M4 32Q4 11 22 5L34 4L18 9Q13 18 8 13L6 24L16 14Q6 27 4 32'
+ const n=RANK_KEYS.indexOf(rank),metal=`url(#forge-${rank})`
+ const stone=n<2?'':`<path d="M4 3L11 5L6 13L3 9Z" fill="var(--jewel)" stroke="var(--metal)" stroke-width=".7"/><path d="M4 4L6 12L6 6L10 5Z" fill="#fff9"/>`
+ const crown=[
+ '', '', '', 'M42 2L50 7L58 2L50 4Z','M32 2L44 5L50 3L56 5L68 2L50 8Z',
+ 'M27 1Q50 15 73 1Q50 9 27 1M43 3L50 12L57 3L50 6Z',
+ 'M19 2Q38 2 50 12Q62 2 81 2L66 8L60 7L50 14L40 7L34 8Z',
+ 'M22 2L44 5L50 13L56 5L78 2L60 8L50 16L40 8ZM48 3L50 10L52 3Z',
+ 'M11 1Q38 1 50 12Q62 1 89 1L70 6L77 6L62 10L65 11L55 12L50 18L45 12L35 11L38 10L23 6L30 6Z'
  ][n]
- const metal=`url(#forge-${rank})`
- const motifs=[
- 'M3 16L4 4L16 3L6 6Z',
- 'M3 23Q17 20 9 10Q7 19 3 23M10 9Q20 17 23 3Q19 7 10 9',
- 'M2 32L5 12L9 8L6 21ZM8 9L12 5L32 2L21 6Z',
- 'M2 35Q3 10 16 15C24 10 16 4 14 9C20 10 18 13 14 12Q3 9 2 35',
- 'M2 34L5 14L10 6L17 4L13 8L9 14L7 24L6 17ZM4 5L11 3L5 10Z',
- 'M3 30L3 10L10 3L30 3L12 6L7 11ZM5 21L13 12L9 20L7 18ZM21 5L12 13L20 9L18 7Z',
- 'M2 39Q8 19 13 20Q5 16 8 11Q12 15 16 13Q13 7 5 5Q2 12 6 20Z',
- 'M2 32L5 22L5 8L10 5L22 5L32 2L23 7L13 7L7 13L7 23ZM6 15L15 6L14 12L9 16Z',
- 'M2 35Q6 16 4 4Q18 7 33 2Q27 8 15 8L24 9Q22 12 12 11L17 13Q15 16 9 14L10 22L7 18Q8 29 2 35Z'
- ]
- return `<svg class="engraving"  viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
- <path d="${d}" fill="none" stroke="${metal}" stroke-width="1.25"/>
- <path d="M4 23V127M96 23V127M22 4H78M22 146H78" fill="none" stroke="#fff1b7" stroke-width=".58"/>
+ return `<svg class="engraving" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
+ <path d="${editions[n][4]}" stroke="${metal}" stroke-width="${n<4?1:1.55}" fill="none"/>
  ${['','translate(100 0) scale(-1 1)','translate(0 150) scale(1 -1)','translate(100 150) scale(-1 -1)'].map(t=>`<g transform="${t}">
- <path d="${pattern}" fill="#15112c99" stroke="${metal}" stroke-width="1"/>
- <path d="M3 32C2 12 12 1 32 3C10 1 1 10 3 32M4 21Q10 19 11 12Q6 13 4 21M13 11Q18 11 22 4Q15 6 13 11M8 8Q3 7 3 3Q7 3 8 8" stroke="#fff1b1" stroke-width=".45" fill="url(#rim)"/>
- <path d="M8 3L9 7L14 8L9 9L8 14L7 9L3 8L7 7Z" fill="#fff3b1"/>
- <path d="${motifs[n]}" fill="${metal}" stroke="#fff4b1" stroke-width=".34"/>
- <path d="M5 5L9 6L10 10L6 9Z" fill="var(--jewel)" stroke="var(--metal)" stroke-width=".5"/>
- ${n>=5?`<path d="M27 3Q38 6 46 2L50 5L54 2Q63 6 73 3Q60 8 50 6Q40 8 27 3" fill="${metal}"/>`:''}
- <path d="M50 0L53 3L50 6L47 3Z" fill="var(--jewel)" stroke="#ffdfa1" stroke-width=".7"/>
- </g>`).join('')}</svg>`
+ <path d="${castings[n]}" stroke="var(--metal)" stroke-width=".4" fill="${metal}"/>${stone}
+ ${n>=5?'<path d="M3 40Q9 58 3 76Q6 58 3 40M3 43L7 50L4 58L5 49Z" fill="var(--metal)"/>':''}
+ </g>`).join('')}
+ ${n>=3?`<path d="${crown}" fill="${metal}" stroke="var(--metal)" stroke-width=".42"/>`:''}
+ ${n>=5?`<path d="M50 1L55 6L50 ${n+6}L45 6Z" fill="var(--jewel)" stroke="#ffedbf" stroke-width=".8"/><path d="M50 2L46 6L50 ${n+5}Z" fill="#fff8"/>`:''}
+ ${ceremonialBorder(n,metal)}</svg>`
+}
+function reverseSeal(rank,i){
+ const metal=`url(#forge-${rank})`,arc=2+i*.5
+ return `<svg class="engravedBack" viewBox="0 0 100 150" aria-label="${rank} · ORVELUNE">
+ <g stroke="${metal}" stroke-width=".6" fill="none">
+ <path d="M21 15Q36 ${15-arc} 50 11Q64 ${15-arc} 79 15M25 14Q50 ${33+i} 75 14M13 131Q50 126 87 131M13 137Q50 142 87 137"/>
+ ${Array.from({length:i+1},(_,k)=>`<path transform="translate(${50+(k-i/2)*3} 142)" d="M0 -1.5L1 0L0 1.5L-1 0Z" fill="${metal}"/>`).join('')}
+ </g>
+ <g transform="translate(30 10) scale(.4)">${rankInscription(rank,100)}</g>
+ <text x="50" y="137" text-anchor="middle" fill="url(#leafGold)" font-family="Georgia,serif" font-size="8" font-weight="bold" letter-spacing="1.15" stroke="#291328" stroke-width="1.35" paint-order="stroke">ORVELUNE</text>
+ </svg>`
 }
 // One heraldic die per rank. SVG coordinates keep the inscription and bevel aligned at all scales.
 // The same engraved letterforms are used on devices with different system fonts.
@@ -72,13 +90,22 @@ function dieStamp(rank){
  if(rankDies.has(rank)) return rankDies.get(rank)
  const w=rank.length===3?92:rank.length===2?78:60
  const m=w/2,alloy='url(#forge-'+rank+')'
+ const n=RANK_KEYS.indexOf(rank)
+ const cuts=[
+ 'M6 4H54V45H6Z',
+ 'M1 1Q55 -2 54 46Q3 51 1 1',
+ 'M12 1H48L59 24L45 51H15L1 24Z',
+ 'M3 25A27 24 0 1 0 57 25A27 24 0 1 0 3 25',
+ 'M1 4L30 0L59 4L52 39L30 59L8 39Z',
+ 'M30 0L41 6L58 5L54 24L59 41L41 44L30 57L19 44L1 41L6 24L2 5L19 6Z',
+ 'M39 6Q6 -8 2 17Q0 37 39 61Q78 37 76 17Q72 -8 39 6Z',
+ 'M0 24L12 3L35 4L46 0L57 4L80 3L92 24L77 46L58 47L46 62L34 47L15 46Z',
+ 'M1 1L16 10L39 0L62 10L77 1L72 34L56 46L39 62L22 46L6 34Z'
+ ]
  const stamp=`<svg class="die" viewBox="0 0 ${w} 68" style="--span:${w*.45}%" aria-hidden="true">
- <path fill="${alloy}" stroke="#34203b" stroke-width="1" d="M1 2H${w-1}L${w-5} 12Q${w} 41 ${m+7} 52L${m} 64L${m-7} 52Q1 44 4 12Z"/>
- <path fill="var(--jewel)" d="M5 5H${w-5}Q${w-2} 42 ${m} 54Q2 42 5 5"/>
- <path fill="url(#dieShade)" stroke="#ffedb4" d="M5 5H${w-5}Q${w-2} 42 ${m} 54Q2 42 5 5"/>
- <path fill="#fffdf3" opacity=".22" d="M6 6H${w-6}L${w-7} 12Q${m} 6 8 25Z"/>
- <path fill="url(#rim)" d="M0 5L10 5L3 13Z M${w} 5h-10l7 8Z M${m-16} 48L${m} 52L${m+16} 48L${m} 60Z"/>
- <path d="M${m} 43l2.4 7 6 2-6 2-2.4 8-2.4-8-6-2 6-2Z" fill="#ffffdb"/>
+ <path d="${cuts[n]}" fill="var(--jewel)" stroke="${alloy}" stroke-width="4"/>
+ <path d="${cuts[n]}" fill="url(#dieShade)" stroke="var(--metal)" stroke-width="1.75"/>
+ ${n>=4?`<path fill="${alloy}" d="M${m-14} 44l14 5 14-5-14 14Z"/><path d="M${m} 39l2 9 6 2-6 2-2 9-2-9-6-2 6-2Z" fill="#ffffdc"/>`:''}
  ${rankInscription(rank,w)}</svg>`
  rankDies.set(rank,stamp)
  return stamp
@@ -94,7 +121,7 @@ function renderFramedCard(card,opts={}){
  const stars=starCount(card,lvl)
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
- <span class="print">${renderCharacterArt(card,opts.size==='lg')}</span>${trimArt(rank)}
+ <span class="print">${renderCharacterArt(card,opts.size==='lg')}</span>${trimArt(rank)}${RANK_KEYS.indexOf(rank)>=6?'<i class="foil"></i>':""}
  ${dieStamp(rank)}
  <span class="jewelMark" title="${el.name}">${ico(el.icon,16,el.color)}</span>
  <span class="heroInscription" style="--size:${Math.min(14,101/Math.max(1,card.name.length))}cqw">${card.name}</span>
@@ -106,8 +133,8 @@ function viewer(c){
  const i=RANK_KEYS.indexOf(c.rank)
  return `<div class="exhibit"><div class="spinspace" aria-label="Проведи пальцем, чтобы повернуть карту">
  <div class="slab" style="--metal:${editions[i][2]};--jewel:${editions[i][3]}"><div class="recto">${renderFramedCard(c,{forceUnlocked:true,size:'lg'})}</div>
- <div class="verso" style="background-image:url(art/reverse/${i}.webp)"><b>${c.rank}</b><span>ORVELUNE</span></div>
- <i class="edge"></i><i class="edge opposite"></i></div></div>
+ <div class="verso" style="background-image:url(art/reverse/${i}.webp)">${reverseSeal(c.rank,i)}</div>
+ <i class="core"></i></div></div>
  <div class="inspect"><button data-flip>↻ Перевернуть</button></div></div>`
 }
 function lowMotion(){

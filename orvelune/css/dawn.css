@@ -1,0 +1,103 @@
+/* 3.4 · portrait window above the maker's mark. */
+.fcard.collectible{background:linear-gradient(139deg,var(--metal),var(--jewel) 32%,#ffedcd 54%,var(--jewel) 81%,var(--metal));box-shadow:0 3px 7px #04051799}
+.fcard.collectible .print{inset:1.6% 2.4%;width:95.2%;height:96.8%;background:linear-gradient(160deg,#11142b,var(--jewel) 67%,#090f23 84%)}
+.fcard.collectible .print img.portrait{display:block;position:absolute;inset:2% 0 auto;width:100%;height:82%;object-fit:cover;object-position:var(--focus) top;transform:none;mask-image:linear-gradient(#000 76%,transparent)}
+.fcard.collectible:is(.r-S,.r-SS,.r-SSS,.r-UR) .print img.portrait{top:7%;height:78%}
+.fcard.collectible.r-UR .print img.portrait{top:4%;height:89%;object-position:center 20%}
+.fcard.collectible .engraving{z-index:2;filter:drop-shadow(0 1px 1px #0e001d99)}
+.fcard.collectible .die{inset:auto auto 14.2% 3.6%;width:calc(var(--span)*.87)}
+.fcard.collectible .jewelMark,#inventoryGrid .collectible .jewelMark{bottom:15%;right:4%;width:17%}
+.fcard.collectible .heroInscription{font-size:min(var(--size),13.5cqw);text-shadow:0 .6cqw .8cqw #07081c}
+.fcard.collectible .stockFlag{top:auto;bottom:30%;right:2%;padding:2% 3%;clip-path:polygon(15% 0,100% 0,100% 100%,15% 100%,0 50%)}
+.fcard.collectible .stockFlag:before{inset:.65cqw 0 .65cqw .75cqw}
+.fcard.collectible .stellar,#inventoryGrid .fcard.collectible .stellar,.arena-slot .fcard.collectible .stellar,#cardModalContent .fcard.collectible .stellar{inset:auto 22% 17.4% 32%}
+.fcard.collectible .grade,.arena-slot .fcard.collectible .grade,#cardModalContent .fcard.collectible .grade{inset:auto 0 25% 0;max-width:none;width:100%;font-size:9cqw;border:0;text-shadow:0 1px 2px #06031c,0 0 3px #06031c}
+.fcard.collectible:not(.size-lg) .grade span{display:none}
+.fcard.collectible .grade:before{content:none}
+.fcard.collectible.r-F{background:#a5b4c6;border-radius:4% / 2.67%}
+.fcard.collectible.r-F .engraving{filter:grayscale(1)}
+.fcard.collectible.r-E{background:linear-gradient(140deg,#9ce0c0,#1d5e4d,#b3e8b3)}
+.fcard.collectible.r-D{background:linear-gradient(125deg,#d9faff,#2e658b,#98e4ff)}
+.fcard.collectible.r-C .print{border-radius:16% / 10%}
+.fcard.collectible.r-A .print{clip-path:polygon(0 7%,10% 0,90% 0,100% 7%,100% 93%,90% 100%,10% 100%,0 93%)}
+.fcard.collectible.r-S .print{border-radius:50% 50% 11% 11% / 15% 15% 7% 7%}
+.fcard.collectible.r-SS .print{background:radial-gradient(ellipse,#753052,#330b22 85%);border-radius:18% 18% 35% 35% / 10% 10% 12% 12%}
+.fcard.collectible.r-SSS{background:conic-gradient(#ddd6ff,#54cbea,#9680ff,#ffeac1,#fff,#a9f6fc,#7269de,#ddd6ff)}
+.fcard.collectible.r-UR{background:conic-gradient(from 25deg,#fbd896,#ce87fa,#f3f1fb,#f9c372,#b761ff,#ffc8ef,#fcedb2,#fbd896)}
+.fcard.collectible.r-UR .print{background:radial-gradient(ellipse,#b870fa,#371c5d 76%,#150e2c);border-radius:28% 28% 15% 15% / 13% 13% 9% 9%}
+.fcard.collectible.r-UR .heroInscription{color:#ffebbb;text-shadow:0 0 1.5cqw #784397,0 1px 1px #241324}
+.foil{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--shine);background:linear-gradient(118deg,transparent 36%,#fff7dd80 47%,#bdadff55 52%,transparent 63%) 110% 0/400% 100%;mask-image:linear-gradient(90deg,black,transparent 23% 77%,black);animation:gild 9s ease infinite}
+.r-SSS .foil{animation-duration:7s}
+.r-UR .foil{animation-duration:5.5s;mask-image:radial-gradient(ellipse,transparent 42%,black 75%)}
+@keyframes gild{0%,65%{background-position:110% 0}100%{background-position:-10% 0}}
+.slab .core,.slab .verso,.slab .recto,.slab .recto .collectible{border-radius:6% / 4%;box-shadow:none}
+.slab .recto{transform:translateZ(.7px)}
+.slab .verso{transform:rotateY(180deg) translateZ(.7px)}
+.slab .core{position:absolute;inset:0;background:var(--metal);transform:translateZ(0)}
+.slab .core:before,.slab .core:after{content:'';position:absolute;top:4%;bottom:4%;width:1.5px;left:-.75px;transform:rotateY(90deg);background:linear-gradient(#af834e,#fff7d1,#c8a576)}
+.slab .core{transform-style:preserve-3d}
+.slab .core:after{left:auto;right:-.75px}
+.engravedBack{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px #130a1f)}
+.slab .verso{background-color:#131127}
+.slab .verso:after{opacity:var(--shine)}
+/* All tab captions occupy identical boxes even when icons are hidden. */
+body #view-battle #battleSubTabs button,body #view-profile #profileSubTabs button,#view-inventory .book button,#view-upgrader .book button{
+ display:flex!important;align-items:center;justify-content:center;text-align:center;padding:0!important;gap:0;line-height:1;letter-spacing:0;min-width:0;text-indent:0}
+#battleSubTabs .ico-svg,#profileSubTabs .ico-svg{display:none!important}
+#profileSubContent .honour .insignia{display:grid;place-items:center;mask:none;filter:none;background:none;mix-blend-mode:screen;overflow:hidden;padding:4%}
+.insignia svg{display:block;width:100%;height:auto;max-height:100%;overflow:hidden}
+.bt-rank-list .bt-rank-crest .rank-emblem-box{width:100%!important}
+.rank-emblem-box img{object-fit:contain;object-position:center}
+.bt-arena-hero .bt-arena-art{background:url(../art/dawn/arena.webp) 32% 42%/cover}
+.bt-tower .bt-map-art{background-position:center;background-size:cover;background-repeat:no-repeat}
+.bt-tower .bt-boss-preview{right:2%;top:2%;width:clamp(66px,21vw,100px);background:linear-gradient(150deg,#11152dce,#150f2ccc);border:1px solid #cead72;border-radius:12px;padding:4px 2px;gap:3px}
+.bt-boss-preview :is(.bt-boss-label,.bt-boss-caption b,.bt-boss-caption span){background:none;border:0;padding:1px;text-align:center}
+.bt-boss-preview .bt-boss-caption b{white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+.bt-boss-preview .bt-boss-portrait{width:min(14vw,8dvh);height:min(14vw,8dvh)}
+/* Premium Dark. Filter the scenery independently from the portrait windows. */
+:root{--brightness:.8;--saturation:.87;--shine:.55;--gold:#e5c28a;--gold-bright:#fbe5be;--lightness:1;--ambience:brightness(calc(var(--brightness)*var(--lightness))) saturate(var(--saturation))}
+body.tab-inventory{--lightness:.73}
+body.tab-upgrader,body.tab-profile{--lightness:.83}
+body.tab-battle{--lightness:.9}
+body.tab-home{--lightness:1.13}
+body:before,.bt-tower .bt-map-art,.bt-arena-hero .bt-arena-art,.bt-shop-hero .bt-shop-scene,#profileArt,.host img{filter:var(--ambience)}
+html body.tab-home #lobby .scene img.illustration{filter:brightness(clamp(.57,calc(var(--brightness)*1.17),1.04)) saturate(calc(var(--saturation)*1.1))}
+#view-profile #profileSubContent,#view-battle #battleSubContent,#battleModal #bStageEl,#prepModal #prepModalContent,#rouletteModalContent{
+ background-color:rgb(5 10 31 / clamp(0%,calc(100% - var(--brightness)*var(--lightness)*95%),75%));background-blend-mode:normal,multiply}
+#battleModal #bStageEl{--lightness:.68}
+#view-profile #profileSubContent{--lightness:.78}
+body .btn-primary:enabled,body #battleSubTabs button.active,body #profileSubTabs button.active,#lobby #collect:enabled,#view-inventory .book button:first-child,#view-upgrader .book button:last-child{filter:saturate(.72) brightness(.94)}
+body .fcard.collectible:is(.r-SS,.r-SSS,.r-UR){box-shadow:0 0 calc(10px * var(--shine)) color-mix(in srgb,var(--jewel) 68%,transparent)}
+#lobby .mini-orbit,.bt-node.is-current,.fcard.collectible .jewelMark{box-shadow:0 0 calc(9px * var(--shine)) #d3a6ff99}
+.bt-tower .bt-path-spark,.bt-tower .bt-map-path,.arena-center-zone:before,.wheel-wrap:after,.roulette-wrap:after,.exhibit:before{opacity:var(--shine)}
+.night body:after{content:'';position:fixed;inset:0;pointer-events:none;background:#1a102338;z-index:2147483647}
+html.calm body *,html.calm body *:before,html.calm body *:after{animation:none!important}
+@media(prefers-reduced-motion:reduce){.foil{animation:none}}
+.calm .foil,.light .foil{display:none}
+#settingsModal #settingsModalContent{max-height:calc(var(--visible-height,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;gap:8px;padding:12px}
+#settingsModalContent>*{flex-shrink:0}
+#settingsModalContent .setting-row{min-height:44px}
+.comfort{min-width:0;width:100%;margin:0;padding:4px 9px;border:1px solid #9a7956;border-radius:10px}
+.comfort legend{padding-inline:7px;color:#ffe4ae;font:600 19px var(--royal)}
+.comfort label{display:flex;align-items:center;gap:7px;min-height:39px;font:500 clamp(12px,3.55vw,16px) var(--ledger);text-align:left}
+.comfort input{accent-color:#e4ba78;margin-left:auto;min-width:0;width:31%;height:28px}
+.comfort input[type=checkbox]{width:21px;height:21px}
+.comfort output{font-variant-numeric:tabular-nums;min-width:3.3em;text-align:right}
+.comfort button{color:#f4d294;font:500 13px var(--ledger);padding:10px 0}
+#settingsModalContent>.btn{position:sticky;bottom:0;z-index:2}
+.fcard.collectible .die{overflow:visible}
+.fcard.collectible.r-UR .heroInscription{letter-spacing:.04em}
+.fcard.collectible:is(.r-SS,.r-SSS) .print img.portrait{top:10%;height:74%}
+.fcard.collectible.r-UR .print img.portrait{top:7%;height:85%}
+.fcard.collectible.r-SSS .engraving{filter:drop-shadow(0 0 .7cqw #7454ff)}
+.comfort label:has(input[type=checkbox]) input{appearance:none;display:grid;place-items:center;min-width:40px;height:21px;border-radius:20px;border:1px solid #916f46;background:#111227}
+.comfort input[type=checkbox]:before{content:'';width:15px;height:15px;border-radius:50%;background:#ffefd4;transform:translateX(-8px)}
+.comfort input:checked{background:#a7773f!important}
+.comfort input:checked:before{transform:translateX(8px)}
+.bt-tower .bt-map-art{width:100%;height:100%;background-size:100% 100%}
+.bt-tower .bt-map-path{opacity:calc(.45 + var(--shine)*.5)}
+.bt-tower .bt-boss-preview{max-width:22%}
+@container(max-height:360px){.bt-tower .bt-boss-preview{top:1%;right:1%;gap:0}.bt-tower .bt-boss-label{display:none}.bt-map .bt-boss-caption b{font-size:11px}.bt-map .bt-boss-portrait{height:36px;width:36px}}
+/* Keep the path in the same coordinate system as the image on tall screens. */
+.bt-tower .bt-map :is(.bt-map-art,.bt-map-path,.bt-nodes){width:clamp(100%,100cqh,122%);left:50%;top:0;transform:translateX(-50%);height:100%}
+#view-inventory #inventoryGrid{padding-bottom:0;margin-bottom:6px}
