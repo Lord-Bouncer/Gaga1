@@ -39,7 +39,12 @@
       if(!byId('rouletteModal').classList.contains('open')||!btn){clearInterval(wheelCountdown);return}
       if(canSpinRoulette()){
         clearInterval(wheelCountdown)
-        if(!isBusy){btn.disabled=false;btn.textContent='Крутить'}
+        if(!isBusy){
+          btn.disabled=false
+          const result=byId('rouletteResText')
+          if(result?.textContent==='Сегодня награда получена') result.textContent='Одна бесплатная попытка'
+          btn.textContent='Крутить'
+        }
         return
       }
       const now=new Date(),midnight=new Date(now)
@@ -56,13 +61,13 @@
       SoundFX.click();
       const ready = canSpinRoulette();
       document.getElementById('rouletteModalContent').innerHTML = `
-        <div class="host"><h2>Колесо<br>фортуны</h2><p>Раз в день · бесплатно</p></div>
+        <div class="host"><h2>Колесо<br>фортуны</h2><p>Ежедневный подарок</p></div>
         <div class="roulette-wrap">
           <div class="roulette-pin"></div>
           <div class="roulette-wheel" id="dailyWheelEl" style="--spin:${rouletteAngle}deg">${buildRouletteSVG()}</div>
           <div class="roulette-hub">${navigationEmblem("packs")}</div>
         </div>
-        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status"></div>
+        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status">${ready?"Одна бесплатная попытка":"Сегодня награда получена"}</div>
         <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
       byId('rouletteModal').classList.add('open')

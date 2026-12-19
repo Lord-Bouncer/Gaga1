@@ -33,8 +33,8 @@ function renderBossVisual(m,floor,power){
 function towerBonus(cfg){
  return cfg.mode==='tower'?1+Math.max(0,cfg.td.floor-100)*0.018:1
 }
-const TOWER_NODE_POS=[[50,88],[30,71],[52,55],[72,37],[57,19]]
-const TOWER_PATH='M50 105.6 C40 101 24 94 30 85.2 C36 76 46 74 52 66 C58 58 68 52 72 44.4 C76 37 63 29 57 22.8'
+const TOWER_NODE_POS=[[50,85],[30,71],[52,55],[72,37],[57,19]]
+const TOWER_PATH='M50 102 C40 101 24 94 30 85.2 C36 76 46 74 52 66 C58 58 68 52 72 44.4 C76 37 63 29 57 22.8'
 function renderTowerSub(box){
  const f=state.tower.floor,t=getTowerFloorData(f),i=t.biomeIdx,boss=BOSSES_DB[i],last=Math.ceil(f/10)*10
  const zoneStart=last-9,zoneEnd=last

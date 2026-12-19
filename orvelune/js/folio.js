@@ -49,6 +49,24 @@ function trimArt(rank){
  </g>`).join('')}</svg>`
 }
 // One heraldic die per rank. SVG coordinates keep the inscription and bevel aligned at all scales.
+// The same engraved letterforms are used on devices with different system fonts.
+// Each glyph has a 26 by 32-unit em with counters cut out using evenodd.
+const capitals={
+ F:'M0 1H24L25 10L20 4H10V15H16L19 11V22L16 18H10V28L16 31H0L4 28V4Z',
+ E:'M0 1H24L25 10L19 4H10V14H16L19 10V21L16 17H10V28H19L26 21L24 31H0L4 28V4Z',
+ D:'M0 1H11C30 1 32 31 11 31H0L3 28V4ZM9 4V28H11C24 28 23 4 11 4Z',
+ C:'M24 0L25 11Q14 -4 9 9Q4 26 15 28Q21 29 26 21Q24 32 13 32C-5 32 -4 0 15 0L22 2Z',
+ A:'M0 31L3 28L13 0L16 1L25 28L28 31H15L19 28L17 22H8L6 28L10 31ZM9 19H16L12.5 9Z',
+ S:'M22 0L23 10C14 -3 1 6 12 11C35 19 21 38 6 30L2 32L1 20C10 35 25 26 15 21C-9 12 3 -5 19 2Z',
+ U:'M0 1H14L10 4V21C10 31 22 31 22 21V4L18 1H29L25 4V21C25 36 4 36 4 21V4Z',
+ R:'M0 1H14C28 1 27 15 17 17L25 28L29 31H19L12 18H9V28L13 31H0L3 28V4ZM9 4V15H12C19 15 20 4 12 4Z'
+}
+function rankInscription(rank,w){
+ const scale=rank.length===3?.9:1
+ const advance=rank[0]==='S'?24:28
+ const start=(w-advance*rank.length*scale)/2
+ return `<g transform="translate(${start} ${rank.length===3?10:8}) scale(${scale})" fill="url(#leafGold)" stroke="#271324" stroke-width="2" paint-order="stroke" fill-rule="evenodd">${[...rank].map((c,i)=>`<path transform="translate(${i*advance} 0)" d="${capitals[c]}"/>`).join('')}</g>`
+}
 const rankDies = new Map()
 function dieStamp(rank){
  if(rankDies.has(rank)) return rankDies.get(rank)
@@ -61,12 +79,12 @@ function dieStamp(rank){
  <path fill="#fffdf3" opacity=".22" d="M6 6H${w-6}L${w-7} 12Q${m} 6 8 25Z"/>
  <path fill="url(#rim)" d="M0 5L10 5L3 13Z M${w} 5h-10l7 8Z M${m-16} 48L${m} 52L${m+16} 48L${m} 60Z"/>
  <path d="M${m} 43l2.4 7 6 2-6 2-2.4 8-2.4-8-6-2 6-2Z" fill="#ffffdb"/>
- <text x="50%" y="39" text-anchor="middle" fill="url(#leafGold)" stroke="#260d19" stroke-width="2.6" paint-order="stroke" font-family="Georgia,serif" font-size="${rank.length===3?33:39}" font-weight="bold" letter-spacing="-1.7">${rank}</text></svg>`
+ ${rankInscription(rank,w)}</svg>`
  rankDies.set(rank,stamp)
  return stamp
 }
 function starGems(stars){
- return `<span class="stellar" aria-label="${stars} из 5 звёзд"><svg viewBox="0 0 110 26" aria-hidden="true">${[0,1,2,3,4].map(i=>`<g transform="translate(${11+i*22} ${i===2?12:14}) scale(${i===2?1.12:.94})"><path d="M0 -11L3 -3.5L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -3.5Z" fill="${i<stars?'url(#rim)':'#191731'}" stroke="${i<stars?'#fffbd3':'#d4ad72'}" stroke-width="1.25"/><path d="M0 0V-10L3 -3L10 -3L0 0L6 9L0 5.5L-6 9Z" fill="${i<stars?'#fff6b8':'#72564c'}"/></g>`).join('')}</svg></span>`
+ return `<span class="stellar" data-stars="${stars}" aria-label="${stars} из 5 звёзд"><svg viewBox="0 0 110 26" aria-hidden="true">${[0,1,2,3,4].map(i=>`<g transform="translate(${11+i*22} ${i===2?12:14}) scale(${i===2?1.12:.94})"><path d="M0 -11L3 -3.5L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -3.5Z" fill="${i<stars?'url(#rim)':'#191731'}" stroke="${i<stars?'#fffbd3':'#d4ad72'}" stroke-width="1.25"/><path d="M0 0V-10L3 -3L10 -3L0 0L6 9L0 5.5L-6 9Z" fill="${i<stars?'#fff6b8':'#72564c'}"/></g>`).join('')}</svg></span>`
 }
 
 function renderFramedCard(card,opts={}){
@@ -82,7 +100,7 @@ function renderFramedCard(card,opts={}){
  <span class="heroInscription" style="--size:${Math.min(14,101/Math.max(1,card.name.length))}cqw">${card.name}</span>
  <small class="grade" aria-label="Уровень ${lvl}"><span>Ур.</span>${lvl}</small>
  ${starGems(stars)}
- ${opts.showDup&&count>1?`<span class="stockFlag" aria-label="Дубли: ${count-1}">+${count-1}</span>`:''}</${tag}>`
+ ${opts.showDup&&count>1?`<span class="stockFlag" aria-label="Дубли: ${count-1}">${ico('cards',11)}${count-1}</span>`:''}</${tag}>`
 }
 function viewer(c){
  const i=RANK_KEYS.indexOf(c.rank)
@@ -128,7 +146,7 @@ function openCardModal(id){
  const qty=state.owned[id]||0, lvl=getCardLevel(id),r=RANKS[c.rank],el=ELEMENTS[c.element]
  const cost=trainingCost(c),{copiesNeeded,maxed}=getCardUpgradeCost(c)
  const panel=byId('cardModalContent')
- panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong><small>${c.role}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><div><strong>${c.role}</strong><small>${c.rank} · ${editions[RANK_KEYS.indexOf(c.rank)][1]}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <section class="folio-scroll">${viewer(c)}
  <div class="ancestry">${c.race} · ${c.age} г.<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
  <div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('income','В час',formatNum(getCardIncomeHr(c)))}${metric('cards','Дубли',Math.max(0,qty-1))}</div>

@@ -17,7 +17,6 @@
 .fcard.collectible .stockFlag{right:7%;top:1.4%;font:600 9.5cqw/1 var(--ledger);color:#fff3c8;padding:3.3% 2% 5%;min-width:17%;background:var(--engraved);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);text-align:center;isolation:isolate}
 .stockFlag:before{content:'';position:absolute;inset:0 .8cqw 1.2cqw;background:linear-gradient(#30304d,#080d23);clip-path:inherit;z-index:-1}
 #inventoryGrid .grade,.fcard.locked :is(.grade,.stellar){display:none}
-#inventoryGrid .collectible .stellar{left:16%;right:24%}
 #inventoryGrid .locked .heroInscription{color:#cdc5dd}
 .fcard .grade:has(span){max-width:23%}
 .fcard.perfect .grade span{display:none}
@@ -316,3 +315,110 @@ body.tab-battle #view-battle{gap:0;padding:0;margin-inline:-10px}
 #cardModalContent .exhibit:before{inset:3% 2% 12%}
 @media(max-height:650px){#bStageEl .arena-turn-banner .nav-gold{width:14px;height:14px}#bStageEl .arena-ctrl-btn{font-size:14px}}
 @media(max-width:350px){.bt-league-copy .bt-league-name{font-size:14px}.bt-shop-list .bt-shop-item{grid-template-columns:16% minmax(0,1fr) 28%}.bt-shop-list .bt-shop-name{font-size:16px}#profileSubContent .honour small{font-size:11px}}
+/* Reference review — minimise the amount of hardware covering the artwork. */
+:root{--clasp:url(../art/royal/buckle.svg) center/100% 100% no-repeat}
+body #bottomNav.bottom-nav{background:url(../art/royal/rail.svg) center top/100% calc(100% - var(--safe)) no-repeat,radial-gradient(ellipse at 50% 0%,#202744,#090f23 84%)}
+#bottomNav .nav-btn{font:600 clamp(14px,4.35vw,19px)/1.07 var(--royal);padding-bottom:5px}
+#bottomNav .nav-btn .nav-gold{width:clamp(29px,8vw,36px);height:clamp(29px,8vw,36px)}
+body #view-battle #battleSubTabs button.active,body #view-profile #profileSubTabs button.active,#battleSubContent .bt-opp .bt-cta:enabled,#battleSubContent .bt-buy:enabled,#profileSubContent .honour .btn-primary,#profileSubContent .hof-filters .btn-primary,#bStageEl .arena-ctrl-btn.is-on,#upgraderDrawer .btn-primary{background:var(--clasp)!important;box-shadow:none!important;border:none!important;clip-path:none!important;color:#361d0c!important;text-shadow:0 1px #fff3ca!important}
+#battleSubContent .bt-opp .bt-cta:enabled{width:100%;font-size:clamp(16px,4.5vw,19px)}
+#upgraderDrawer .drawer-sheet{background:linear-gradient(#121739d9,#0c112bf2),url(../art/palace.webp) center/cover;border-top:2px solid #e3b978}
+#upgraderDrawer #drawerTitle{font:600 21px/1.1 var(--royal)!important}
+#upgraderDrawer .btn-primary{min-width:84px;min-height:44px;font:600 17px var(--royal)}
+#upgraderDrawer .btn-primary:before,#profileSubContent .hof-filters .btn-primary:before{display:none}
+#upgraderDrawer #drawerRankChips{flex-shrink:0;gap:3px}
+#drawerRankChips .chip{flex:1;min-width:32px;padding:0 2px}
+#drawerRankChips .chip:is(:first-child,:nth-last-child(2)){min-width:38px}
+#cheatModalContent .btn{font-size:13px;border-radius:4px 10px}
+#cheatModalContent .btn:not(.btn-primary){border-color:#b4a07c;background:linear-gradient(#1b2549,#0d132a)}
+#inventoryGrid .collectible .print:after{inset:62% 0 0;background:linear-gradient(transparent,#1315313d 25%,#101128e8 61%,#0e122c)}
+.fcard.collectible .stockFlag{padding:3% 2.4% 5%;font:600 9cqw/1 var(--ledger);display:flex;align-items:center;gap:1cqw}
+.fcard.collectible .stockFlag .ico-svg{height:8cqw!important;width:8cqw!important;color:#ffe7ab!important}
+#inventoryGrid .collectible .stellar[data-stars="0"],#choices .stellar[data-stars="0"],#drawerGrid .stellar[data-stars="0"]{display:none}
+#inventoryGrid .stellar[data-stars="1"] g:nth-child(n+2),#inventoryGrid .stellar[data-stars="2"] g:nth-child(n+3),#inventoryGrid .stellar[data-stars="3"] g:nth-child(n+4),#inventoryGrid .stellar[data-stars="4"] g:nth-child(n+5){display:none}
+#inventoryGrid .stellar[data-stars="1"] svg{transform:translateX(40%)}
+#inventoryGrid .stellar[data-stars="2"] svg{transform:translateX(30%)}
+#inventoryGrid .stellar[data-stars="3"] svg{transform:translateX(20%)}
+#inventoryGrid .stellar[data-stars="4"] svg{transform:translateX(10%)}
+#inventoryGrid .collectible .jewelMark{width:18.5%;bottom:14.5%;right:3.3%}
+.fcard.collectible .heroInscription{font-size:min(14.8cqw,var(--size));text-shadow:0 1cqw .8cqw #07081c,0 0 1.6cqw #d39254}
+.fcard.collectible .heroInscription:before,.fcard.collectible .heroInscription:after{height:.63cqw;top:-2%}
+#cardModalContent .fcard.collectible .grade,.arena-slot .fcard.collectible .grade{display:flex;justify-content:center;align-items:baseline;line-height:1;width:23%;border:0;bottom:19%;gap:.65cqw;font-size:9.5cqw}
+#cardModalContent .fcard.collectible .grade span,.arena-slot .fcard.collectible .grade span{display:inline;font-size:6.5cqw}
+#cardModalContent .fcard.collectible .stellar,.arena-slot .fcard.collectible .stellar{left:31%;right:24%}
+#cardModalContent .folio-head strong{font-size:clamp(19px,5.9vw,25px)}
+#cardModalContent .folio-head small{color:#eed18e;font:500 12px var(--ledger)}
+#cardModalContent .favoriteSeal{position:absolute;top:3%;left:5%;border-radius:50%;width:21px;height:21px;color:#ffcc7b;background:#14142f;border:1px solid #ffdc97;display:grid;place-items:center}
+#cardModalContent .choice:has(.favoriteSeal){position:relative}
+#cardModalContent .choice b:has(.favoriteSeal){position:absolute}
+#cardModalContent .choice .favoriteSeal{inset:auto auto 115% 3px}
+#cardModalContent .exhibit:before{opacity:.42}
+#cardModalContent .folio-head{border-bottom:1px solid;border-image:var(--edge-line) 1}
+#cardModalContent .folio-scroll{padding-top:4px}
+/* Reference review — luminous detail on the focal points, restrained controls. */
+@media(min-height:755px) and (max-width:500px){
+ #view-inventory #inventoryGrid{width:min(calc(100% + 8px),max(88%,calc((var(--room) - 218px)*.66667 + 26px)));align-self:center;gap:8px 7px;padding-top:3px}
+}
+#cardModalContent .fcard.collectible .grade{left:6.4%;font-size:8.3cqw}
+.arena-slot .fcard.collectible .grade{left:6%;font-size:9cqw}
+.arena-slot .fcard.collectible .grade span{display:none}
+#view-upgrader .wheel-wrap:after{inset:-14%}
+#view-upgrader .wheel-wrap:before{inset:-5%}
+#view-upgrader .wheel-wrap{margin-bottom:13px}
+#view-upgrader .wheel-center{background:radial-gradient(closest-side,#59457450,transparent);text-shadow:0 2px 6px #160922}
+#view-upgrader #upgCoinSlider{appearance:none;display:block;height:28px;cursor:pointer;background:linear-gradient(#f4c778,#71412a) center/100% 7px no-repeat}
+#upgCoinSlider::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;border:1px solid #fff2cc;background:radial-gradient(ellipse at 29% 21%,white,#fdda85 21%,#864626 57%,#ffcd72 74%,#ffffc8);box-shadow:0 0 0 1px #70421b,0 1px 5px #090925}
+#view-upgrader .upgrader-stage{padding-top:18px}
+#view-upgrader .wheel-svg{background:repeating-conic-gradient(#ffe9a9 0deg .45deg,transparent .45deg 5deg);mask-image:radial-gradient(closest-side,transparent 71%,black 73% 96%,transparent 98%)}
+#view-packs #stageBox .pack-3d-wrap{height:83%}
+#view-packs #stageBox .multi-open-row{background:linear-gradient(90deg,transparent,#0b102ae0 7% 93%,transparent);border-block:1px solid;border-image:var(--edge-line) 1}
+#view-packs #stageBox .multi-open-row .btn{background:linear-gradient(transparent,#ecc07f,transparent) right/1px 100% no-repeat!important;clip-path:none;box-shadow:none;border:0;text-shadow:0 1px 3px #040519}
+#stageBox .multi-open-row .btn:before{display:none}
+#multiModalContent .multi-drop-grid:is([data-count="5"],[data-count="10"]){grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 4px}
+#multiModalContent .multi-drop-grid:is([data-count="5"],[data-count="10"])>div{grid-column:span 2}
+#multiModalContent .multi-drop-grid[data-count="5"]>div:nth-child(4){grid-column:2/4}
+#multiModalContent .multi-drop-grid[data-count="10"]>div:last-child{grid-column:3/5}
+#rouletteModal .roulette-wrap{box-shadow:0 0 0 1px #fff3cc,0 0 0 3px #70406b,0 0 0 4px #ffda84,0 0 22px 4px #db96fe8a}
+#rouletteModal .roulette-hub{width:21%;height:21%;box-shadow:0 0 0 2px #4e294d,0 0 0 3px #f8d079,0 0 18px #ffa539}
+#rouletteModal .roulette-hub svg{filter:drop-shadow(0 0 3px #f59dff) brightness(1.13)}
+#rouletteModal #rouletteResText{color:#fff3cb!important;font-family:var(--royal);font-weight:600;max-width:97%}
+#rouletteModal .roulette-pin{filter:drop-shadow(0 2px 5px #592743)}
+#profileSubContent .passport .medal{width:clamp(62px,20vw,90px)}
+#profileSubContent .records{background:linear-gradient(90deg,transparent,#121534ae 10% 90%,transparent)}
+#view-profile #profileArt .illustration{object-position:center 15%}
+#profileSubContent .hof-filters .btn:not(.btn-primary){border:0;background:#0a102ad9!important;box-shadow:none;clip-path:none}
+#profileSubContent .hof-filters .btn:not(.btn-primary):before{display:none}
+#profileSubContent .scorebox{border:0;padding:5px;background:linear-gradient(90deg,transparent,#0d132fd9 12% 88%,transparent)}
+#profileSubContent .podium .place-1 .medal{width:clamp(74px,22vw,104px)}
+#profileSubContent .podium .medal{width:clamp(58px,18vw,82px)}
+#profileSubContent .podium .stat{font-size:clamp(12px,3.8vw,16px);color:#ffe7a4}
+#profileSubContent .honour.earned{background:linear-gradient(105deg,#131733ef,#252956f7,#131834ef);border-color:#e7bf7b}
+#profileSubContent .honour .insignia{align-self:center;justify-self:center}
+#battleSubContent .bt-league-plate{width:42%;right:1.6%}
+.bt-arena-hero .bt-league-copy .bt-league-name{width:101%;padding-inline:9%;font-size:clamp(15px,4.7vw,21px)}
+.bt-league-plate .bt-league-crest img{filter:drop-shadow(0 1px 2px #371623) brightness(1.13)}
+.bt-arena .bt-opp .bt-rewards{border-top:1px solid #e8c59147;padding-top:3px}
+.bt-arena .bt-opp .bt-opp-id{gap:2px}
+.bt-tower .bt-tower-head{background:#0b1230da}
+.bt-map .bt-boss-caption b{background:#0c112bc7;padding:2px 5px}
+.bt-tower .bt-floor-info .bt-floor-line strong{font:600 22px var(--ledger)}
+.bt-floor-info .bt-floor-stats{color:#fff0c8}
+.bt-rank-list .bt-chest.is-locked .relic{opacity:.9;filter:saturate(.6) brightness(.95)}
+.bt-rank-list .bt-rank-threshold{color:#ffe7ad;font-weight:600}
+.bt-shop-list .bt-shop-item{min-height:clamp(84px,calc((var(--room) - 23dvh - 106px)/5),116px);padding-block:5px}
+.bt-shop-list .bt-shop-desc{margin-block:2px}
+#prepModalContent .bt-prep-enemy{background:radial-gradient(ellipse at bottom,#090d2be0,transparent 76%)}
+@media(min-height:765px){
+ #prepModalContent .bt-prep-slots{width:min(100%,37dvh)}
+ #bStageEl .arena-action-log{font-size:13px;height:36px}
+ #bStageEl .arena-turn-banner .nav-gold{width:24px;height:24px}
+}
+#bStageEl.arena-fs-stage:before{background:linear-gradient(180deg,#0b102880,transparent 45%,#10103438 65%,#080d268a)}
+#bStageEl .arena-center-zone{background:linear-gradient(90deg,transparent,#0c102ba6 22% 78%,transparent)}
+#bStageEl .arena-center-zone:before{content:'';position:absolute;inset:5% 0;background:linear-gradient(169deg,transparent 48%,#b869ff99 49%,#fff5ffb3 50%,#9a4eda80 51%,transparent 54%);mask-image:linear-gradient(90deg,transparent,#000 17%,transparent 43% 58%,#000 85%,transparent);pointer-events:none;z-index:-1}
+#bEndPanel .bt-result-emblem:before{inset:-20%}
+#bEndPanel .bt-result-emblem{margin-block:15px 26px}
+#bPauseOverlay .restSeal{display:flex;justify-content:center;align-items:center;gap:6px;width:80px;height:80px;background:var(--seal);margin:auto}
+.restSeal i{width:7px;height:27px;background:var(--royal-gold);border-radius:1px}
+#bPauseOverlay .restTitle{font:600 32px var(--royal);color:#ffeaba}
+@media(prefers-reduced-motion:reduce){.fcard.collectible *,.bt-opp *,.bt-node,#bStageEl *{animation:none!important;transition:none!important}}

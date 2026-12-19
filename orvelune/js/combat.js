@@ -130,7 +130,7 @@
           <!-- Pause Overlay -->
           <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Пауза" id="bPauseOverlay">
             <div class="arena-overlay-box">
-              <div style="font-size:17px;font-weight:900;color:var(--gold-bright);">ПАУЗА</div>
+              <div class="restSeal" aria-hidden="true"><i></i><i></i></div><div class="restTitle">Пауза</div>
               <div style="font-size:11.5px;color:var(--text-dim);">Бой поставлен на паузу</div>
               <button class="btn btn-primary" style="width:100%;" onclick="toggleBattlePause()">Продолжить бой</button>
               <button class="btn btn-danger" style="width:100%;" onclick="surrenderBattle()">Сдаться и выйти</button>

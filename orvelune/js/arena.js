@@ -63,7 +63,7 @@
             <div class="bt-shop-veil" aria-hidden="true"></div>
             <div class="bt-shop-copy">
               <h2>Лавка зелий</h2>
-              <p>Зелья для боя</p>
+
             </div>
           </header>
           <div class="bt-shop-list">
