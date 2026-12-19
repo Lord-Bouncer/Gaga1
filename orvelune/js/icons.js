@@ -66,13 +66,13 @@
         { id: 'inventory', icon: 'cards', label: 'Карты' },
         { id:'packs', icon:'spark', label:'Призыв' },
         { id: 'battle', icon: 'swords', label: 'Бой' },
-        { id: 'profile', icon: 'user', label: 'Профиль', dot: true }
+        { id: 'guild', icon: 'shield', label: 'Гильдия', dot: true }
       ];
       document.getElementById('bottomNav').innerHTML = navItems.map(n => `
-        <button class="nav-btn ${n.id === 'packs' ? 'active' : ''}" data-tab="${n.id}" onclick="switchTab('${n.id}')">
+        <button class="nav-btn ${n.id === 'packs' ? 'active' : ''}" data-tab="${n.id}" onclick="navTo('${n.id}')">
           ${navigationEmblem(n.id)}
           <span>${n.label}</span>
-          ${n.dot ? '<span class="dot-badge" id="profNavDot" style="top:5px;right:14px;"></span>' : ''}
+          ${n.dot ? '<span class="dot-badge" id="guildNavDot" style="top:5px;right:14px;"></span>' : ''}
         </button>`).join('');
 
       document.getElementById('profileSubTabs').innerHTML = `
@@ -156,6 +156,7 @@ function navigationEmblem(key){
   inventory:[-19,19,0].map(a=>`<g transform="rotate(${a} 32 51)"><rect x="17" y="7" width="30" height="46" rx="3"/><path d="M20 11H44V49H20Z" fill="#111936"/><path d="M32 15L34 27L42 30L34 32L32 45L30 32L22 30L30 27Z"/></g>`).join(''),
   packs:'<g fill="none"><circle cx="32" cy="32" r="25" stroke-width="1.5"/><circle cx="32" cy="32" r="20" stroke-width=".7"/></g>'+[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a} 32 32)"><path d="M32 ${a%90?11:1}L38 30L32 32L26 30Z"/><path d="M32 ${a%90?11:1}L38 30L32 32Z" fill="#9d5a26" stroke-width=".25"/></g>`).join('')+'<path d="M32 23L39 32L32 41L25 32Z" fill="#fff3ba"/>',
   battle:[-45,45].map(a=>`<g transform="rotate(${a} 32 32)"><path d="M32 -5L37 4L35 45H29L27 4Z"/><path fill="#995824" d="M32 0L35 6L34 43H32Z"/><path d="M19 48L20 41L26 44H38L44 41L45 48L35 47V59L37 62L32 67L27 62L29 59V47Z"/><path d="M32 40L37 45L32 50L27 45Z" fill="#844392"/></g>`).join(''),
+  guild:'<path d="M32 3L58 13L54 37Q50 52 32 61Q14 52 10 37L6 13Z"/><path fill="#302150" d="M32 9L52 17L49 36Q46 47 32 55Q18 47 15 36L12 17Z"/><path d="M32 13L37 26L49 28L37 33L32 49L27 33L15 28L27 26Z"/>',
   profile:'<path d="M3 42Q-3 15 18 7M61 42Q67 15 46 7" fill="none" stroke-width="2"/><path d="M9 33Q1 28 2 20Q11 25 9 33M55 33Q63 28 62 20Q53 25 55 33M5 43L13 34L11 42ZM59 43L51 34L53 42Z"/><path d="M32 4Q13 4 17 26L21 32Q23 38 18 42Q4 47 4 57H60Q59 48 45 42Q40 38 43 32L47 26Q52 4 32 4Z"/><path d="M19 42L32 50L45 42L40 56H24Z" fill="#141736"/><path d="M29 52L32 48L35 52L32 56Z"/><path d="M19 21Q27 20 34 10Q38 18 45 20Q42 8 32 8Q22 8 19 21Z" fill="#925125"/>'
  }
  return `<svg viewBox="0 0 64 64" aria-hidden="true" class="nav-gold"><g fill="url(#rim)" stroke="#fff0bc" stroke-width="1.2" stroke-linejoin="round">${symbols[key]}</g></svg>`

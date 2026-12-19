@@ -5,6 +5,7 @@
       SoundFX.click();
       document.getElementById('settingsModalContent').innerHTML = `
         <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;">${ico('gear', 18, 'var(--gold)')} Настройки игры</div>
+        ${state.activeTab==='profile'?'':`<button class="btn profileLink" onclick="hideModal('settingsModal');openPassport()">${accountPortrait()} Мой профиль ›</button>`}
         <label class="avatarSelect"><span id="avatarSample">${accountPortrait()}</span>Аватар<select onchange="setAvatar(this.value)"><option value="telegram">Telegram</option><option value="hero" ${state.settings.heroAvatar?"selected":""}>Героиня лобби</option></select></label>
         ${comfortPanel()}
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">

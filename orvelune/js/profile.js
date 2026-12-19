@@ -1,5 +1,5 @@
     function openHallOfFameQuick() { state.profileTab = 'hof'; switchTab('profile'); }
-    function switchProfileTab(tab) { SoundFX.click(); state.profileTab = tab; renderProfileView(); saveState(); }
+    function switchProfileTab(tab) { SoundFX.click(); state.profileTab = ['hof','ach'].includes(tab)?tab:'main'; renderProfileView(); saveState(); }
     function setHofCategory(cat) { SoundFX.click(); state.hofCategory = cat; renderProfileView(); saveState(); }
     function getMyDisplayName() { const u = tg?.initDataUnsafe?.user; return u ? String([u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Игрок').replace(/[<>]/g,'') : 'Ты (Игрок)'; }
     function getAchProgress(a) {
@@ -33,19 +33,21 @@
       const screen=[state.profileTab,state.hofCategory,achievementGroup].join('/')
       const offset=box.dataset.screen===screen?box.scrollTop:0
       box.dataset.screen=screen
-      banner.hidden=!main
-      if(main&&!banner.firstChild)banner.innerHTML=heroScene(CARDS_DB.find(c=>c.art===24))+'<strong>ORVELUNE</strong>'
+      banner.dataset.tab=state.profileTab
+      if(!banner.firstChild)banner.innerHTML=`<img class="coverArt" alt=""><img class="coverLogo" src="art/royal/wordmark.svg" alt="ORVELUNE"><button aria-label="Назад" onclick="routeBack()">‹</button>`
+      const cover=banner.querySelector('.coverArt')
+      if(cover)cover.src=state.profileTab==='hof'?'art/dawn/24.webp':'art/queen.webp'
       if (main) {
         const maxed=state.level>=100,cap=getXpForNextLevel(state.level)
         const lg=getLeagueByTrophies(),count=getUniqueCount()
-        box.innerHTML=`<section class="passport"><div class="medal">${accountPortrait()}</div><div><strong>${getMyDisplayName()}</strong>
+        box.innerHTML=`<section class="passport"><button class="medal" aria-label="Изменить аватар" onclick="openSettingsModal()">${accountPortrait()}</button><div><strong title="${safeText(getMyDisplayName())}">${safeText(getMyDisplayName())}</strong>
         <div class="duelhead"><span>Ур. ${state.level}</span>${stat('xp',maxed?'MAX':formatNum(state.xp)+' / '+formatNum(cap)+' XP')}</div>
         <progress aria-label="Опыт уровня" value="${maxed?1:state.xp}" max="${maxed?1:cap}"></progress></div></section>
         <div class="records"><button onclick="switchTab('inventory')">${navigationEmblem("inventory")} Коллекция <b>${count} / ${CARDS_DB.length}</b></button>
         <button onclick="switchTab('battle');switchBattleTab('arena')">${navigationEmblem("battle")} Победы <b>${state.arena.wins}</b></button>
         <button onclick="switchTab('battle');switchBattleTab('tower')">${navigationEmblem("home")} Этаж <b>${state.tower.floor}</b></button></div>
-        <button class="leagueSeal" onclick="switchTab('battle');switchBattleTab('ranks')">${renderRankBadgeImg(lg.id,92)}<span>${lg.name}　${stat('trophy',state.arena.trophies)}</span></button>
-        <details class="profileMore"><summary>Статистика игрока</summary><div class="numbers">${metric('swords','Отряд',formatCompact(getSquadPower()))}${metric('pack','Открыто',state.stats.packsOpened)}${metric('star','Апгрейды',state.stats.upgWins)}${metric('income','В час',formatCompact(getIncomePerHour()))}</div>
+        <button class="leagueSeal" onclick="passportLeague()">${renderRankBadgeImg(lg.id,92)}<span>${lg.name}　${stat('trophy',state.arena.trophies)}</span></button>
+        <details class="profileMore"><summary>Подробнее</summary><div class="numbers">${metric('swords','Отряд',formatCompact(getSquadPower()))}${metric('pack','Открыто',state.stats.packsOpened)}${metric('star','Апгрейды',state.stats.upgWins)}${metric('income','В час',formatCompact(getIncomePerHour()))}</div>
         </details><div class="actions"><button class="btn" onclick="openSettingsModal()">${ico('gear')} Настройки</button><button class="btn" onclick="switchProfileTab('ach')">Награды ›</button></div>
         <details><summary>Управление прогрессом</summary><button class="btn btn-danger" onclick="resetDemo()">Сбросить прогресс</button></details>`
       } else if (state.profileTab === 'hof') {
@@ -74,8 +76,8 @@
             return `<div class="place-${i+1} ${player.isMe?'mine':''}">
               ${i===0?relic('crown'):''}
               <div class="medal">${player.isMe?accountPortrait():renderCharacterArt(CARDS_DB[(i*7+3)%CARDS_DB.length])}<b>${i+1}</b></div>
-              <strong>${player.isMe&&player.name!=='Ты (Игрок)'?'Вы · ':''}${player.name}</strong>${fmt(player)}</div>`
-          }).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${p.isMe ? accountPortrait() : renderCharacterArt(CARDS_DB[(i*7+3)%CARDS_DB.length])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
+              <strong>${player.isMe&&player.name!=='Ты (Игрок)'?'Вы · ':''}${safeText(player.name)}</strong>${fmt(player)}</div>`
+          }).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${p.isMe ? accountPortrait() : renderCharacterArt(CARDS_DB[(i*7+3)%CARDS_DB.length])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeText(p.name)} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
       } else if (state.profileTab === 'ach') {
         renderHonours(box)
       }
@@ -92,7 +94,7 @@ function renderHonours(box){
  const total=records.filter(r=>r.done||r.ready).length
  const entries=records.filter(r=>!achievementGroup||r.a.type===achievementGroup)
  entries.sort((a,b)=>b.ready-a.ready||a.done-b.done||a.a.target-b.a.target)
- box.innerHTML=`<h2>Достижения</h2><div class="goals">${relic('crown')}<span>Выполнено</span><progress aria-label="Выполнено достижений" max="${records.length}" value="${total}"></progress>${total} / ${records.length}</div>
+ box.innerHTML=`<div class="goals">${ico('trophy',40)}<span>Достижения</span><progress aria-label="Выполнено достижений" max="${records.length}" value="${total}"></progress>${total} / ${records.length}</div>
  <span role="status" id="awardNotice"></span><select class="groupChoice" aria-label="Категория достижений" onchange="achievementGroup=this.value;renderProfileView()"><option value="">Все достижения</option>${Object.entries(journeys).map(([k,[name]])=>`<option value="${k}" ${achievementGroup===k?'selected':''}>${name}</option>`).join('')}</select>
  <div class="ach-list">${entries.map(({a,i,cur,done,ready})=>`<article class="honour ${done?'complete':ready?'earned':''}">
  ${achievementMedal(i)}
