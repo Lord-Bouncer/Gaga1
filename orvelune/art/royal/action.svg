@@ -1,0 +1,9 @@
+<svg viewBox="0 0 200 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="edge" x2=".18" y2="1"><stop stop-color="#fff7c0"/><stop offset=".18" stop-color="#bf7130"/><stop offset=".46" stop-color="#fffcd9"/><stop offset=".72" stop-color="#af621f"/><stop offset="1" stop-color="#fff1a7"/></linearGradient>
+<radialGradient id="light" r=".75"><stop stop-color="#fffbd0"/><stop offset=".52" stop-color="#ffdd86"/><stop offset=".83" stop-color="#bd7425"/><stop offset="1" stop-color="#8f4b17"/></radialGradient>
+<g id="fin" fill="url(#edge)" stroke="#864913" stroke-width=".6"><path d="M33 8Q18 7 9 28Q17 10 30 13L22 11Z M10 28Q18 23 27 17Q21 27 17 28L27 36Z M9 27L24 45L33 48Q18 50 9 27"/><path fill="#fff9cd" d="M16 20L20 28L16 36L12 28Z"/></g></defs>
+<path d="M1 28L21 1H179L199 28L179 55H21Z" stroke="#ffe8a3" fill="#6e380d"/>
+<path d="M4 28L23 3H177L196 28L177 53H23Z" stroke="url(#edge)" stroke-width="4" fill="url(#light)"/>
+<path d="M8 28L25 6H175L192 28L175 50H25Z" stroke="#ffffc9" stroke-width="1" fill="none"/>
+<path d="M16 22L26 7H174L184 22Q100 8 16 22" fill="#fff" opacity=".21"/>
+<use href="#fin"/><use href="#fin" transform="translate(200) scale(-1 1)"/></svg>
