@@ -63,7 +63,7 @@
             <div class="bt-shop-veil" aria-hidden="true"></div>
             <div class="bt-shop-copy">
               <span class="bt-kicker">Алхимия</span>
-              <h2>Лавка<br>зелий</h2>
+              <h2>Лавка зелий</h2>
               <p>Зелья действуют только в бою. Запас пополняется здесь.</p>
             </div>
           </header>
@@ -85,7 +85,7 @@
                     </div>
                   </div>
                   <button class="bt-buy" ${state.coins < it.price ? 'disabled' : ''} onclick="buyPotion('${k}')" aria-label="Купить ${it.name} за ${formatNum(it.price)} монет">
-                    <span>${ico('coin', 15)} ${formatNum(it.price)}</span>
+                    <small>${state.coins < it.price ? 'Мало монет' : 'Купить'}</small><span>${ico('coin', 15)} ${formatNum(it.price)}</span>
                   </button>
                 </article>`;
             }).join('')}
@@ -102,6 +102,7 @@
       showToast(`Куплено: ${it.name}`);
       saveState(); renderActiveView();
     }
+    const battlePositions = new Map();
     function renderBattleHub() {
       const tabsEl = document.getElementById('battleSubTabs');
       tabsEl.className = 'sub-tabs battle-gold-tabs';
@@ -112,7 +113,7 @@
         <button class="sub-tab-btn ${state.battleTab === 'ranks' ? 'active' : ''}" onclick="switchBattleTab('ranks')">${ico('trophy', 13)} Ранги</button>`;
 
       const box = document.getElementById('battleSubContent');
-      if(box.dataset.screen!==state.battleTab)box.scrollTop=0
+      if(box.dataset.screen) battlePositions.set(box.dataset.screen,box.scrollTop)
       box.dataset.screen=state.battleTab
       if (state.battleTab === 'arena') {
         renderArenaSub(box);
@@ -123,8 +124,15 @@
       } else {
         renderItemShopSub(box);
       }
+      const current=box.querySelector('.bt-rank.is-current');
+      box.scrollTop=battlePositions.get(state.battleTab) ?? (current ? Math.max(0,current.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-box.clientHeight/3) : 0);
     }
 
+    function arenaRecovery(){
+      const a=state.arena;
+      if(a.energy>=a.maxEnergy)return '';
+      return '+1 через '+Math.max(1,Math.ceil((a.lastEnergyAt+1200000-Date.now())/60000))+' мин';
+    }
     function renderArenaSub(box) {
       const lg = getLeagueByTrophies();
       const nextLg = getNextLeague();
@@ -150,21 +158,23 @@
               </div>
               <div class="bt-league-crest">${renderRankBadgeImg(lg.id, 76, lg.color)}</div>
             </div>
-            <div class="bt-energy-medal" title="Энергия Арены">${ico('energy', 18)} <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b></div>
+            <div class="bt-energy-medal" title="Энергия Арены">${ico('energy', 18)} <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b><small id="arenaRecoveryTime">${arenaRecovery()}</small></div>
           </section>
           <div class="bt-list-head">
             <div class="bt-list-title"><strong>Соперники</strong><span>· боты</span></div>
-            <button class="bt-refresh" onclick="refreshArenaOpponents()" aria-label="Обновить соперников">${ico('wheel', 13)} Обновить</button>
+            <button class="bt-refresh" onclick="refreshArenaOpponents()" aria-label="Обновить соперников">${ico('wheel', 13)} <span>Обновить<small>Бесплатно</small></span></button>
           </div>
-          <div class="bt-opp-list">
+          <div id="arenaNotice" role="status">${!squad.length?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''}</div>
+          <div class="bt-opp-list">${!currentArenaOpps.length?'Нет соперников · обнови список':''}
             ${currentArenaOpps.map((o, idx) => `
             <article class="bt-opp">
               <div class="bt-opp-top">
                 <div class="bt-opp-id">
                   <strong class="bt-opp-name" title="${o.name}">${o.name}</strong>
+                  <span class="opponent-tier">${getLeagueByTrophies(o.trophies).name}</span>
                   <div class="bt-opp-meta">
                     <span class="bt-chip">${ico('trophy', 11)} ${formatNum(o.trophies)}</span>
-                    <span class="bt-chip">${ico('swords', 11)} ${formatCompact(o.totalPow)}</span>
+                    <span class="bt-chip" title="Сила ${formatNum(o.totalPow)}">${ico('swords', 11)} ${formatCompact(o.totalPow)}</span>
                   </div>
                 </div>
                 <div class="bt-opp-squad" aria-label="Отряд соперника">${o.squad.map(u => `<div class="bt-opp-card">${renderEnemyUnitCard(u)}</div>`).join('')}</div>
@@ -355,17 +365,22 @@
         <select aria-label="Сортировка" onchange="prepSort=this.value;prepList()"><option value="power">Сила</option><option value="name" ${prepSort === 'name' ? 'selected' : ''}>Имя</option></select>
       </div>
       <div id="choices" class="bt-shelf"></div>
-      <div class="bt-prep-actions"><button class="btn" onclick="hideModal('prepModal')">Отмена</button><button class="btn-challenge" ${pickedCards.length ? '' : 'disabled'} onclick="launchEliminationBattle()">В бой · ${pickedCards.length}</button></div>`;
+      <div class="bt-prep-actions"><button class="btn" onclick="hideModal('prepModal')">Отмена</button><button class="btn-challenge" ${pickedCards.length ? '' : 'disabled'} onclick="launchEliminationBattle()">${pickedCards.length?'В бой · '+pickedCards.length:'Выбери карту'}</button></div>`;
       byId('prepFind').value = prepQuery;
       prepList();
       byId('choices').scrollTop = y;
     }
     let prepQuery = '', prepElement = '', prepSort = 'power';
+    function resetPrepFilters(){
+      prepElement=prepQuery=byId('prepFind').value='';
+      document.querySelector('.bt-finder select').value='';
+      prepList();
+    }
     function prepList() {
       const list = CARDS_DB.filter(c => state.owned[c.id] && (!prepElement || c.element === prepElement) && c.name.toLowerCase().includes(prepQuery.trim().toLowerCase()));
       list.sort((a, b) => prepSort === 'name' ? a.name.localeCompare(b.name, 'ru') : getCardPower(b) - getCardPower(a));
       byId('choices').innerHTML = list.map(c => {
         const i = state.squadOrder.indexOf(c.id);
         return `<div class="bt-shelf-item ${i >= 0 ? 'is-picked' : ''}">${i >= 0 ? `<span class="bt-pick-mark" aria-hidden="true">✓</span>` : ''}${renderFramedCard(c, { onclick: `togglePickPrepCard('${c.id}')` })}<span class="bt-shelf-power">${i >= 0 ? `<b>${i + 1}</b>` : ''}${ico('swords', 9)} ${formatCompact(getCardPower(c))}</span></div>`;
-      }).join('') || '<span class="bt-shelf-empty">Нет карт</span>';
+      }).join('') || '<button class="bt-shelf-empty" onclick="resetPrepFilters()">Нет карт · Сбросить фильтры</button>';
     }
