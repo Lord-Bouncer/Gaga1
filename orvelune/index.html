@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=acf76c041128">
+<link rel="stylesheet" href="css/game.min.css?v=955ecb52ee17">
 <style>
 /* Keep the helm and the extended hand above the income panel on short phones. */
 @media (max-height: 740px) and (min-aspect-ratio: 1/2) {
@@ -75,8 +75,9 @@
           <button class="btn btn-secondary" id="stageBuyBtn" onclick="buySelectedPack(1)">Купить 150</button>
         </div>
         <div class="multi-open-row">
-          <button class="btn btn-secondary" id="openX5Btn" onclick="openPacks(5)">Открыть ×5</button>
-          <button class="btn btn-secondary" id="openX10Btn" onclick="openPacks(10)">Открыть ×10</button>
+          <button class="btn btn-secondary" id="openX5Btn" onclick="openPacks(5)" aria-label="Открыть пять паков">×5</button>
+          <button class="btn btn-secondary" id="openX10Btn" onclick="openPacks(10)" aria-label="Открыть десять паков">×10</button>
+          <button class="btn" id="openAllBtn" onclick="openPacks(state.packInventory[state.selectedPackId])">Все</button>
           <button class="btn btn-secondary" id="buyX5Btn" onclick="buySelectedPack(5)">Купить ×5</button>
         </div>
       </div>
@@ -220,7 +221,7 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=2e3e4bd198c5"></script>
+<script defer src="js/game.min.js?v=3342db6a5ed1"></script>
 
 <dialog id="ledgerBox"></dialog>
 </body></html>

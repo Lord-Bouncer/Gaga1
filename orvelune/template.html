@@ -75,8 +75,9 @@
           <button class="btn btn-secondary" id="stageBuyBtn" onclick="buySelectedPack(1)">Купить 150</button>
         </div>
         <div class="multi-open-row">
-          <button class="btn btn-secondary" id="openX5Btn" onclick="openPacks(5)">Открыть ×5</button>
-          <button class="btn btn-secondary" id="openX10Btn" onclick="openPacks(10)">Открыть ×10</button>
+          <button class="btn btn-secondary" id="openX5Btn" onclick="openPacks(5)" aria-label="Открыть пять паков">×5</button>
+          <button class="btn btn-secondary" id="openX10Btn" onclick="openPacks(10)" aria-label="Открыть десять паков">×10</button>
+          <button class="btn" id="openAllBtn" onclick="openPacks(state.packInventory[state.selectedPackId])">Все</button>
           <button class="btn btn-secondary" id="buyX5Btn" onclick="buySelectedPack(5)">Купить ×5</button>
         </div>
       </div>
