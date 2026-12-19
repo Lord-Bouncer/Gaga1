@@ -164,9 +164,9 @@ function openCardModal(id){
  const panel=byId('cardModalContent')
  panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong><small>${c.role} · ${c.rank}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <section class="folio-scroll">${viewer(c)}
- <div class="ancestry">${c.race} · ${c.age} г.<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
+ ${qty?armSlot(c):""}<div class="ancestry">${c.race} · ${c.age} г.<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
  <div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('income','В час',formatNum(getCardIncomeHr(c)))}${metric('cards','Дубли',Math.max(0,qty-1))}</div>
- <div class="levelLine"><i style="width:${100*lvl/r.maxLvl}%"></i></div><div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(r.maxPower)}</span></div>
+ <div class="levelLine"><i style="width:${100*lvl/r.maxLvl}%"></i></div><div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(getCardPower(c,r.maxLvl))}</span></div>
  ${qty&&!maxed?`<div class="price"><strong>${formatNum(getCardPower(c))} → ${formatNum(getCardPower(c,lvl+1))} <em>+${formatNum(getCardPower(c,lvl+1)-getCardPower(c))}</em></strong>
  <div>${stat('cards',cost.spent+' / '+copiesNeeded)}　${stat('coin',formatNum(cost.total))}</div>
  ${cost.extra?`<small>Включено ${formatNum(cost.extra)} за недостающие дубли</small>`:''}

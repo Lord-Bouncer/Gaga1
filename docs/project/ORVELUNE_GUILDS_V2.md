@@ -1,6 +1,6 @@
 # ORVELUNE — Гильдейская система 2.0
 
-Статус: девять основных решений, эволюция герба и ротация утверждены владельцем. Остальные параметры — проектные предложения для проверки экономики и боевого движка, не реализованный функционал.
+Спецификация V2. Локальная версия доступна в 3.6. [Реализация, допущения и открытые вопросы](../qa-3.6/README.md).
 
 ## 1. Архитектура
 localStorage, симулированные гильдии и боты, отдельный GuildService для будущего REST API. Не выдавать симуляцию за реальный мультиплеер. Кнопка Гильдия на Доме рядом с Колесом, красный ! при доступных попытках, заданиях или наградах. HUD и пять нижних вкладок неизменны: Дом, Карты, Призыв, Бой, Профиль.
@@ -79,4 +79,4 @@ localStorage, симулированные гильдии и боты, отде�
 ![Обзор гильдии и экипировка](references/guild_equipment.webp)
 
 ## 12. Данные и интеграция
-state.guild: id,name,crestId,level,xp,members[{id,name,avatar,rank,power,dailyDamage,contribution,isPlayer}], dailyContributionDone,dailyQuests,raid{dateKey,bossId,bossHp,bossMaxHp,endsAt,attemptsLeft,playerDamage,guildDamage,rewardClaimed,leaderboard}. Дополнить ролями (отдельно от ранга), описанием, девизом, объявлением, настройками, датами вступления, заявками/приглашениями, недельным вкладом, журналом, недельным рейтингом, отдельным хранилищем наград и попыток, seed, cooldown, версией схемы. Состояние попыток и наград должно переживать смену гильдии. Инициализировать weapons/weaponShards при отсутствии, выдавать через общий сервис. Модули guild-data.js, guild-service.js, guild-ui.js, guild-raid.js, guild-rewards.js, guild-bots.js, guild-achievements.js. Тесты миграции, идемпотентности, ролей, лимитов, смены суток/недели, ботов, боёв и мобильного UI. Код не изменён.
+state.guild: id,name,crestId,level,xp,members[{id,name,avatar,rank,power,dailyDamage,contribution,isPlayer}], dailyContributionDone,dailyQuests,raid{dateKey,bossId,bossHp,bossMaxHp,endsAt,attemptsLeft,playerDamage,guildDamage,rewardClaimed,leaderboard}. Дополнить ролями (отдельно от ранга), описанием, девизом, объявлением, настройками, датами вступления, заявками/приглашениями, недельным вкладом, журналом, недельным рейтингом, отдельным хранилищем наград и попыток, seed, cooldown, версией схемы. Состояние попыток и наград должно переживать смену гильдии. Инициализировать weapons/weaponShards при отсутствии, выдавать через общий сервис. Модули guild-data.js, guild-service.js, guild-ui.js, guild-raid.js, guild-rewards.js, guild-bots.js, guild-achievements.js. Тесты миграции, идемпотентности, ролей, лимитов, смены суток/недели, ботов, боёв и мобильного UI.

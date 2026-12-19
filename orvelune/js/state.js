@@ -133,7 +133,7 @@
       return Math.min(maxL, state.cardLevels[cardId] || 1);
     }
 
-    function getCardPower(card, customLvl = null) {
+    function baseCardPower(card, customLvl = null) {
       const r = RANKS[card.rank], lvl = Math.min(r.maxLvl, customLvl ?? getCardLevel(card.id));
       if (r.maxLvl <= 1) return r.basePower;
       return Math.round(r.basePower + (r.maxPower - r.basePower) * Math.pow((lvl - 1) / (r.maxLvl - 1), 1.15));

@@ -61,3 +61,94 @@ html[data-tone] body :is(#view-profile #profileSubTabs,#view-battle #battleSubTa
  background:url(../art/royal/action.svg) center/100% 100% no-repeat!important;color:#22170d!important;filter:var(--alloy);text-shadow:none!important;clip-path:none}
 html[data-tone] body :is(#profileSubTabs,#battleSubTabs) button.active:before,html[data-tone] body.tab-inventory #view-inventory .book button:first-child:before,html[data-tone] body.tab-upgrader #view-upgrader .book button:last-child:before,html[data-tone] body.tab-weapons #view-weapons .book button:nth-child(2):before{display:none!important}
 html[data-tone] body :is(#profileSubTabs,#battleSubTabs,.book){padding-block:3px}
+#lobby .shortcuts .orderButton{position:relative;display:grid;place-items:center;margin:10px auto 0;background:none;color:var(--paper)}
+#lobby .orderButton img{width:clamp(46px,8dvh,68px);border:1px solid var(--trim);border-radius:50%;filter:saturate(.75)}
+#ledgerBox .guildBar{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:6px auto}
+#ledgerBox .guildBar .btn{font:600 14px var(--royal);width:auto;min-height:36px;margin:0;padding:4px 8px;flex:auto}
+#ledgerBox small{color:#c3c6d9;font:12px var(--ledger)}
+.crest35{display:inline-grid;place-items:center;vertical-align:middle;border:1px solid var(--ore);border-radius:50% 50% 46% 46%;background:radial-gradient(var(--silk),var(--ink));box-shadow:0 0 8px color-mix(in srgb,var(--ore),transparent 75%);width:48px;height:48px;margin:6px}
+#ledgerBox>.crest35{width:100%;height:clamp(112px,21dvh,196px);border:0;border-radius:0;margin:0;background:linear-gradient(to top,var(--ink),transparent 24%),url(../art/raid/5.webp) center 44%/contain no-repeat;align-items:end;justify-items:end;box-shadow:none;padding:12px}
+#ledgerBox>.crest35 svg{background:var(--ink);border:1px solid var(--ore);border-radius:50%;padding:5px;width:38px;height:38px}
+.raidArt{height:clamp(120px,24dvh,270px);background-size:cover;background-position:center 31%;border-radius:6px;mask-image:linear-gradient(#000 78%,transparent)}
+.rankLine,.member35{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #8794b044;font:500 14px var(--ledger)}
+.rankLine b{margin-left:auto}
+.rankLine.mine{border:1px solid var(--trim);color:var(--gilt);background:#d9af7033}
+#ledgerBox .member35>.portrait,#ledgerBox .member35>.userSeal{position:relative;width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.raidSquad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.raidSquad>div{min-width:0;position:relative}
+.raidSquad .chosen{outline:2px solid var(--trim)}
+.raidSquad .chosen:after{content:"✓";position:absolute;right:4px;top:3px;color:var(--gilt);background:var(--ink);width:23px;border-radius:50%;pointer-events:none}
+#ledgerBox form{text-align:left}
+#ledgerBox .rune p{margin:4px auto}
+#ledgerBox .rune progress{width:85%;height:10px}
+#armory .armTile{background:radial-gradient(ellipse at 60% 44%,color-mix(in srgb,var(--ore,#b4cfe4),var(--ink) 70%),var(--ink));border-width:1px;box-shadow:inset 0 0 0 3px #ffffff13}
+#armory .armTile .armFace{mix-blend-mode:screen;object-fit:contain;filter:saturate(.83);padding:4px 5px 16px}
+#armory .armTile span{bottom:0;top:auto;border:1px solid var(--ore,#bac8d7);border-radius:50%;z-index:3;display:grid;place-items:center;padding:3px}
+#armory .armTile small{padding-right:20px;border:0;background:linear-gradient(transparent,var(--ink));font-size:12px}
+#armory .armTile b{border:1px solid var(--ore,#bac8d7);border-radius:3px 4px 12px 3px;color:var(--paper);font:600 20px/1 var(--royal)}
+#armory .armTile.master{box-shadow:0 0 7px var(--ore,#bfa56d),inset 0 0 10px #e0b17691}
+#ledgerBox:has(.fitting,.raidArt,.rankLine,.guildBar,.house35){padding:0 12px 16px;width:min(100%,480px);max-width:100%;max-height:var(--visible-height,100dvh);min-height:min(720px,var(--visible-height,100dvh));border-radius:8px;background:radial-gradient(ellipse at 50% 23%,var(--silk),var(--ink) 70%);border-color:#ad987455;box-shadow:none}
+#ledgerBox:has(.guildBar,.fitting,.rankLine,.house35) header{font-size:clamp(23px,7vw,32px);background:var(--ink);border-color:#dac0875e}
+#ledgerBox .fitting{height:clamp(220px,48dvh,410px);margin:0 -10px;position:relative}
+.fitting .illustration{width:100%;height:100%;object-fit:cover;object-position:center 21%;mask-image:linear-gradient(transparent,#000 10% 70%,transparent);filter:saturate(.85) brightness(.91)}
+.fitting button{position:absolute;bottom:0;left:8px;width:33%;border:0;background:transparent;color:#ffe8b8}
+.fitting strong{display:block;background:var(--ink);border:1px solid var(--trim);font:500 13px var(--royal);padding:4px}
+.fitting .insetArm{width:83%;border:2px solid #d6b270;border-radius:8px;box-shadow:0 0 12px #fed88370}
+.equipmentNumbers{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0}
+.equipmentNumbers strong{display:block;color:var(--gilt);font:600 clamp(13px,4vw,16px) var(--ledger)}
+.equipmentNumbers>div+div{border-left:1px solid #a692745e}
+#ledgerBox .armBar button{width:100%;flex:1}
+#ledgerBox .rankLine{margin:5px 0;background:#ffffff0b;border:1px solid #c9cde626;border-radius:5px;padding:8px 6px}
+#ledgerBox .rankLine.mine{background:#79603261;border-color:#bf9d6c}
+.rankLine .crest35{margin:0;width:34px;height:34px;flex-shrink:0}
+.rankLine .crest35 svg{width:21px;height:21px}
+#ledgerBox .rankLine .portrait,#ledgerBox .rankLine .userSeal{position:relative;width:32px;height:32px;object-fit:cover;border-radius:50%;flex:none}
+.rankLine .place35{display:inline-grid;place-items:center;min-width:24px;min-height:24px;color:var(--paper);font:600 16px var(--royal)}
+.rankLine .pod35{background:var(--award);color:#241b24;border-radius:50%;border:1px solid #ebd5b0}
+#ledgerBox .orderScene{position:relative;display:flex;align-items:end;justify-content:center;height:clamp(112px,23dvh,205px);background:url(../art/raid/5.webp) center 46%/contain no-repeat;mask-image:linear-gradient(transparent,#000 12% 95%,transparent)}
+#ledgerBox .orderScene .crest35{margin-bottom:2px;width:34px;height:34px}
+.orderScene .crest35 svg{width:23px}
+#ledgerBox .guildBar button.btn:not(.btn-primary){background:var(--ink)!important;clip-path:none;color:var(--paper);box-shadow:none!important}
+#ledgerBox .guildBar button.btn:not(.btn-primary):before{display:none}
+#ledgerBox .guildBar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid #b6a27344}
+#ledgerBox .guildBar .btn{font-size:clamp(12px,3.55vw,16px);min-width:0;padding:4px 1px}
+#ledgerBox .guildBar .btn.btn-primary{background:var(--metalwash)!important;clip-path:var(--facet)}
+#ledgerBox .guildBar .btn.btn-primary:before{display:none}
+#ledgerBox .homeBoss{position:relative;isolation:isolate;padding:12px 44% 4px 8px;min-height:139px;overflow:hidden;text-align:left;border:1px solid var(--grain);border-radius:8px;margin:6px auto}
+#ledgerBox .homeBoss .raidArt{position:absolute;z-index:-1;inset:0 0 0 auto;height:100%;width:73%;mask-image:linear-gradient(90deg,transparent 2%,black 58%);filter:brightness(.85)}
+#ledgerBox .homeBoss button{width:170%;margin-left:10%}
+#ledgerBox .homeBoss h3{margin:2px 0;text-align:left}
+#ledgerBox .homeBoss progress{width:95%;height:10px;accent-color:#d77e87}
+#ledgerBox .homeBoss p{margin:4px 0}
+#ledgerBox .homeBoss small{display:block}
+#ledgerBox .benefit35{background:linear-gradient(100deg,transparent,#644b8d73,transparent);color:var(--paper);border-block:1px solid #9273b777;padding:6px 0;font:500 clamp(12px,3.65vw,16px) var(--ledger)}
+#ledgerBox .raidArt{filter:saturate(.83) brightness(.9)}
+#ledgerBox .rankHero{display:flex;align-items:center;gap:8px;margin:8px auto;padding:8px;text-align:left;border-block:1px solid #dfbe834a}
+#ledgerBox .rankHero .armLarge{height:118px}
+#ledgerBox .rankHero h3{font-size:19px;text-align:left;margin:2px auto}
+#ledgerBox .rankHero p{margin:5px auto;font-size:13px}
+#ledgerBox .orderScene{background-image:linear-gradient(90deg,var(--ink),transparent 30% 70%,var(--ink)),url(../art/raid/5.webp);background-size:cover,auto 120%;mask-image:linear-gradient(transparent,#000 17% 83%,transparent)}
+#ledgerBox .orderScene .crest35{margin-bottom:10px}
+#view-weapons>h2{display:block;text-align:center;background:url(../art/royal/rail.svg) center/85% 100% no-repeat;font:600 clamp(25px,7vw,34px)/1.4 var(--royal);margin:7px auto;color:var(--paper)}
+#armory .armTile:after{content:'';position:absolute;inset:2px;pointer-events:none;border:1px solid color-mix(in srgb,var(--ore,#bdcbdc) 55%,transparent);border-radius:3px 14px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 70%,6% 70%,6% 95%,94% 95%,94% 5%,6% 5%,6% 30%,0 30%)}
+#armory .armTile span{bottom:3px;right:3px}
+#armory .armTile b{top:3px;left:3px}
+#armory .armTile small{padding:5px 21px 5px 3px}
+#armory .armTile.master{border-color:var(--gilt);box-shadow:inset 0 0 15px var(--ore,#bc975b),0 0 7px var(--ore,#ad9357)}
+#armory .armTile.master.g4{background:radial-gradient(#47335c,#181028);border-image:linear-gradient(120deg,#fbd68b,#f381a7,#b99bf4,#7eccff,#fbd68b) 1;border-width:2px}
+html:not(.calm):not(.light) .armLarge{animation:forge35 .48s ease-out}
+@keyframes forge35{from{filter:brightness(1.34);transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.armLarge{animation:none!important}}
+.orderScene.sealTier0{filter:grayscale(.72)}
+.orderScene.sealTier1{filter:hue-rotate(-30deg) saturate(.95)}
+.orderScene.sealTier2{filter:sepia(.52)}
+.orderScene.sealTier3{filter:saturate(1.12)}
+.orderScene.sealTier4{filter:drop-shadow(0 0 7px #caa3ef)}
+@media(max-height:700px){body #view-weapons>h2{display:none}}
+#view-battle .bt-shop .armShopLink{position:absolute;left:4%;bottom:3%;z-index:5;pointer-events:auto;font:600 14px var(--royal);background:var(--ink);border:1px solid var(--grain);color:var(--gilt);border-radius:8px;padding:5px 13px}
+#view-battle .bt-shop .bt-shop-copy{transform:translateY(-13px)}
+#view-weapons .armBar .btn{min-width:58px}
+#ledgerBox button:disabled{color:#c6c7d4!important;filter:none;background:var(--ink)!important;opacity:.72}
+#ledgerBox button:disabled:before{display:none}
+#ledgerBox h3{line-height:1.16}
+#ledgerBox .armLarge{object-fit:contain}

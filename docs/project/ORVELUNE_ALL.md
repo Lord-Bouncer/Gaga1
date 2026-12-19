@@ -10,23 +10,24 @@
 
 1. [docs/project/NEXT.md](#doc-1)
 2. [docs/project/00_MASTER_GDD.md](#doc-2)
-3. [docs/project/ORVELUNE_PROJECT_CONTEXT.md](#doc-3)
-4. [docs/STATUS.md](#doc-4)
-5. [orvelune/README.md](#doc-5)
-6. [docs/qa-3.4/README.md](#doc-6)
-7. [docs/qa-3.3/README.md](#doc-7)
-8. [docs/qa-3.2/README.md](#doc-8)
-9. [docs/INTERFACE-3.3.md](#doc-9)
-10. [docs/project/ORVELUNE_FINAL_DESIGN_ALL.md](#doc-10)
-11. [docs/project/ORVELUNE_Premium_Polish_TZ.md](#doc-11)
-12. [docs/project/ORVELUNE_LOBBY_V3_1.md](#doc-12)
-13. [docs/ORVELUNE_ROULETTE_V3_1.md](#doc-13)
-14. [docs/project/ORVELUNE_CARDS_UPGRADE_V3_1.md](#doc-14)
-15. [docs/project/ORVELUNE_SUMMON_V3_1.md](#doc-15)
-16. [docs/project/ORVELUNE_BATTLE_V3_1.md](#doc-16)
-17. [docs/project/ORVELUNE_PROFILE_V3_1.md](#doc-17)
-18. [docs/project/ORVELUNE_WEAPONS_V2.md](#doc-18)
-19. [docs/project/ORVELUNE_GUILDS_V2.md](#doc-19)
+3. [docs/qa-3.6/README.md](#doc-3)
+4. [docs/project/ORVELUNE_PROJECT_CONTEXT.md](#doc-4)
+5. [docs/STATUS.md](#doc-5)
+6. [orvelune/README.md](#doc-6)
+7. [docs/qa-3.4/README.md](#doc-7)
+8. [docs/qa-3.3/README.md](#doc-8)
+9. [docs/qa-3.2/README.md](#doc-9)
+10. [docs/INTERFACE-3.3.md](#doc-10)
+11. [docs/project/ORVELUNE_FINAL_DESIGN_ALL.md](#doc-11)
+12. [docs/project/ORVELUNE_Premium_Polish_TZ.md](#doc-12)
+13. [docs/project/ORVELUNE_LOBBY_V3_1.md](#doc-13)
+14. [docs/ORVELUNE_ROULETTE_V3_1.md](#doc-14)
+15. [docs/project/ORVELUNE_CARDS_UPGRADE_V3_1.md](#doc-15)
+16. [docs/project/ORVELUNE_SUMMON_V3_1.md](#doc-16)
+17. [docs/project/ORVELUNE_BATTLE_V3_1.md](#doc-17)
+18. [docs/project/ORVELUNE_PROFILE_V3_1.md](#doc-18)
+19. [docs/project/ORVELUNE_WEAPONS_V2.md](#doc-19)
+20. [docs/project/ORVELUNE_GUILDS_V2.md](#doc-20)
 
 ---
 
@@ -34,13 +35,17 @@
 
 **1 · docs/project/NEXT.md**
 
-# ORVELUNE · Замечания после 3.4
+# ORVELUNE · 3.6
 
-[Паспорт и все ТЗ](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/00_MASTER_GDD.md) · [Опубликованная игра](https://lord-bouncer.github.io/Gaga1/orvelune/?build=64a2d01) · [Снимки 3.4](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.4/README.md)
+[Игра](https://lord-bouncer.github.io/Gaga1/orvelune/) · [Текущая сборка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/README.md) · [Паспорт](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/00_MASTER_GDD.md)
 
-**Этап — сбор обратной связи.** Список открыт. Номер и срок следующего выпуска пока не определены. Изменения игры по этому списку ещё не начаты.
+Владелец одобрил рубашки. Сохранить качество исходников и встроенные надписи. Основной запрос по цвету — спокойные тёмно-синие пространства, мягкий металл, читаемый текст, световые акценты на арте. Проверить комфорт в Telegram. В разработке баланса опираться на фактическую реализацию 3.6 и оба ТЗ V2.
 
-## 01 · Рубашки всех девяти рангов — открыто
+## Архив приёмки 3.5
+
+**3.5 · Интерфейс.** Подготовлены девять рубашек 1024 × 1536, настройка аватара, новая карточка, индивидуальная посадка портретов и три палитры. Проверены 27 карт в Chromium, десять зон башни и повороты карты. На телефоне проверить Telegram photo_url и комфорт.  Ниже сохранены исходные замечания к версии 3.4.
+
+## 01 · Рубашки всех девяти рангов — реализовано в 3.5
 
 **Наблюдение с телефона.** На примере Ирисы SSS в окне карты мелкие детали размыты. Буквы SSS перекрывают верхний орнамент, а ORVELUNE читается как отдельная наклейка. По отзыву проблема есть у всех рангов. [Текущий вид девяти рубашек](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.4/backs.jpg) · [поворот в 3.4](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.4/turn.jpg).
 
@@ -67,7 +72,7 @@
 | 7.webp | SSS | Круг созвездий | Открыто |
 | 8.webp | UR | Небесные врата | Открыто |
 
-## 02 · Выбор аватара в настройках — открыто
+## 02 · Выбор аватара в настройках — реализовано в 3.5
 
 На телефоне в Профиле изображение героини вытянуто вниз и выступает из золотого медальона. Сейчас аватар связан с выбором в лобби.
 
@@ -79,7 +84,7 @@
 
 **Приёмка** — проверить круглую обрезку фото разных пропорций, отсутствие выступающих краёв, работу без фото, смену героини и повторный вход. Проверить оба переключения. В режиме Telegram при смене героини фото остаётся прежним. В режиме героини аватар следует за выбором в лобби. Проверить на телефоне в Telegram.
 
-## 03 · Окно просмотра и улучшения героини — открыто
+## 03 · Окно просмотра и улучшения героини — реализовано в 3.5
 
 На примере «Солнечного обета» (Аврелия, SS) владелец просит переработать всё окно в общей стилистике ORVELUNE. Отдельная задача от рубашки. Ориентир — качество лобби и спокойная палитра Premium Dark. [Текущий вид обеих сторон](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.4/turn.jpg).
 
@@ -104,7 +109,7 @@
 
 # ORVELUNE — Master Project Document / GDD
 
-**Паспорт проекта · редакция 1.3 · опубликована игра 3.4**
+**Паспорт проекта · редакция 1.6 · ORVELUNE 3.6**
 
 [Играть с телефона](https://lord-bouncer.github.io/Gaga1/orvelune/) · [Текущие замечания](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md) · [История исправлений](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/STATUS.md) · [Снимки 3.4](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.4/README.md)
 
@@ -118,9 +123,9 @@ ORVELUNE (Орвелун) — мобильная коллекционная ан
 
 ## 2. Что доступно игроку
 
-Сборка 3.4 прошла через [PR №3](https://github.com/Lord-Bouncer/Gaga1/pull/3). Код релиза в [main](https://github.com/Lord-Bouncer/Gaga1/commit/a79d36c), публикация Pages в [orvelune](https://github.com/Lord-Bouncer/Gaga1/commit/64a2d01). Текущий этап — сбор замечаний владельца. Открыты три задачи — рубашки девяти рангов, выбор аватара (Telegram или героиня) и окно просмотра и улучшения карты.
+В 3.5 обновлены рубашки девяти рангов, окно карты, посадка портретов и выбор аватара. В 3.5.1 добавлена спокойная палитра. В 3.6 доступны оружие и локальные гильдии. [Проверки, ограничения и баланс](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/README.md).
 
-| Раздел | Состояние в 3.4 |
+| Раздел | Состояние в 3.6 |
 |---|---|
 | Дом | Первый запуск без выбранной героини, пять бесплатных паков F. Выбор из полученной коллекции, пассивный доход до 6 часов. Крупные арты лобби сохранены. |
 | Колесо | Ежедневная попытка, восемь призов, отображение шансов, обновление дня по UTC. |
@@ -128,14 +133,16 @@ ORVELUNE (Орвелун) — мобильная коллекционная ан
 | Апгрейд | Раздельные ставка и цель, подбор дублей, доплата, шанс и риск. Повышение уровня конкретной карты доступно в её окне. |
 | Призыв | Витрина девяти паков, остатки, цены, шансы, одиночное и массовое открытие. |
 | Бой | Автоподбор отрядов ботов, лиги, лавка, подготовка, бой и итоги. Исправлены полосы HP и заряда. Новая обложка Арены с сохранённой эмблемой, десять фонов и маршрутов Башни. |
-| Профиль | Уровень и числовой опыт, лига, статистика, тестовые рейтинги, в том числе по уникальным картам. Уточнено кадрирование 50 значков достижений. |
+| Профиль | Уровень, числовой опыт, лига, статистика, тестовые рейтинги, 72 достижения. Выбор фото Telegram или героини в настройках. |
 | Оформление | Premium Dark. Яркость фона 80%, насыщенность 87%, свечение 55% по умолчанию. Настройки сохраняются. Есть ночной режим, отключение декора и сброс оформления. |
+| Оружие | Карты → Оружие. 20 предметов, кузница, осколки, лавка, пассивки, резонанс и перенос. |
+| Гильдия | Дом → Гильдия. Боты, роли, задания, рейды, рейтинг, награды. |
 
 В 3.4 на Pages проверены HTML, CSS, JS и 65 новых изображений. Эмуляция мобильных экранов в Chromium пройдена. Приёмка в Telegram на физических устройствах продолжается.
 
 ## 3. Игровые системы и баланс
 
-В проверенной версии: 27 героинь, 9 рангов F/E/D/C/A/S/SS/SSS/UR, 16 отдельных лиг Арены, 50 достижений по истории коммитов, пятизвёздочное развитие, бесконечная Башня с циклом в 100 этажей (10 зон по 10, элита на пятом, босс на десятом). Локальные сохранения, экспорт/импорт JSON, тестовые команды, облегчённая графика. Арена и топы используют тестовых соперников; идентификатор Telegram разделяет локальные профили, не подтверждает личность. Платежи выключены.
+В проверенной версии: 27 героинь, 9 рангов F/E/D/C/A/S/SS/SSS/UR, 16 отдельных лиг Арены, 72 достижения, пятизвёздочное развитие, бесконечная Башня с циклом в 100 этажей (10 зон по 10, элита на пятом, босс на десятом). Локальные сохранения, экспорт/импорт JSON, тестовые команды, облегчённая графика. Арена и топы используют тестовых соперников; идентификатор Telegram разделяет локальные профили, не подтверждает личность. Платежи выключены.
 
 Базовые силы и ранее обсуждённые параметры приведены в полном PROJECT_CONTEXT. Они не заменяют актуальные rules.js и другие исходники. Вероятности паков, цены, формулы, награды и правила защиты последней карты брать из текущего кода, не из макетов. Для будущего баланса требуется отдельный проверенный каталог героинь, уровней, цен, весов, наград, зелий, боевых формул и прогрессии; не заполнять отсутствующие данные догадками.
 
@@ -147,25 +154,25 @@ Midnight Indigo, Metallic Gold, Astral Purple; небесные дворцы, л
 
 | Область | Документы |
 |---|---|
-| Текущая очередь | [Замечания после 3.4](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md) |
+| Текущая очередь | [Обратная связь](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md) |
 | Проверка выпусков | [3.2](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.2/README.md) · [3.3](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.3/README.md) · [3.4](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.4/README.md) |
 | Визуальный аудит | [Два прохода 3.3](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/INTERFACE-3.3.md) · [Сводное ТЗ по дизайну](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_FINAL_DESIGN_ALL.md) · [Premium Polish](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_Premium_Polish_TZ.md) |
 | Вкладки 3.1 | [Дом](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_LOBBY_V3_1.md) · [Карты и апгрейд](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_CARDS_UPGRADE_V3_1.md) · [Призыв](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_SUMMON_V3_1.md) · [Бой](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_BATTLE_V3_1.md) · [Профиль](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_PROFILE_V3_1.md) |
 | Ежедневная награда | [Колесо фортуны](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/ORVELUNE_ROULETTE_V3_1.md) |
-| Будущие системы | [Оружие V2](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_WEAPONS_V2.md) · [Гильдии V2](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_GUILDS_V2.md) |
+| Системы 3.6 | [Оружие V2](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_WEAPONS_V2.md) · [Гильдии V2](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_GUILDS_V2.md) |
 | Разработка | [Передача контекста и баланс](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_PROJECT_CONTEXT.md) · [Сборка](https://github.com/Lord-Bouncer/Gaga1/blob/main/orvelune/README.md) |
 
 Сводное ТЗ отражает этап до аудита Профиля. Профиль уже реализован. Для актуальных решений сверять историю выпусков и новые замечания.
 
 ## 6. Дорожная карта
 
-1. Собрать следующую серию замечаний к 3.4 в [NEXT.md](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md). Сейчас меняется документация. Работа над новыми иллюстрациями рубашек ещё не начата.
-2. После сбора замечаний выполнить согласованные правки. Проверить все ранги, поворот, длинные списки, короткие экраны и сохранения. Отдельно оценить читаемость и усталость глаз при длительной игре в Telegram.
-3. После приёмки интерфейса вернуться к оружию V2 и гильдиям V2. Порядок, параметры баланса и миграция требуют отдельного решения. Идеи Fate System из раздела 12 отложены до завершения обеих систем.
+1. Собрать обратную связь по 3.6. Беречь утверждённые рубашки и мягкий контраст. Референсы владельца задают свет, композицию и иерархию.
+2. Проверить на реальном Telegram смену фото и переход со старых сохранений, длительную игру, частоту кадров и удобство на небольших экранах.
+3. Откалибровать недельные рейтинги, боевые эффекты, сроки 5★ и прогрессию гильдий. Fate System отложена.
 4. Долгосрочная цель — минимум 200 коллекционных героинь, удобный поиск и развитие любимой карты в пределах её ранга. Сохранить разницу в силе рангов. Проверить производительность большого каталога.
 5. До публичного запуска отдельно спроектировать серверные сохранения с подтверждением Telegram ID, реальный PvP и защиту экономики. Пока тестирование бесплатно через GitHub Pages. Панель разработчика остаётся. Платежи отложены.
 
-## 7. Будущие механики
+## 7. Механики в тестировании
 
 Оружие V2: 20 видов, ранги I–IV, 5★ MAX, гибридная сила, резонанс +20%, без диссонанса, осколки и дубликаты. Полный каталог, формулы, источники, стоимость, UI и приёмка — в оригинальном ТЗ.
 
@@ -214,7 +221,36 @@ Midnight Indigo, Metallic Gold, Astral Purple; небесные дворцы, л
 
 <a id="doc-3"></a>
 
-**3 · docs/project/ORVELUNE_PROJECT_CONTEXT.md**
+**3 · docs/qa-3.6/README.md**
+
+# ORVELUNE 3.6 · Проверка и баланс
+
+Статическая тестовая игра. Сохранения остаются в localStorage устройства. Рейды, соперники, заявки, рейтинги и гильдии используют локальную симуляцию. Сервер, платежи, VIP и общение между игроками отсутствуют.
+
+## Маршруты
+
+- Карты → Оружие. Фильтры, сборка, дубликаты, улучшение, назначение героине. В окне героини нажать слот под картой. Перенос между владелицами требует подтверждения. Слот под картой оставляет портрет открытым.
+- Первый этаж Башни даёт Клинок Угля. Предусмотрена выдача старым игрокам, прошедшим этаж. Лавка обновляется ежедневно, оружие IV доступно за игровые монеты через осколки. Жезл Феникса выпадает дополнительным бонусом колеса с вероятностью 2,5%. Недельный снимок тестовых рейтингов Башни и Арены использует текущие места по рекорду и кубкам при входе после смены недели. Первая позиция даёт оружие, вторая и третья дают 35 осколков.
+- Дом → Гильдия. Вступление с уровня 5. Создание с уровня 10 за 50 000. Приглашения и настройки в Совете. Взнос в Развитии. Две попытки в день, три героини, до 10 раундов. Итог фиксируется перед воспроизведением. Хранение наград 30 дней. Смена даты в UTC, недели с понедельника. При выходе зафиксированы доступные награды по текущему месту, повторную выплату за период исключает ID. После добровольного выхода действует 24 часа ожидания.
+- Панель с ключом предназначена для тестирования. Кнопка «Арсенал + дубли» изменяет текущее сохранение. До экспериментов использовать экспорт.
+
+## Решения для теста
+
+Оружие использует формулы V2. Бонус гильдии применяется после оружия. Горение переносится на следующий удар по цели. Первый расчёт рейтинга учитывает силу, крит, защиту и приближённую оценку пассивного эффекта. Развитие не влияет на пассивный доход. Рейд использует категории по старшему рангу в отряде, зафиксированные на неделю. Урон босса до множителей 73, 3500 или 35 000. Временная схема ботов использует сохранённое зерно и агрегированный урон, суточный вклад рассчитывается при смене дня. При равенстве выше меньший ID. Урон сравнивается без нормализации категорий. Дополнительные достижения дают монеты.
+
+Калибровка требует длительной игры. Проверить темп появления новых участников, баланс урона категорий и накопления осколков. История локальных бот-гильдий упрощена после выхода. Нет фоновой работы при закрытом приложении, расчёт пропущенного времени происходит при запуске. Защита от изменения времени и правок локальных сохранений ограничена. Механики событий для Вечной Луны и косметические награды гильдий остаются в плане. Временно используются доступные арты оружия для дополнительных достижений.
+
+## Проверки
+
+Chromium с мобильным размером окна. Для 3.5 проверены 27 героинь при 320 × 568, 390 × 844 и 430 × 932, девять рубашек 1024 × 1536 и вращение. Для 3.6 проверены миграция, дубли, цена MAX, подтверждение переноса, суточная лавка, две попытки, недельные итоги, однократное получение, истечение наград, узкие экраны и основные старые сценарии. Нужна проверка на реальном Telegram, включая photo_url и комфорт длинной сессии.
+
+[Оружие](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/arms.jpg) · [Экипировка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/equip.jpg) · [Гильдия](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/order.jpg) · [Рейд](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/raid.jpg) · [Топ](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/top.jpg)
+
+---
+
+<a id="doc-4"></a>
+
+**4 · docs/project/ORVELUNE_PROJECT_CONTEXT.md**
 
 # ORVELUNE — Контекст проекта для нового чата
 
@@ -223,9 +259,9 @@ Midnight Indigo, Metallic Gold, Astral Purple; небесные дворцы, л
 
 ## Где продолжить
 
-Выпущена ORVELUNE 3.4. [Паспорт и реестр ТЗ](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/00_MASTER_GDD.md) · [Новые замечания](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md) · [Статус](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/STATUS.md) · [Репозиторий](https://github.com/Lord-Bouncer/Gaga1).
+Выпущена ORVELUNE 3.6. [Паспорт и реестр ТЗ](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/00_MASTER_GDD.md) · [Новые замечания](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md) · [Статус](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/STATUS.md) · [Репозиторий](https://github.com/Lord-Bouncer/Gaga1).
 
-Владелец работает с телефона. Сейчас идёт сбор замечаний после 3.4. Открыты качество рубашек, выбор аватара (Telegram или героиня) и окно просмотра и улучшения карты. Новые замечания добавлять в NEXT с сохранением нумерации. Дождаться команды на реализацию собранных правок. При смене чата учитывать последнее сообщение владельца. Старые задания и указания из архивов отражают соответствующий этап разработки.
+Владелец работает с телефона. Начать с [итогов 3.6](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/README.md). Арсенал — js/arms.js, гильдии — js/guild.js. Оформление — css/nocturne.css и css/twilight.css. Утверждены рубашки, визуальный ориентир — мягкий свет и акценты на иллюстрации и основном действии.
 
 ## Где искать реализацию
 
@@ -272,9 +308,13 @@ Midnight Indigo, Metallic Gold, Astral Purple. Небесные замки, об
 
 ---
 
-<a id="doc-4"></a>
+<a id="doc-5"></a>
 
-**4 · docs/STATUS.md**
+**5 · docs/STATUS.md**
+
+# ORVELUNE · 3.6
+
+[Изменения и проверка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/README.md). Визуальный выпуск [3.5](https://github.com/Lord-Bouncer/Gaga1/pull/4) и [3.5.1](https://github.com/Lord-Bouncer/Gaga1/pull/5). В 3.6 добавлены арсенал и локальные гильдии. Ниже журнал предыдущих этапов.
 
 # ORVELUNE · Обновление 3.4
 
@@ -344,9 +384,9 @@ Premium Polish 3.2, общие проверки.  Работать по одно
 
 ---
 
-<a id="doc-5"></a>
+<a id="doc-6"></a>
 
-**5 · orvelune/README.md**
+**6 · orvelune/README.md**
 
 # ORVELUNE
 
@@ -371,9 +411,9 @@ Premium Polish 3.2, общие проверки.  Работать по одно
 
 ---
 
-<a id="doc-6"></a>
+<a id="doc-7"></a>
 
-**6 · docs/qa-3.4/README.md**
+**7 · docs/qa-3.4/README.md**
 
 # ORVELUNE 3.4 · Карты и комфорт
 
@@ -405,9 +445,9 @@ Premium Polish 3.2, общие проверки.  Работать по одно
 
 ---
 
-<a id="doc-7"></a>
+<a id="doc-8"></a>
 
-**7 · docs/qa-3.3/README.md**
+**8 · docs/qa-3.3/README.md**
 
 # ORVELUNE 3.3 · Сравнение интерфейса
 
@@ -450,9 +490,9 @@ Premium Polish 3.2, общие проверки.  Работать по одно
 
 ---
 
-<a id="doc-8"></a>
+<a id="doc-9"></a>
 
-**8 · docs/qa-3.2/README.md**
+**9 · docs/qa-3.2/README.md**
 
 # ORVELUNE 3.2 · Проверка мобильной версии
 
@@ -497,9 +537,9 @@ Premium Polish 3.2, общие проверки.  Работать по одно
 
 ---
 
-<a id="doc-9"></a>
+<a id="doc-10"></a>
 
-**9 · docs/INTERFACE-3.3.md**
+**10 · docs/INTERFACE-3.3.md**
 
 # ORVELUNE · ТЗ 3.3 по визуальному аудиту
 
@@ -564,9 +604,9 @@ Premium Polish 3.2, общие проверки.  Работать по одно
 
 ---
 
-<a id="doc-10"></a>
+<a id="doc-11"></a>
 
-**10 · docs/project/ORVELUNE_FINAL_DESIGN_ALL.md**
+**11 · docs/project/ORVELUNE_FINAL_DESIGN_ALL.md**
 
 # ORVELUNE — Единое ТЗ финальной визуальной полировки
 
@@ -903,9 +943,9 @@ QA-03 • Обязательные доказательства: сравнит�
 
 ---
 
-<a id="doc-11"></a>
+<a id="doc-12"></a>
 
-**11 · docs/project/ORVELUNE_Premium_Polish_TZ.md**
+**12 · docs/project/ORVELUNE_Premium_Polish_TZ.md**
 
 ORVELUNE   /   DESIGN & ENGINEERING                                      PREMIUM POLISH
 ORVELUNE
@@ -1055,9 +1095,9 @@ ORVELUNE • Техническое задание 3.2
 
 ---
 
-<a id="doc-12"></a>
+<a id="doc-13"></a>
 
-**12 · docs/project/ORVELUNE_LOBBY_V3_1.md**
+**13 · docs/project/ORVELUNE_LOBBY_V3_1.md**
 
 # ORVELUNE — Premium Lobby Overhaul 3.1
 
@@ -1157,9 +1197,9 @@ WebP с прозрачностью, PNG для исходников, SVG для 
 
 ---
 
-<a id="doc-13"></a>
+<a id="doc-14"></a>
 
-**13 · docs/ORVELUNE_ROULETTE_V3_1.md**
+**14 · docs/ORVELUNE_ROULETTE_V3_1.md**
 
 # ORVELUNE — Колесо фортуны 3.1
 
@@ -1255,9 +1295,9 @@ WebP с прозрачностью, PNG для исходников, SVG для 
 
 ---
 
-<a id="doc-14"></a>
+<a id="doc-15"></a>
 
-**14 · docs/project/ORVELUNE_CARDS_UPGRADE_V3_1.md**
+**15 · docs/project/ORVELUNE_CARDS_UPGRADE_V3_1.md**
 
 # ORVELUNE — Premium Cards & Upgrade 3.1
 
@@ -1347,9 +1387,9 @@ F: кованая сталь, простые углы. E: бронза с тон
 
 ---
 
-<a id="doc-15"></a>
+<a id="doc-16"></a>
 
-**15 · docs/project/ORVELUNE_SUMMON_V3_1.md**
+**16 · docs/project/ORVELUNE_SUMMON_V3_1.md**
 
 # ORVELUNE — Призыв 3.1
 ## Техническое задание: премиальная переработка существующего экрана
@@ -1440,9 +1480,9 @@ F: кованая сталь, простые углы. E: бронза с тон
 
 ---
 
-<a id="doc-16"></a>
+<a id="doc-17"></a>
 
-**16 · docs/project/ORVELUNE_BATTLE_V3_1.md**
+**17 · docs/project/ORVELUNE_BATTLE_V3_1.md**
 
 # ORVELUNE — Бой 3.1
 ## Техническое задание: премиальная визуальная переработка существующего боевого раздела
@@ -1574,9 +1614,9 @@ Celestial Royal Fantasy: индиго #111932, глубокий фон #080C1D, 
 
 ---
 
-<a id="doc-17"></a>
+<a id="doc-18"></a>
 
-**17 · docs/project/ORVELUNE_PROFILE_V3_1.md**
+**18 · docs/project/ORVELUNE_PROFILE_V3_1.md**
 
 # ORVELUNE — Профиль 3.1
 ## Техническое задание: премиальная визуальная переработка
@@ -1694,13 +1734,13 @@ Celestial Royal Fantasy: индиго #111932, глубокий фон #080C1D, 
 
 ---
 
-<a id="doc-18"></a>
+<a id="doc-19"></a>
 
-**18 · docs/project/ORVELUNE_WEAPONS_V2.md**
+**19 · docs/project/ORVELUNE_WEAPONS_V2.md**
 
 # ORVELUNE — Оружейная система 2.0
 
-Статус: восстановленная спецификация по согласованным решениям переписки, не дословная копия исходных 31 разделов. Баланс требует проверки на актуальном движке. Название ORVELUNE окончательное.
+Спецификация V2. Локальная версия доступна в 3.6. [Реализация, допущения и открытые вопросы](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/README.md).
 
 ## 1. Основы и данные
 Один слот оружия на героиню; один экземпляр каждого ID в коллекции, повторные получения превращаются в дубликаты. Перенос между героинями с подтверждением. Оружие не имеет ограничений по рангу героини; ограничения режимов на героинь сохраняются. Ранги оружия: I Кованое, II Зачарованное, III Звёздное, IV Астральное. Не путать с F–UR героинь. IV универсальное.
@@ -1778,17 +1818,17 @@ B — текущая базовая сила героини, W — сила ор
 ![Гильдия, арсенал, экипировка](https://raw.githubusercontent.com/Lord-Bouncer/Gaga1/main/docs/project/references/guild_equipment.webp)
 
 ## 9. Интеграция и приёмка
-Предложенные модули: weapon-data.js, weapons.js, weapon-effects.js, weapon-shop.js, weapon-ui.js; интеграция rules/state/collection/combat/arena/tower/world/profile/icons/build.mjs, CSS/HTML. 12 оружейных достижений — количество согласовывалось как предложение, точные условия восстановить/утвердить. Сохранения localStorage не защищают коммерческую экономику; будущий сервер. Проверить миграцию, повторную выдачу, перенос, нехватку ресурсов, MAX, отсутствие повторных эффектов, все ранги героинь, мобильный интерфейс, производительность. Код не изменён.
+Предложенные модули: weapon-data.js, weapons.js, weapon-effects.js, weapon-shop.js, weapon-ui.js; интеграция rules/state/collection/combat/arena/tower/world/profile/icons/build.mjs, CSS/HTML. 12 оружейных достижений — количество согласовывалось как предложение, точные условия восстановить/утвердить. Сохранения localStorage не защищают коммерческую экономику; будущий сервер. Проверить миграцию, повторную выдачу, перенос, нехватку ресурсов, MAX, отсутствие повторных эффектов, все ранги героинь, мобильный интерфейс, производительность.
 
 ---
 
-<a id="doc-19"></a>
+<a id="doc-20"></a>
 
-**19 · docs/project/ORVELUNE_GUILDS_V2.md**
+**20 · docs/project/ORVELUNE_GUILDS_V2.md**
 
 # ORVELUNE — Гильдейская система 2.0
 
-Статус: девять основных решений, эволюция герба и ротация утверждены владельцем. Остальные параметры — проектные предложения для проверки экономики и боевого движка, не реализованный функционал.
+Спецификация V2. Локальная версия доступна в 3.6. [Реализация, допущения и открытые вопросы](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-3.6/README.md).
 
 ## 1. Архитектура
 localStorage, симулированные гильдии и боты, отдельный GuildService для будущего REST API. Не выдавать симуляцию за реальный мультиплеер. Кнопка Гильдия на Доме рядом с Колесом, красный ! при доступных попытках, заданиях или наградах. HUD и пять нижних вкладок неизменны: Дом, Карты, Призыв, Бой, Профиль.
@@ -1867,4 +1907,4 @@ localStorage, симулированные гильдии и боты, отде�
 ![Обзор гильдии и экипировка](https://raw.githubusercontent.com/Lord-Bouncer/Gaga1/main/docs/project/references/guild_equipment.webp)
 
 ## 12. Данные и интеграция
-state.guild: id,name,crestId,level,xp,members[{id,name,avatar,rank,power,dailyDamage,contribution,isPlayer}], dailyContributionDone,dailyQuests,raid{dateKey,bossId,bossHp,bossMaxHp,endsAt,attemptsLeft,playerDamage,guildDamage,rewardClaimed,leaderboard}. Дополнить ролями (отдельно от ранга), описанием, девизом, объявлением, настройками, датами вступления, заявками/приглашениями, недельным вкладом, журналом, недельным рейтингом, отдельным хранилищем наград и попыток, seed, cooldown, версией схемы. Состояние попыток и наград должно переживать смену гильдии. Инициализировать weapons/weaponShards при отсутствии, выдавать через общий сервис. Модули guild-data.js, guild-service.js, guild-ui.js, guild-raid.js, guild-rewards.js, guild-bots.js, guild-achievements.js. Тесты миграции, идемпотентности, ролей, лимитов, смены суток/недели, ботов, боёв и мобильного UI. Код не изменён.
+state.guild: id,name,crestId,level,xp,members[{id,name,avatar,rank,power,dailyDamage,contribution,isPlayer}], dailyContributionDone,dailyQuests,raid{dateKey,bossId,bossHp,bossMaxHp,endsAt,attemptsLeft,playerDamage,guildDamage,rewardClaimed,leaderboard}. Дополнить ролями (отдельно от ранга), описанием, девизом, объявлением, настройками, датами вступления, заявками/приглашениями, недельным вкладом, журналом, недельным рейтингом, отдельным хранилищем наград и попыток, seed, cooldown, версией схемы. Состояние попыток и наград должно переживать смену гильдии. Инициализировать weapons/weaponShards при отсутствии, выдавать через общий сервис. Модули guild-data.js, guild-service.js, guild-ui.js, guild-raid.js, guild-rewards.js, guild-bots.js, guild-achievements.js. Тесты миграции, идемпотентности, ролей, лимитов, смены суток/недели, ботов, боёв и мобильного UI.

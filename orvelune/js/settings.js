@@ -34,7 +34,7 @@
         <div style="font-size:16px;font-weight:900;color:var(--gold-bright);display:flex;align-items:center;gap:7px;">${ico('wrench', 17, 'var(--gold)')} Панель читов (DEV)</div>
         <div style="font-size:11px;color:var(--text-dim);">Инструменты для быстрого теста рамок, рулетки и баланса.</div>
         <div style="display:flex;flex-direction:column;gap:7px;width:100%;">
-          <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('coins100k')">${ico('coin', 14)} +100 000 монет</button>
+          <button class="btn btn-primary" style="width:100%;" onclick="arsenal.forEach(w=>{grantArm(w);bag(w).duplicates+=11});saveState();hideModal('cheatModal');switchTab('weapons')">Арсенал + дубли</button><button class="btn" onclick="applyCheat('coins100k')">${ico('coin', 14)} +100 000 монет</button>
           <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('coins1m')">${ico('coin', 14)} +1 000 000 монет</button>
           <button class="btn btn-crimson" style="width:100%;" onclick="applyCheat('packs5')">${ico('pack', 14)} +5 паков КАЖДОГО ранга (F → UR)</button>
           <button class="btn btn-emerald" style="width:100%;" onclick="applyCheat('unlockAll')">${ico('cards', 14)} Открыть все ${CARDS_DB.length} карт (тест всех рамок)</button>

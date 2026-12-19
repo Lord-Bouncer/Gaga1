@@ -31,7 +31,7 @@ function renderBossVisual(m,floor,power){
  </div>`;
 }
 function towerBonus(cfg){
- return cfg.mode==='tower'?1+Math.max(0,cfg.td.floor-100)*0.018:1
+ return guildBuff(cfg.mode)*(cfg.mode==='tower'?1+Math.max(0,cfg.td.floor-100)*0.018:1)
 }
 // Normalised centreline of each zone, measured from the road to the gate.
 const roads=[

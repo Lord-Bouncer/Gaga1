@@ -504,7 +504,7 @@
 
         const isUlt = atkF.ult >= 100;
         const elMult = getElementMult(atkF.element, defF.element);
-        const critChance = 0.17 + (atkF.furyHits > 0 ? 0.40 : 0);
+        const critChance = (atkF.arm?.crit||0)+teamCrit(atkSquad,b.round)+0.17 + (atkF.furyHits > 0 ? 0.40 : 0);
         const isCrit = Math.random() < critChance;
         let dmg = atkF.atk * (0.90 + Math.random() * 0.20) * elMult;
         if (atkF.furyHits > 0) { dmg *= 1.35; atkF.furyHits -= 1; }
@@ -517,8 +517,7 @@
           atkF.ult = Math.min(100, atkF.ult + 34);
           SoundFX.hit();
         }
-        if (isCrit) dmg *= 1.45;
-        dmg = Math.max(12, Math.round(dmg));
+        dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad);
 
         const lost = Math.min(defF.hp, dmg)
         defF.hp = Math.max(0, defF.hp - dmg);
@@ -590,7 +589,7 @@
       clearTimeout(battleTimer);
       clearInterval(battleClockInt);
 
-      const isWin = battle.enemySquad.every(f => f.dead);
+      mission(battle.cfg.mode);const isWin = battle.enemySquad.every(f => f.dead);
       const cfg = battle.cfg;
       let summaryHtml = '';
 
@@ -615,7 +614,7 @@
           summaryHtml = battleResultHTML(true, 'Арена · победа', 'Победа на арене',
             [`${ico('trophy', 12)} +${oldLg.winCup}`, `${ico('coin', 12)} +${formatNum(cfg.opp.rewardCoins)}`, `${ico('xp', 12)} +${cfg.opp.rewardXp} XP`],
             `Соперник ${cfg.enemyName} повержен.`, leagueBonus);
-          currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), getLeagueByTrophies());
+          currentArenaOpps = PvPAdapter.getOpponents(arenaRating(), getLeagueByTrophies());
         } else {
           state.arena.losses += 1;
           state.arena.trophies = Math.max(0, state.arena.trophies - oldLg.loseCup);
@@ -629,7 +628,7 @@
         const td = cfg.td;
         if (isWin) {
           state.tower.maxFloor = Math.max(state.tower.maxFloor, td.floor);
-          state.tower.floor = td.floor + 1;
+          state.tower.floor = td.floor + 1;const lootArm=armDrop(td.floor);
           state.coins += td.rewardCoins;
           addXP(td.rewardXp);
           if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
@@ -637,7 +636,7 @@
           SoundFX.win(); haptic('success');
           summaryHtml = battleResultHTML(true, 'Башня · победа', `Этаж ${td.floor} пройден`,
             [`${ico('coin', 12)} +${formatNum(td.rewardCoins)}`, `${ico('xp', 12)} +${formatNum(td.rewardXp)} XP`,
-             ...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
+             lootArm,...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
              ...(td.rewardItem ? [`${ico('potion', 12)} ${ITEMS_DB[td.rewardItem].name}`] : [])],
             'Следующий этаж уже открыт.');
         } else {
@@ -689,7 +688,7 @@
       const mySquad = chosenSquad.map(c => {
         const pow = Math.round(getCardPower(c) * towerBonus(cfg));
         return {
-          id: c.id, card: c, name: c.name, element: c.element, rank: c.rank,
+          ...armFighter(c), id: c.id, card: c, name: c.name, element: c.element, rank: c.rank,
           power: pow, maxHp: Math.round(pow * 4.4), hp: Math.round(pow * 4.4),
           atk: Math.round(pow * 0.72), ult: 0, dead: false, shield: false, furyHits: 0
         };

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=eee3810488df">
+<link rel="stylesheet" href="css/game.min.css?v=7ae42daeff4c">
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
@@ -84,7 +84,7 @@
     </section>
 
     <!-- VIEW 2: INVENTORY -->
-    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title">Коллекция (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
@@ -116,7 +116,7 @@
     </section>
 
     <!-- VIEW 3: UPGRADER -->
-    <section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-weapons"><h2>Оружие</h2><div class="book"></div><div id="armory"></div></section><section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title" id="upgTitleHead">Апгрейдер карт</div>
@@ -212,6 +212,7 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=ff71ed4ff2c1"></script>
+<script defer src="js/game.min.js?v=e00f2645fa41"></script>
 
+<dialog id="ledgerBox"></dialog>
 </body></html>
