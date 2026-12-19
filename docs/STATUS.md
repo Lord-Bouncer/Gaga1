@@ -1,3 +1,7 @@
+# ORVELUNE · 3.6
+
+[Изменения и проверка](qa-3.6/README.md). Визуальный выпуск [3.5](https://github.com/Lord-Bouncer/Gaga1/pull/4) и [3.5.1](https://github.com/Lord-Bouncer/Gaga1/pull/5). В 3.6 добавлены арсенал и локальные гильдии. Ниже журнал предыдущих этапов.
+
 # ORVELUNE · Обновление 3.4
 
 Проект работает без сервера. [Запуск с телефона](https://lord-bouncer.github.io/Gaga1/orvelune/) · [ТЗ на колесо фортуны](ORVELUNE_ROULETTE_V3_1.md)

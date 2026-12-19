@@ -72,3 +72,35 @@ body .comfort select{padding-block:3px}
 body .fcard.collectible .print:before{content:"";position:absolute;inset:0 0 auto;height:92%;background:var(--bleed) center top/cover;transform-origin:50% 0;transform:translateY(var(--lift)) scaleY(-1);filter:blur(2px);opacity:.88}
 body .fcard.collectible:is([class*="r-"]) .print img.portrait{top:var(--lift);height:92%;mask-image:linear-gradient(transparent,#000 1%,#000 73%,transparent 93%)}
 body .fcard.collectible .print{background-color:#141329}
+body .book button{font-size:clamp(15px,4.7vw,21px);padding-inline:0;flex:1}
+#view-weapons .book button:nth-child(2){background:var(--metalwash);color:#281511;clip-path:var(--facet)}
+#ledgerBox{position:fixed;inset:0;margin:auto;padding:0 12px 15px;width:min(94vw,440px);max-height:calc(var(--visible-height,100dvh) - 24px);border:1px solid var(--trim);box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5px #bf9b6366;border-radius:20px;overflow:auto;background:linear-gradient(#12183199,#0d1127fa 42%),url(../art/palace.webp) center/cover;color:var(--paper);font:500 15px/1.45 var(--ledger);text-align:center;overflow-wrap:anywhere;overscroll-behavior:contain}
+#ledgerBox::backdrop{background:#030414d9}
+#ledgerBox header{position:sticky;top:0;display:grid;grid-template-columns:1fr 40px;align-items:center;background:var(--veil);border-bottom:1px solid var(--trim);font:600 23px var(--royal);padding:10px 0 8px 34px;z-index:5;margin-bottom:8px}
+#ledgerBox header button{border:1px solid var(--trim);background:var(--ink);color:inherit;border-radius:50%;font-size:24px;width:40px;height:40px}
+#ledgerBox .btn,.armBar .btn{width:100%;margin:4px auto;min-height:44px;font:600 17px/1.2 var(--royal);padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:6px}
+#ledgerBox h3,#armory h3{font:600 21px var(--royal);color:#f7d596;margin:10px auto;text-align:center}
+.rune{background:var(--veil);border:1px solid #cfa3678a;border-radius:6px 16px;padding:10px;margin:9px auto}
+.rune hr{border:0;border-top:1px solid #bf966169;margin-block:7px}
+.armGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:0 8px}
+.armTile{position:relative;overflow:hidden;border:2px solid var(--ore,#bdcbdc);box-shadow:0 0 9px color-mix(in srgb,var(--ore,#bdcbdc) 30%,transparent);border-radius:5px 15px;background:#060822;color:#fce5b0;font:600 16px var(--royal);aspect-ratio:3/4;padding:0}
+.armTile.g2{--ore:#689deb}.armTile.g3{--ore:#f1bc64}.armTile.g4{--ore:#c085ff}
+.armTile.master{border-color:gold;box-shadow:0 0 12px var(--ore,gold)}
+.armTile.master small{color:#ffdc84;text-shadow:0 0 4px red}
+.armTile b,.armTile span,.armTile small{position:absolute;background:#0e102ad9;top:0;padding:3px 5px}
+.armTile b{left:0;border-radius:0 0 9px}
+.armTile span{right:0;border-radius:0 0 0 9px}
+.armTile small{inset:auto 0 0;border-top:1px solid var(--ore,#bbb);font-size:14px}
+.armTile i,.tinyArm{position:absolute;right:2px;bottom:26px;border:1px solid #e8c782;overflow:hidden;width:26px;height:26px;border-radius:50%;z-index:4}
+.armTile i img,.armFace{width:100%;height:100%;object-fit:cover}
+.armBar,.armSlot{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px;margin:5px auto;color:var(--paper)}
+.armBar .btn{width:auto;margin:0;font-size:16px}
+.armIcon{height:36px;width:30px;object-fit:cover;border-radius:4px;vertical-align:middle}
+.armLarge{height:min(26dvh,230px);border:1px solid var(--trim);border-radius:12px}
+.armSlot{border:1px solid var(--trim);background:var(--veil);border-radius:12px;font:600 16px var(--royal);width:94%;min-height:38px}
+#armory{padding-bottom:100px}
+#ledgerBox select,#ledgerBox input,#ledgerBox textarea{width:100%;border:1px solid #b79767;background:#101329;color:#ffe7c0;padding:10px;border-radius:9px;font:16px var(--ledger);margin:5px auto}
+#ledgerBox progress{accent-color:#d6b574;max-width:100%}
+body.tab-weapons #view-weapons .book button:not(:nth-child(2)),body.tab-inventory #view-inventory .book button:not(:first-child),body.tab-upgrader #view-upgrader .book button:not(:last-child){background:var(--veil);color:var(--paper);box-shadow:none;text-shadow:none;filter:none}
+body.tab-weapons #view-weapons .book button:nth-child(2){background:var(--metalwash);color:#281511;text-shadow:none}
+.armTile span svg{width:16px;height:16px}

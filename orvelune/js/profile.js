@@ -3,7 +3,7 @@
     function setHofCategory(cat) { SoundFX.click(); state.hofCategory = cat; renderProfileView(); saveState(); }
     function getMyDisplayName() { const u = tg?.initDataUnsafe?.user; return u ? String([u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Игрок').replace(/[<>]/g,'') : 'Ты (Игрок)'; }
     function getAchProgress(a) {
-      switch(a.type){
+      if(a.read)return a.read();switch(a.type){
        case 'packs':return state.stats.packsOpened
        case 'wins':return state.arena.wins
        case 'tower':return state.tower.maxFloor
@@ -114,6 +114,7 @@ const medalRects=[
  [9,599,141,143],[161,594,150,148],[321,595,133,147],[469,606,144,122],[620,591,160,153]
 ]
 function achievementMedal(i){
+ if(i>=50)return armArt(arsenal[(i-50)%20],"insignia")
  const [x,y,w,h]=medalRects[i]||medalRects[0]
  return `<i class="insignia"><svg style="aspect-ratio:${w}/${h}" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><image href="art/medals${i<25?0:1}.webp" width="780" height="780"/></svg></i>`
 }

@@ -39,7 +39,7 @@ function renderLobby(){
  byId('lobby').innerHTML=`<div class="scene" style="${portraitPosition(c)}">${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать любимую героиню" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
- <div class="shortcuts"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
+ <div class="shortcuts"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button><button class="orderButton" onclick="guildUI()"><img src="art/raid/5.webp" alt=""><b>Гильдия</b><em ${guildBadge()?"":"hidden"}>!</em></button></div>
  <div class="lobby-bottom">
  ${c?`<div class="heroLine"><button onclick="openCardModal('${c.id}')">${elementSeal(c.element)}${c.name}</button><button onclick="pickFavorite()" aria-label="Сменить героиню">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать героиню':'Призови свою первую героиню'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`

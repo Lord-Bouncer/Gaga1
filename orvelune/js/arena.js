@@ -21,7 +21,7 @@
             const r=RANKS[rank]
             const progress=Math.min(1,Math.max(0,(target-r.basePower)/(r.maxPower-r.basePower)))
             const lvl=1+Math.round((r.maxLvl-1)*progress**(1/1.15))
-            const power=getCardPower(card,lvl)
+            const power=baseCardPower(card,lvl)
             squad.push({card,lvl,power})
             remaining-=power
           }
@@ -51,7 +51,7 @@
 
     function refreshArenaOpponents() {
       SoundFX.click();
-      currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), getLeagueByTrophies());
+      currentArenaOpps = PvPAdapter.getOpponents(arenaRating(), getLeagueByTrophies());
       renderBattleHub();
     }
 
@@ -65,7 +65,7 @@
               <h2>Лавка зелий</h2>
 
             </div>
-          </header>
+          <button class="armShopLink" onclick="armShop()">Оружие ›</button></header>
           <div class="bt-shop-list">
             ${ITEM_KEYS.map(k => {
               const it = ITEMS_DB[k], qty = state.items[k] || 0;
@@ -136,7 +136,7 @@
       const lg = getLeagueByTrophies();
       const nextLg = getNextLeague();
       const pct = nextLg ? Math.min(100, Math.max(0, Math.round(((state.arena.trophies - lg.min) / (nextLg.min - lg.min)) * 100))) : 100;
-      if (!currentArenaOpps.length || currentArenaOpps[0].matchedPower !== getSquadPower()) currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), lg);
+      if (!currentArenaOpps.length || currentArenaOpps[0].matchedPower !== arenaRating()) currentArenaOpps = PvPAdapter.getOpponents(arenaRating(), lg);
       const squad = getTopSquad();
 
       box.innerHTML = `
@@ -354,8 +354,8 @@
       </div>
       <div class="bt-prep-slots">${[0, 1, 2].map(i => {
         const c = pickedCards[i];
-        if (!c) return `<div class="bt-slot empty"><span class="bt-slot-index">${i + 1}</span><span class="bt-slot-plus">＋</span><span>Пусто</span></div>`;
-        return `<div class="bt-slot filled">${renderFramedCard(c, { onclick: `removePrepSlot(${i})` })}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-power">${ico('swords', 10)} ${formatCompact(Math.round(getCardPower(c) * bonus))}</span></div>`;
+        if (!c) return `<div class="bt-slot empty">${gear(c)?armArt(gear(c),"tinyArm"):""}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-plus">＋</span><span>Пусто</span></div>`;
+        return `<div class="bt-slot filled">${renderFramedCard(c, { onclick: `removePrepSlot(${i})` })}${gear(c)?armArt(gear(c),"tinyArm"):""}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-power">${ico('swords', 10)} ${formatCompact(Math.round(getCardPower(c) * bonus))}</span></div>`;
       }).join('')}</div>
       <div class="bt-affinity">${bonus > 1 ? `<b>Бонус башни +${Math.round((bonus - 1) * 100)}%</b> · ` : ''}<b>Урон +25%</b> ${['fire', 'nature', 'water', 'fire'].map(k => ico(ELEMENTS[k].icon, 14, ELEMENTS[k].color)).join(' › ')} ${ico('el_light', 14, ELEMENTS.light.color)} ↔ ${ico('el_dark', 14, ELEMENTS.dark.color)}</div>
       <div class="bt-finder">

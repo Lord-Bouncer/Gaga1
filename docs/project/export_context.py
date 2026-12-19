@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 parts = [
-    'NEXT.md', '00_MASTER_GDD.md', 'ORVELUNE_PROJECT_CONTEXT.md', '../STATUS.md',
+    'NEXT.md', '00_MASTER_GDD.md', '../qa-3.6/README.md', 'ORVELUNE_PROJECT_CONTEXT.md', '../STATUS.md',
     '../../orvelune/README.md', '../qa-3.4/README.md', '../qa-3.3/README.md',
     '../qa-3.2/README.md', '../INTERFACE-3.3.md', 'ORVELUNE_FINAL_DESIGN_ALL.md',
     'ORVELUNE_Premium_Polish_TZ.md', 'ORVELUNE_LOBBY_V3_1.md',

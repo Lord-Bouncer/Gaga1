@@ -2,7 +2,7 @@
       renderTopbarAndIdle();
       if(state.activeTab==='home') renderLobby(); else if (state.activeTab === 'packs') renderPacksView();
       else if (state.activeTab === 'inventory') { renderFilterChips(); renderInventory(); }
-      else if (state.activeTab === 'upgrader') updateUpgraderUI();
+      else if(state.activeTab==='weapons')renderArsenal();else if (state.activeTab === 'upgrader') updateUpgraderUI();
       else if (state.activeTab === 'battle') renderBattleHub();
       else if (state.activeTab === 'profile') renderProfileView();
     }
@@ -13,7 +13,7 @@
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(`view-${tab}`)?.classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tab==='upgrader'?'inventory':tab}"]`)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${['upgrader','weapons'].includes(tab)?'inventory':tab}"]`)?.classList.add('active');
       window.scrollTo(0,0); renderActiveView(); saveState();
     }
 
@@ -24,7 +24,7 @@
         document.querySelector('.shortcuts button')?.focus({preventScroll:true})
       }
     }
-    function resetDemo() { if (!confirm('Точно сбросить весь прогресс?')) return; state = defaultState(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];upgSelectedInputs=[];upgTargetId=null;switchTab('home'); }
+    function resetDemo() { if (!confirm('Точно сбросить весь прогресс?')) return; state = defaultState();initArms(state);state.order=newOrder(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];upgSelectedInputs=[];upgTargetId=null;switchTab('home'); }
     let toastT = null;
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500); }
 
