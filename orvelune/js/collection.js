@@ -225,13 +225,20 @@
     }
 
     function showMultiOpenModal(pack, drops) {
+      const grouped=new Map()
+      for(const d of drops){
+        if(!grouped.has(d.card.id))grouped.set(d.card.id,{...d,n:0})
+        grouped.get(d.card.id).n++
+      }
+      const rewards=drops.length>10?[...grouped.values()]:drops
       document.getElementById('multiModalContent').innerHTML = `
         <div style="font-size:15px;font-weight:900;color:var(--gold-bright);">Призыв ${pack.id} · ×${drops.length}</div>
         <div style="font-size:11px;color:var(--emerald);font-weight:700;">Получено +${formatNum(pack.xp * drops.length)} XP</div>
-        <div class="multi-drop-grid" data-count="${drops.length}">
-          ${drops.map(d => `
+        <div class="multi-drop-grid" data-count="${rewards.length}">
+          ${rewards.map(d => `
             <div style="position:relative;">
               ${renderFramedCard(d.card, { size: 'sm', forceUnlocked: true })}
+              ${d.n>1?'<b class="rewardCount">×'+d.n+'</b>':''}
               ${d.isNew ? '<span style="position:absolute;top:5px;right:4px;z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">Новая</span>' : ''}
             </div>`).join('')}
         </div>
@@ -469,8 +476,12 @@
       buyBtn.innerHTML = `Купить ${formatNum(pack.price)} ${ico('coin', 13, 'var(--gold)')}`;
       buyBtn.classList.toggle('btn-primary',!qty&&!buyBtn.disabled)
 
-      document.getElementById('openX5Btn').disabled = qty < 2;
-      document.getElementById('openX10Btn').disabled = qty < 2;
+      document.getElementById('openX5Btn').disabled = qty < 5;
+      document.getElementById('openX10Btn').disabled = qty < 10;
+      const all=byId('openAllBtn')
+      all.disabled=!qty
+      all.textContent=qty?'Все ('+formatCompact(qty)+')':'Все'
+      all.setAttribute('aria-label','Открыть все паки '+pack.id+' · '+qty)
       document.getElementById('buyX5Btn').disabled = state.coins < pack.price * 5;
 
       const total = RANK_KEYS.reduce((s, r) => s + (state.packInventory[r] || 0), 0);

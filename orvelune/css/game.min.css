@@ -5569,3 +5569,53 @@ body .insignia,body #profileSubContent .honour .insignia{display:block;width:100
 .slab .core{background:transparent}
 .slab .core:before{left:2%}
 .slab .core:after{right:2%}
+
+/* Summoning and fortune */
+#view-packs #stageBox .multi-open-row{grid-template-columns:.7fr .8fr 1.35fr 1.25fr;gap:0}
+#view-packs #stageBox .multi-open-row .btn{font-size:clamp(12px,3.8vw,18px)}
+#view-packs #stageBox #openAllBtn:enabled{color:#ffe6a3;background:radial-gradient(ellipse,#f9bc4938,transparent 72%),linear-gradient(transparent,#ecc07f,transparent) right/1px 100% no-repeat!important}
+#multiModalContent .multi-drop-grid{overflow:auto;min-height:0;max-height:62dvh;animation:revealPacks .32s ease-out}
+.rewardCount{position:absolute;left:2px;top:3px;background:#11132e;color:#ffe4a0;border:1px solid #d5b17b;border-radius:6px;padding:1px 4px;z-index:10}
+@keyframes revealPacks{from{opacity:0;transform:translateY(8px)}}
+html[data-tone] body #rouletteModal #rouletteModalContent{background-color:#10132b;background-blend-mode:normal;background-image:url(../art/fortune.webp)}
+html[data-tone] body #rouletteModal .roulette-wheel,#rouletteModal .roulette-hub{filter:none}
+#rouletteModal .host{background:radial-gradient(ellipse at 16% 39%,#0d092caa,transparent 58%)}
+#rouletteModal .roulette-wheel .prize-face .gift{filter:drop-shadow(0 0 4px #ffda9852)}
+#rouletteModal .roulette-wheel .gift i{mix-blend-mode:screen;filter:brightness(1.13)}
+#rouletteModal .roulette-wheel .winner .gift{filter:drop-shadow(0 0 8px gold)}
+#rouletteModal .roulette-wheel .prize-face{color:#fff3d4;text-shadow:0 1px 3px #100729}
+/* Raid */
+#ledgerBox .spoils>div{flex-wrap:wrap;gap:8px 18px}
+.spoils>div>span{display:flex;align-items:center;gap:6px}
+#ledgerBox .spoils .btn.btn-primary,#ledgerBox #muster footer .btn.btn-primary{position:relative;inset:auto;display:flex;margin:12px auto 4px;width:min(86%,300px);height:48px;background:var(--royal-action)!important;color:#291702!important;clip-path:none;box-shadow:none;border:0;text-shadow:none!important;font:600 20px var(--royal)}
+#ledgerBox :is(.spoils,#muster) .btn-primary:before,#ledgerBox :is(.spoils,#muster) .btn-primary:after{display:none!important}
+#ledgerBox:has(#muster){height:min(880px,calc(var(--visible-height,100dvh) - 16px));display:flex;flex-direction:column;padding:0 13px 10px;background:linear-gradient(#0b102bac,#10132ded 58%,#070b1f),url(../art/palace.webp) center/cover}
+#ledgerBox:not([open]):has(#muster){display:none}
+#ledgerBox:has(#muster) header{min-height:44px;padding:0 5px;font:600 clamp(19px,5.6vw,25px) var(--royal);background:none;position:relative;justify-content:center}
+#ledgerBox:has(#muster) header button{position:absolute;right:0;width:35px;height:35px}
+#muster{display:flex;flex:1;flex-direction:column;min-height:455px;gap:4px;color:#ffefcd}
+#muster .scout{position:relative;text-align:left;isolation:isolate;padding:4px 8px;border-block:1px solid #e6be7669;background:#080e27;line-height:1.28}
+#ledgerBox #muster .raidArt{position:absolute;inset:0 0 0 auto;width:64%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 65%);filter:none;z-index:-1}
+.scout strong{font:600 19px var(--royal);text-shadow:0 1px 5px black}
+.scout progress{display:block;width:52%;height:7px;accent-color:#e95162;margin:4px 0}
+.scout small{display:block;text-shadow:0 1px 3px #010519,0 1px 4px #010519}
+.scout small:last-child{color:#8bf2eb}
+#muster button:not(.fcard,.btn){color:#ffe2a2;font:600 15px var(--royal);padding:4px 6px;min-height:33px;background:transparent;border:0}
+.musterLine,#muster footer{display:flex;align-items:center;justify-content:space-between}
+.musterLine b{color:#ffe29d}
+#muster .raidSquad{width:min(97%,64dvh);align-self:center;gap:9px}
+#muster .collectible{width:100%;height:auto;display:block}
+#muster .aimed{border-radius:8px;outline:2px solid #ffdc7f;box-shadow:0 0 14px #f0ad55a6}
+#muster .raidSquad>div:not(.aimed){opacity:.86}
+#muster nav{display:flex;border-block:1px solid #c69f6766}
+#muster nav button{flex:1;color:#c5c6e0}
+#muster nav button[aria-pressed=true]{color:#ffebaf;background:linear-gradient(transparent,#dfaf5a38);box-shadow:inset 0 -2px #e6bf79}
+#reserves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;overflow:auto;overscroll-behavior:contain;gap:8px 6px;flex:1;padding:4px 1px}
+#reserves>div{position:relative}
+#reserves i{position:absolute;right:0;top:1px;border-radius:8px;padding:1px 6px;background:#302013;color:#ffdf92;border:1px solid;pointer-events:none}
+#reserves small{display:block;font:600 11px/1.6 sans-serif}
+#reserves em{color:#8cf0dc;font-style:normal}
+#reserves .inTeam .fcard{opacity:.6}
+#ledgerBox #muster footer .btn.btn-primary{width:61%;margin:0;height:44px}
+#muster footer{border-top:1px solid #e3c18a88;padding:5px 4px 0}
+@media(max-height:660px){#muster .raidSquad{width:51dvh}#muster{gap:2px}#muster .scout{line-height:1.1}}
