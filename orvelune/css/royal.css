@@ -9,7 +9,8 @@
  --blue:linear-gradient(150deg,#253058f5,#0b1027fa 55%,#191e43f5);
  --top:max(8px,env(safe-area-inset-top),var(--tg-content-safe-area-inset-top,0px));
  --safe:max(5px,env(safe-area-inset-bottom),var(--tg-content-safe-area-inset-bottom,0px));
- --room:calc(var(--tg-viewport-stable-height,100dvh) - var(--top) - var(--bar) - 53px);
+ --screen:var(--visible-height,100vh);
+ --room:calc(var(--screen) - var(--top) - var(--bar) - 53px);
 }
 .tab-home .app-shell{padding-bottom:var(--bar);min-height:0}
 #lobby{min-height:350px}
@@ -151,7 +152,7 @@
 #cardModalContent:has(.sample){
  background:linear-gradient(180deg,#0b1025d6,#0b1025db),url(../art/palace.webp) center/cover;
  border:1px solid #e8c788;box-shadow:inset 0 0 0 3px #1e2141,inset 0 0 0 4px #a88757;
- padding:12px;gap:8px;max-height:calc(var(--tg-viewport-stable-height,100dvh) - var(--top) - var(--safe) - 16px)
+ padding:12px;gap:8px;max-height:calc(var(--screen) - var(--top) - var(--safe) - 16px)
 }
 #cardModalContent:has(.sample) .folio-head strong{font:600 25px var(--royal);color:#fff1ca}
 #cardModalContent:has(.sample) .dismiss{width:44px;height:44px;background:var(--blue)}
@@ -177,3 +178,21 @@
 #rouletteModal .jackpot{z-index:1}
 #rouletteModal .roulette-wheel{background-image:radial-gradient(circle,#fff6ce 0%,#5927ada6 14%,#100e31b8 24%,transparent 62%,#120c2db3 97%),conic-gradient(#252a67 0 45deg,#48257c 45deg 90deg,#1d3473 90deg 135deg,#402568 135deg 180deg,#252a67 180deg 225deg,#48257c 225deg 270deg,#1d3473 270deg 315deg,#872b66 315deg)}
 #rouletteModal .roulette-wheel .slice:before{content:"";position:absolute;top:32.8%;height:50%;width:1px;transform-origin:50% 100%;transform:rotate(-22.5deg);background:linear-gradient(#fff4c4,#d6a957 65%,#fce9a0)}
+
+
+@supports(height:100dvh){
+ :root{--screen:min(100dvh,var(--visible-height,100dvh))}
+}
+.tab-home .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--screen)}
+.tab-home #view-home,.tab-home #lobby{min-height:0;height:100%}
+body:is(.tab-home,.tab-inventory,.tab-upgrader,.tab-packs) .bottom-nav{top:calc(var(--screen) - var(--bar));bottom:auto}
+#rouletteModal{height:var(--screen)}
+#lobby .scene{overflow:hidden}
+#lobby .scene .illustration{display:block;position:absolute;left:var(--portrait-left,0%);width:var(--portrait-width,100%);max-width:none;object-position:50% 0}
+#lobby .logo{width:min(79%,calc(var(--screen)*.39))}
+#lobby .shortcuts{top:22%}
+@media(max-height:590px){
+ #lobby .lobby-bottom{bottom:1.75%}
+ #lobby .treasury{margin-top:4px;min-height:54px}
+ #lobby .shortcuts .mini-orbit{width:47px}
+}

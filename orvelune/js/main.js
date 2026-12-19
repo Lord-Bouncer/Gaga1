@@ -8,3 +8,19 @@ window.addEventListener('pagehide',()=>{if(!isBusy)saveState()})
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&!isBusy)saveState();else if(!isBusy)renderTopbarAndIdle()
 })
+
+// A Telegram sheet can retain a previous stable height while its visible area shrinks.
+function syncVisibleArea(){
+ const area=window.visualViewport
+ if(area && area.scale>1.01)return
+ const heights=[window.innerHeight,area?.height,tg?.viewportHeight].filter(n=>Number.isFinite(n)&&n>0)
+ if(!heights.length)return
+ const height=Math.floor(Math.min(...heights))+'px'
+ const style=document.documentElement.style
+ if(style.getPropertyValue('--visible-height')!==height)style.setProperty('--visible-height',height)
+}
+syncVisibleArea()
+window.visualViewport?.addEventListener('resize',syncVisibleArea)
+window.addEventListener('resize',syncVisibleArea)
+window.addEventListener('pageshow',syncVisibleArea)
+tg?.onEvent?.('viewportChanged',syncVisibleArea)

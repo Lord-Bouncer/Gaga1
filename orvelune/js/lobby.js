@@ -25,9 +25,18 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
  byId('cardModal').classList.add('open')
  panel.querySelector('.folio-scroll').scrollTop=y
 }
+// Position the face on the scene axis without stretching the portrait or exposing an edge.
+// Measured horizontal focus as a fraction of each full illustration.
+const portraitFocus=[.48,.53,.52,.52,.52,.548,.49,.5,.5,.5,.5,.51,.51,.49,.54,.49,.54,.51,.51,.48,.54,.5,.5,.48,.5,.5,.5]
+function portraitPosition(card){
+ const focus=portraitFocus[card?.art]??.5
+ const width=50/Math.min(focus,1-focus)
+ const left=focus>.5?100-width:0
+ return `--portrait-width:${width.toFixed(2)}%;--portrait-left:${left.toFixed(2)}%`
+}
 function renderLobby(){
  const c=favorite()
- byId('lobby').innerHTML=`<div class="scene">${heroScene()}</div>
+ byId('lobby').innerHTML=`<div class="scene" style="${portraitPosition(c)}">${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать любимую героиню" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
  <div class="shortcuts"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
