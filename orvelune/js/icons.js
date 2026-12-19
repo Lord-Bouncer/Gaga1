@@ -135,9 +135,9 @@ SVG_PATHS.bolt=SVG_PATHS.energy
 
 // Enamel miniatures for the lobby. Shared gradients are defined once.
 function relic(name){
- const wheel=Array.from({length:10},(_,i)=>`<path transform="rotate(${i*36} 32 32)" d="M32 32L24 7Q32 4 40 7Z" stroke="#ffe294" fill="${['#f73478','#2a59cd','#11bdce','#9d299d','#ed583b'][i%5]}"/>`).join('')
+
  const paths={
- roulette:wheel+'<circle cx="32" cy="32" r="10"/><path d="M32 18L36 31L32 39L28 31Z" fill="#9a1254"/>',
+
  crown:'<path d="M9 19L21 30L32 12L43 30L55 19L50 44Q32 53 14 44Z"/><path d="M14 39Q32 48 50 39V46Q32 55 14 46Z"/><path d="M32 22L39 32L32 42L25 32Z" fill="#b10b51"/><circle cx="32" cy="12" r="4"/><circle cx="10" cy="18" r="3"/><circle cx="54" cy="18" r="3"/>',
  chest:'<path d="M10 28Q10 14 22 14H42Q54 14 54 28V46L48 51H16L10 46Z" fill="#96204a" stroke-width="3"/><path d="M8 27H56V33H8ZM16 16H21V49H16ZM43 16H48V49H43Z"/><path d="M32 20L40 31L32 42L24 31Z" fill="#35deff" stroke-width="3"/>',
  star:'<path d="M32 2L38 24L61 32L38 39L32 62L26 39L3 32L26 24Z"/><path d="M32 16L38 32L32 48L26 32Z" fill="#c498ff"/>'
@@ -149,12 +149,12 @@ document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="
 <radialGradient id="enamel"><stop stop-color="#956bfb"/><stop offset=".72" stop-color="#2e2274"/><stop offset="1" stop-color="#060923"/></radialGradient></defs></svg>`)
 
 function navigationEmblem(key){
- const paths={
- home:'M2 28H30V31H2ZM4 27V14L8 7L12 14V27ZM12 27V10L16 1L20 10V27H18V22Q16 18 14 22V27ZM20 27V14L24 7L28 14V27Z',
- inventory:'M1 7L11 4L15 25L6 28ZM9 3H23V26H9ZM21 3L31 7L25 28L14 24Z',
- packs:'M16 0L18 13L28 4L20 14L32 16L20 18L28 28L18 20L16 32L14 20L4 28L12 18L0 16L12 14L4 4L14 12Z',
- battle:'M2 2L8 4L23 21L26 18L28 20L25 23L31 28L28 31L23 25L20 28L18 26L21 23L4 8ZM30 2L28 8L11 23L14 26L12 28L9 25L4 31L1 28L7 23L4 20L6 18L9 21L24 4Z',
- profile:'M16 2C7 2 7 12 12 17L11 20Q3 22 2 29H30Q29 22 21 20L20 17C25 12 25 2 16 2Z'
+ const symbols={
+  home:'<path d="M4 55H60V59H4ZM8 52V29H20V52ZM44 52V29H56V52ZM21 52V22L32 4L43 22V52H37V43Q32 33 27 43V52Z"/><path d="M5 29L14 12L23 29ZM41 29L50 12L59 29ZM18 23L32 2L46 23Z"/><path fill="#161c39" d="M12 43V34L14 32L16 34V43ZM48 43V34L50 32L52 34V43ZM28 29L32 23L36 29L32 35Z"/><path d="M4 50H23V53H4ZM41 50H60V53H41Z"/>',
+  inventory:[-19,19,0].map(a=>`<g transform="rotate(${a} 32 51)"><rect x="17" y="7" width="30" height="46" rx="3"/><path d="M20 11H44V49H20Z" fill="#111936"/><path d="M32 15L34 27L42 30L34 32L32 45L30 32L22 30L30 27Z"/></g>`).join(''),
+  packs:'<g fill="none"><circle cx="32" cy="32" r="25" stroke-width="1.5"/><circle cx="32" cy="32" r="20" stroke-width=".7"/></g>'+[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a} 32 32)"><path d="M32 ${a%90?11:1}L38 30L32 32L26 30Z"/><path d="M32 ${a%90?11:1}L38 30L32 32Z" fill="#9d5a26" stroke-width=".25"/></g>`).join('')+'<path d="M32 23L39 32L32 41L25 32Z" fill="#fff3ba"/>',
+  battle:[-45,45].map(a=>`<g transform="rotate(${a} 32 32)"><path d="M32 -5L37 4L35 45H29L27 4Z"/><path fill="#995824" d="M32 0L35 6L34 43H32Z"/><path d="M19 48L20 41L26 44H38L44 41L45 48L35 47V59L37 62L32 67L27 62L29 59V47Z"/><path d="M32 40L37 45L32 50L27 45Z" fill="#844392"/></g>`).join(''),
+  profile:'<path d="M32 4Q13 4 17 26L21 32Q23 38 18 42Q4 47 4 57H60Q59 48 45 42Q40 38 43 32L47 26Q52 4 32 4Z"/><path d="M19 42L32 50L45 42L40 56H24Z" fill="#141736"/><path d="M29 52L32 48L35 52L32 56Z"/><path d="M19 21Q27 20 34 10Q38 18 45 20Q42 8 32 8Q22 8 19 21Z" fill="#925125"/>'
  }
- return `<svg viewBox="0 0 32 32" class="nav-gold">${key==='packs'?'<circle cx="16" cy="16" r="13" fill="none" stroke="#ffd681"/>':''}<path d="${paths[key]}" stroke="#fddc98" stroke-width=".5" fill="url(#rim)"/>${key==='inventory'?'<path d="M10 4H22V26H10Z" fill="#161c39" stroke="#ffdf91"/><path d="M16 8L17 14L21 15L17 16L16 22L15 16L11 15L15 14Z" fill="url(#rim)"/>':''}</svg>`
+ return `<svg viewBox="0 0 64 64" aria-hidden="true" class="nav-gold"><g fill="url(#rim)" stroke="#fff0bc" stroke-width="1.2" stroke-linejoin="round">${symbols[key]}</g></svg>`
 }

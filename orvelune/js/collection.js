@@ -3,7 +3,7 @@
       const whole = Math.floor(state.accumulatedCoins); if (whole <= 0) return showToast('Доход пока копится');
       state.coins += whole; state.accumulatedCoins -= whole;
       SoundFX.coin(); haptic('success'); showToast(`Собрано +${formatNum(whole)} монет`);
-      saveState(); renderActiveView();
+      saveState(); renderActiveView(); animateIncome();
     }
 
     // =========================================================================
@@ -13,26 +13,26 @@
     function getTodayStr() { return new Date().toISOString().slice(0, 10); }
     function canSpinRoulette() { return state.roulette.lastSpinDate !== getTodayStr(); }
 
-    function buildRouletteSVG() {
-      const n = ROULETTE_SECTORS.length, step = 360 / n;
-      let slices = '';
-      ROULETTE_SECTORS.forEach((s, i) => {
-        const a1 = (i * step - 90) * Math.PI / 180;
-        const a2 = ((i + 1) * step - 90) * Math.PI / 180;
-        const x1 = 100 + 100 * Math.cos(a1), y1 = 100 + 100 * Math.sin(a1);
-        const x2 = 100 + 100 * Math.cos(a2), y2 = 100 + 100 * Math.sin(a2);
-        const midDeg = i * step + step / 2;
-        slices += `<path d="M100,100 L${x1},${y1} A100,100 0 0,1 ${x2},${y2} Z" fill="${i===7?'url(#jack)':i%2?'url(#violet)':'url(#indigo)'}" stroke="#eac883" stroke-width="1.5"/>
-          <g transform="rotate(${midDeg} 100 100)"><path d="M-1 0L100 100" opacity="0"/><path d="M91 7L97 6L100 4L103 6L109 7L100 6Z" fill="#ffdd81"/></g>`
-      });
-      return `<svg viewBox="0 0 200 200" style="width:100%;height:100%;display:block;"><defs>${[['indigo','#283775'],['violet','#48236e'],['jack','#a0377e']].map(([id,tint])=>`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="100"><stop stop-color="#ab64ff"/><stop offset=".34" stop-color="#120e38"/><stop offset=".76" stop-color="${tint}"/><stop offset="1" stop-color="#0b1130"/></radialGradient>`).join('')}</defs>${slices}</svg>`+ROULETTE_SECTORS.map((s,i)=>{
- const pack=[null,null,null,'F',null,'E','D',null][i]
- const sprite=[0,1,null,null,2,null,null,3][i]
- const art=pack?renderPackVisual({id:pack}):i===2?'<img src="pot_heal.webp" alt="">':`<i style="background-position:${sprite%2*100}% ${Math.floor(sprite/2)*100}%"></i>`
- return `<div class="slice" style="--angle:${(i+.5)*step}deg"><div class="gift">${art}</div><b>${['400','1 200','Зелье ×2','Пак F ×2','+3','Пак E','Пак D','Джекпот'][i]}</b></div>`
- }).join('')
+    // Keep visual labels tied to prize IDs. The rules own weights and rewards.
+    const prizeArt = {
+      c400:['400',0],c1200:['1 200',1],heal2:['Зелье ×2','heal'],
+      packF2:['Пак F ×2','F'],energy3:['+3',2],packE:['Пак E','E','shield'],
+      packD:['Пак D','D','fury'],jackpot:['Пак S','S','revive']
     }
-
+    function buildRouletteSVG() {
+      const total=ROULETTE_SECTORS.reduce((n,s)=>n+s.weight,0)
+      const step=360/ROULETTE_SECTORS.length
+      return ROULETTE_SECTORS.map((s,i)=>{
+        const [label,art,extra]=prizeArt[s.id]||[s.short]
+        const img=typeof art==='number'
+          ? `<i style="background-position:${art%2*100}% ${Math.floor(art/2)*100}%"></i>`
+          : art==='heal'?'<img src="pot_heal.webp" alt="">':art?renderPackVisual({id:art}):''
+        const bonus=extra?`<img class="bonus" src="pot_${extra}.webp" alt="${{shield:'Щит Эгиды',fury:'Эликсир ярости',revive:'Воскрешение'}[extra]}">`:''
+        return `<div class="slice" data-prize="${s.id}" style="--angle:${(i+.5)*step}deg"><div class="prize-face">
+          <div class="gift">${img}${bonus}</div><b>${label}</b><small>${s.weight*100/total}%</small>
+        </div></div>`
+      }).join('')
+    }
     let wheelCountdown
     function updateWheelTime(){
       const btn=byId('spinRouletteBtn')
@@ -56,16 +56,18 @@
       SoundFX.click();
       const ready = canSpinRoulette();
       document.getElementById('rouletteModalContent').innerHTML = `
-        <div class="host"><h2>Колесо<br>Фортуны</h2><p>Раз в день · бесплатно</p></div>
+        <div class="host"><h2>Колесо<br>фортуны</h2><p>Раз в день · бесплатно</p></div>
         <div class="roulette-wrap">
           <div class="roulette-pin"></div>
-          <div class="roulette-wheel" id="dailyWheelEl" style="transform:rotate(${rouletteAngle}deg);">${buildRouletteSVG()}</div>
+          <div class="roulette-wheel" id="dailyWheelEl" style="--spin:${rouletteAngle}deg">${buildRouletteSVG()}</div>
           <div class="roulette-hub">${navigationEmblem("packs")}</div>
         </div>
-        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" style="font-size:12px;font-weight:800;min-height:18px;color:var(--gold-bright);"></div>
+        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status"></div>
         <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
-      document.getElementById('rouletteModal').classList.add('open');watchWheel();
+      byId('rouletteModal').classList.add('open')
+      watchWheel()
+      byId('rouletteModalContent').querySelector(ready?'#spinRouletteBtn':'.btn-secondary').focus({preventScroll:true})
     }
 
     function spinDailyRoulette() {
@@ -86,9 +88,12 @@
       const landDeg = (360 - targetCenter + jitter + 360) % 360;
       rouletteAngle = Math.ceil(rouletteAngle / 360) * 360 + 360 * 6 + landDeg;
 
-      document.getElementById('dailyWheelEl').style.transform = `rotate(${rouletteAngle}deg)`;
+      byId('dailyWheelEl').style.setProperty('--spin', rouletteAngle+'deg');
 
       byId('dailyWheelEl').querySelector('.winner')?.classList.remove('winner')
+      byId('rouletteResText').textContent='Колесо вращается…'
+      byId('spinRouletteBtn').textContent='Вращение…'
+      byId('rouletteModalContent').querySelector('.btn-secondary').disabled=true
       let ticks = 0;
       const tInt = setInterval(() => { ticks++; SoundFX.tick(); if (ticks >= 26) clearInterval(tInt); }, 145);
 
@@ -97,9 +102,10 @@
         const rewardMsg = ROULETTE_SECTORS[winIdx].apply();
         state.roulette.lastSpinDate = getTodayStr();
         SoundFX.win(); haptic('success');
+        byId('rouletteModalContent').querySelector('.btn-secondary').disabled=false
         watchWheel();byId('dailyWheelEl').querySelectorAll('.slice')[winIdx].classList.add('winner');const resEl = document.getElementById('rouletteResText');
         if (resEl) resEl.textContent = `Выигрыш: ${rewardMsg}`;
-        showToast(rewardMsg);
+        if(!resEl)showToast(rewardMsg);
         isBusy = false; saveState(); renderActiveView();
       }, 4350);
     }
@@ -400,6 +406,9 @@
       upgCurrentAngle = Math.ceil(upgCurrentAngle / 360) * 360 + 360 * 5 + targetDeg;
       document.getElementById('wheelPointerWrap').style.transform = `rotate(${upgCurrentAngle}deg)`;
 
+      byId('rouletteResText').textContent='Колесо вращается…'
+      byId('spinRouletteBtn').textContent='Вращение…'
+      byId('rouletteModalContent').querySelector('.btn-secondary').disabled=true
       let ticks = 0;
       const tickInt = setInterval(() => { ticks++; SoundFX.tick(); if (ticks % 4 === 0) haptic('light'); if (ticks >= 22) clearInterval(tickInt); }, 140);
 

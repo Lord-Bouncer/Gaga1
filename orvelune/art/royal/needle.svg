@@ -1,0 +1,6 @@
+<svg viewBox="0 0 64 84" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="a"><stop stop-color="#b3671a"/><stop offset=".35" stop-color="#ffffca"/><stop offset=".6" stop-color="#b57533"/><stop offset=".92" stop-color="#ffebae"/></linearGradient></defs>
+<path d="M32 2L47 31L61 23L52 42L43 46L32 80L21 46L12 42L3 23L17 31Z" fill="url(#a)" stroke="#ffedbf" stroke-width="2"/>
+<path d="M32 10L45 33L32 56L19 33Z" fill="#461854" stroke="#fff0b0"/>
+<path d="M32 14L41 33L32 51L23 33Z" fill="#fd94ff"/><path d="M32 14L41 33L32 51Z" fill="#8639d6"/><path d="M32 51L41 33H23Z" fill="#c14cfe"/><path d="M32 23L34 31L40 33L34 34L32 41L30 34L24 33L30 31Z" fill="white"/>
+</svg>

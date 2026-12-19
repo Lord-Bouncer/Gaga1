@@ -17,9 +17,9 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
  const c=CARDS_DB.find(x=>x.id===id)
  if(!c){switchTab("packs");return}
  const panel=byId('cardModalContent'),y=panel.querySelector('.folio-scroll')?.scrollTop||0
- panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби</strong><button class="dismiss" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби</strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <div class="sample">${heroScene(c)}<b>${c.name} · ${c.rank}</b></div>
- <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'♥ ':''}${x.name}</b></button>`).join('')}</div></div>
+ <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button aria-pressed="${id===x.id}" class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'♥ ':''}${x.name}</b></button>`).join('')}</div></div>
  <div class="actions"><button class="btn" onclick="openCardModal('${id}')">Карта 3D</button>
  ${state.owned[id]?`<button class="btn btn-primary" onclick="chooseHero('${id}')">Выбрать</button>`:`<button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs')">К призыву</button>`}</div>`
  byId('cardModal').classList.add('open')
@@ -29,10 +29,10 @@ function renderLobby(){
  const c=favorite()
  byId('lobby').innerHTML=`<div class="scene">${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать любимую героиню" onclick="pickFavorite()"></button>
- <div class="logo"><i>✦</i>ORVELUNE</div>
- <div class="shortcuts"><button onclick="openRouletteModal()"><i>${relic('roulette')}</i><b>Колесо<br>призов</b>${canSpinRoulette()?'<em>!</em>':''}</button></div>
+ <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
+ <div class="shortcuts"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
  <div class="lobby-bottom">
- ${c?`<div class="heroLine"><button onclick="openCardModal('${c.id}')">${relic('star')}${c.name}</button><button onclick="pickFavorite()" aria-label="Сменить героиню">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать героиню':'Призови свою первую героиню'}</button>`}
+ ${c?`<div class="heroLine"><button onclick="openCardModal('${c.id}')">${elementSeal(c.element)}${c.name}</button><button onclick="pickFavorite()" aria-label="Сменить героиню">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать героиню':'Призови свою первую героиню'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
  updateIncome()
 }
@@ -40,8 +40,9 @@ function updateIncome(){
  if(!byId('earn'))return
  const earn=byId('earn'),key=[Math.floor(state.accumulatedCoins),getIncomePerHour()].join('/')
  if(earn.dataset.key===key)return
+ byId('collect').classList.toggle('saving',getUniqueCount()>0&&state.accumulatedCoins<1)
  earn.dataset.key=key
- earn.innerHTML=getUniqueCount()?`${ico('coin',18)} ${formatNum(state.accumulatedCoins)}<small>+${formatNum(getIncomePerHour())} / ч · до 6 ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
+ earn.innerHTML=getUniqueCount()?`${ico('coin',18)} ${coinLabel(state.accumulatedCoins)}<small>+${coinLabel(getIncomePerHour())} / ч · до 6 ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
 }
 function renderTopbarAndIdle(){
  processPassiveIncome()
@@ -53,7 +54,7 @@ function renderTopbarAndIdle(){
  byId('leagueShortcut').innerHTML=renderRankBadgeImg(lg.id,44,lg.color)
  byId('leagueShortcut').ariaLabel='Ранги · '+lg.name
  }
- if(byId('cash').dataset.coins!=state.coins){byId('cash').dataset.coins=state.coins;byId('cash').innerHTML=ico('coin',20)+formatNum(state.coins)}
+ if(byId('cash').dataset.coins!=state.coins){byId('cash').dataset.coins=state.coins;byId('cash').innerHTML=ico('coin',20)+coinLabel(state.coins)}
  byId('profNavDot')?.classList.toggle('show',hasUnclaimedAch())
  if(state.activeTab==='profile'&&byId('profileArt').dataset.key!==stamp){
  const cover=byId('profileArt')
@@ -61,9 +62,41 @@ function renderTopbarAndIdle(){
  cover.innerHTML=heroScene()+'<strong>ORVELUNE</strong>'
 
  }
- if(state.activeTab==='home') updateIncome()
+ if(state.activeTab==='home'){
+   updateIncome()
+   const badge=byId('dailyBadge')
+   if(badge)badge.hidden=!canSpinRoulette()
+ }
  if(byId('meter')){
    byId('meter').textContent=state.arena.energy+'/'+state.arena.maxEnergy
    document.querySelectorAll('.opp-card-v2 .btn-challenge').forEach(b=>b.disabled=state.arena.energy<=0||!getUniqueCount())
+ }
+}
+
+
+function elementSeal(id){
+ const e=ELEMENTS[id]
+ return `<span class="seal" style="--gem:${e.color}" role="img" aria-label="${e.name}">${ico(e.icon,22,e.color)}</span>`
+}
+function coinLabel(n){
+ if(n<1000000)return formatNum(n)
+ const label=n>=1e9?(n/1e9).toFixed(2)+' млрд':(n/1e6).toFixed(2)+' млн'
+ return `<span aria-label="${formatNum(n)}" title="${formatNum(n)}">${label.replace('.00','').replace('.',',')}</span>`
+}
+function animateIncome(){
+ if(state.settings.light||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return
+ const from=byId('earn')?.getBoundingClientRect(),to=byId('cash')?.getBoundingClientRect()
+ if(!from||!to)return
+ for(let i=0;i<4;i++){
+   const coin=document.createElement('span')
+   coin.className='flight'
+   coin.innerHTML=ico('coin',19)
+   document.body.append(coin)
+   const arc=coin.animate([
+    {transform:`translate(${from.left}px,${from.top}px)`},
+    {transform:`translate(${to.left/2+i*19}px,${from.top*.55}px) scale(1.3)`},
+    {transform:`translate(${to.left+6}px,${to.top+4}px) scale(.8)`}
+   ],{duration:540,delay:i*55,easing:'ease-in'})
+   arc.onfinish=arc.oncancel=()=>coin.remove()
  }
 }

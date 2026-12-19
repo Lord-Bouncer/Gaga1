@@ -2,10 +2,10 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=3feeb443443a">
+<link rel="stylesheet" href="css/game.min.css?v=cb97ae354092">
 </head>
 <body class="tab-home">
   <div class="toast" id="toast"></div>
@@ -177,7 +177,7 @@
   <!-- MODALS -->
   <div class="modal-backdrop" id="cardModal" onclick="if(event.target.id==='cardModal') hideModal('cardModal')"><div class="modal-card" id="cardModalContent"></div></div>
   <div class="modal-backdrop" id="multiModal" onclick="if(event.target.id==='multiModal') hideModal('multiModal')"><div class="modal-card" id="multiModalContent"></div></div>
-  <div class="modal-backdrop" id="rouletteModal" onclick="if(event.target.id==='rouletteModal' && !isBusy) hideModal('rouletteModal')"><div class="modal-card" id="rouletteModalContent"></div></div>
+  <div class="modal-backdrop" id="rouletteModal" onclick="if(event.target.id==='rouletteModal' && !isBusy) hideModal('rouletteModal')"><div class="modal-card" id="rouletteModalContent" role="dialog" aria-modal="true" aria-label="Колесо фортуны"></div></div>
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') hideModal('settingsModal')"><div class="modal-card" id="settingsModalContent"></div></div>
   <div class="modal-backdrop" id="cheatModal" onclick="if(event.target.id==='cheatModal') hideModal('cheatModal')"><div class="modal-card" id="cheatModalContent"></div></div>
   <div class="modal-backdrop" id="prepModal" onclick="if(event.target.id==='prepModal') hideModal('prepModal')"><div class="modal-card" style="max-width:410px;" id="prepModalContent"></div></div>
@@ -203,6 +203,6 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=f0e38808faf8"></script>
+<script defer src="js/game.min.js?v=73721fa389fc"></script>
 
 </body></html>

@@ -17,7 +17,13 @@
       window.scrollTo(0,0); renderActiveView(); saveState();
     }
 
-    function hideModal(id) { if(id==='rouletteModal')clearInterval(wheelCountdown); document.getElementById(id).classList.remove('open'); }
+    function hideModal(id) {
+      document.getElementById(id).classList.remove('open')
+      if(id==='rouletteModal'){
+        clearInterval(wheelCountdown)
+        document.querySelector('.shortcuts button')?.focus({preventScroll:true})
+      }
+    }
     function resetDemo() { if (!confirm('Точно сбросить весь прогресс?')) return; state = defaultState(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];upgSelectedInputs=[];upgTargetId=null;switchTab('home'); }
     let toastT = null;
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500); }
