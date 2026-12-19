@@ -97,7 +97,7 @@
       const enLg = b.cfg.enemyLeague || myLg;
       const myLead = b.mySquad[0]?.card || CARDS_DB[0];
       const enLeadCard = b.enemySquad[0]?.card || CARDS_DB[0];
-      const myAvSvg = renderCharacterArt(myLead);
+      const myAvSvg = accountPortrait();
       const firstEnemy = b.enemySquad[0];
       const enAvSvg = firstEnemy.card ? renderCharacterArt(enLeadCard) : beastArt(firstEnemy.boss || firstEnemy.mob);
 

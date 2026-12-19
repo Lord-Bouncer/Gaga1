@@ -55,17 +55,6 @@ function trimArt(rank){
  ${n>=5?`<path d="M50 1L55 6L50 ${n+6}L45 6Z" fill="var(--jewel)" stroke="#ffedbf" stroke-width=".8"/><path d="M50 2L46 6L50 ${n+5}Z" fill="#fff8"/>`:''}
  ${ceremonialBorder(n,metal)}</svg>`
 }
-function reverseSeal(rank,i){
- const metal=`url(#forge-${rank})`,arc=2+i*.5
- return `<svg class="engravedBack" viewBox="0 0 100 150" aria-label="${rank} · ORVELUNE">
- <g stroke="${metal}" stroke-width=".6" fill="none">
- <path d="M21 15Q36 ${15-arc} 50 11Q64 ${15-arc} 79 15M25 14Q50 ${33+i} 75 14M13 131Q50 126 87 131M13 137Q50 142 87 137"/>
- ${Array.from({length:i+1},(_,k)=>`<path transform="translate(${50+(k-i/2)*3} 142)" d="M0 -1.5L1 0L0 1.5L-1 0Z" fill="${metal}"/>`).join('')}
- </g>
- <g transform="translate(30 10) scale(.4)">${rankInscription(rank,100)}</g>
- <text x="50" y="137" text-anchor="middle" fill="url(#leafGold)" font-family="Georgia,serif" font-size="8" font-weight="bold" letter-spacing="1.15" stroke="#291328" stroke-width="1.35" paint-order="stroke">ORVELUNE</text>
- </svg>`
-}
 // One heraldic die per rank. SVG coordinates keep the inscription and bevel aligned at all scales.
 // The same engraved letterforms are used on devices with different system fonts.
 // Each glyph has a 26 by 32-unit em with counters cut out using evenodd.
@@ -121,7 +110,7 @@ function renderFramedCard(card,opts={}){
  const stars=starCount(card,lvl)
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
- <span class="print">${renderCharacterArt(card,opts.size==='lg')}</span>${trimArt(rank)}${RANK_KEYS.indexOf(rank)>=6?'<i class="foil"></i>':""}
+ <span class="print" style="--lift:${[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,6,8,6][card.art]}%;--bleed:url(${new URL(".",document.baseURI).href}art/dawn/${opts.size==="lg"?"":"s"}${card.art}.webp)">${renderCharacterArt(card,opts.size==='lg')}</span>${trimArt(rank)}${RANK_KEYS.indexOf(rank)>=6?'<i class="foil"></i>':""}
  ${dieStamp(rank)}
  <span class="jewelMark" title="${el.name}">${ico(el.icon,16,el.color)}</span>
  <span class="heroInscription" style="--size:${Math.min(14,101/Math.max(1,card.name.length))}cqw">${card.name}</span>
@@ -133,7 +122,7 @@ function viewer(c){
  const i=RANK_KEYS.indexOf(c.rank)
  return `<div class="exhibit"><div class="spinspace" aria-label="Проведи пальцем, чтобы повернуть карту">
  <div class="slab" style="--metal:${editions[i][2]};--jewel:${editions[i][3]}"><div class="recto">${renderFramedCard(c,{forceUnlocked:true,size:'lg'})}</div>
- <div class="verso" style="background-image:url(art/reverse/${i}.webp)">${reverseSeal(c.rank,i)}</div>
+ <div class="verso"><img decoding="async" alt="Рубашка ${c.rank} · ORVELUNE" src="art/backs/${c.rank}.webp"></div>
  <i class="core"></i></div></div>
  <div class="inspect"><button data-flip>↻ Перевернуть</button></div></div>`
 }
@@ -173,11 +162,11 @@ function openCardModal(id){
  const qty=state.owned[id]||0, lvl=getCardLevel(id),r=RANKS[c.rank],el=ELEMENTS[c.element]
  const cost=trainingCost(c),{copiesNeeded,maxed}=getCardUpgradeCost(c)
  const panel=byId('cardModalContent')
- panel.innerHTML=`<header class="folio-head"><div><strong>${c.role}</strong><small>${c.rank} · ${editions[RANK_KEYS.indexOf(c.rank)][1]}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong><small>${c.role} · ${c.rank}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <section class="folio-scroll">${viewer(c)}
  <div class="ancestry">${c.race} · ${c.age} г.<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
  <div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('income','В час',formatNum(getCardIncomeHr(c)))}${metric('cards','Дубли',Math.max(0,qty-1))}</div>
- <div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(r.maxPower)}</span></div>
+ <div class="levelLine"><i style="width:${100*lvl/r.maxLvl}%"></i></div><div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(r.maxPower)}</span></div>
  ${qty&&!maxed?`<div class="price"><strong>${formatNum(getCardPower(c))} → ${formatNum(getCardPower(c,lvl+1))} <em>+${formatNum(getCardPower(c,lvl+1)-getCardPower(c))}</em></strong>
  <div>${stat('cards',cost.spent+' / '+copiesNeeded)}　${stat('coin',formatNum(cost.total))}</div>
  ${cost.extra?`<small>Включено ${formatNum(cost.extra)} за недостающие дубли</small>`:''}
