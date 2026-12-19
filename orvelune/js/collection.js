@@ -453,7 +453,7 @@
       document.getElementById('stagePackName').textContent = `${pack.name} • ${pack.series}`;
       const values=Object.entries(pack.weights).filter(([,n])=>n>0)
       const sum=values.reduce((n,[,w])=>n+w,0)
-      byId('stagePackOdds').innerHTML=values.map(([rank,w])=>`<span><b>${rank}</b> ${w*100/sum}%</span>`).join('')
+      byId('stagePackOdds').innerHTML=values.map(([rank,w])=>`<span><b style="--rank-light:${editions[RANK_KEYS.indexOf(rank)][2]}">${rank}</b> ${w*100/sum}%</span>`).join('')
       const openBtn = document.getElementById('stageOpenBtn');
       openBtn.disabled = qty <= 0;
       openBtn.textContent = qty > 0 ? 'Открыть ×1' : 'Нет в наличии';
@@ -486,23 +486,46 @@
     }
     function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView();saveState(); }
 
-    function renderFilterChips() {
-      const filter=(id,key,values,title,callback)=>{
-        byId(id).innerHTML=`<select aria-label="${title}" onchange="${callback}(this.value)">${['ALL',...values].map(k=>`<option value="${k}" ${state[key]===k?'selected':''}>${k==='ALL'?title:ELEMENTS[k]?.name||k}</option>`).join('')}</select>`
-      }
-      filter('rankFilterChips','filterRank',RANK_KEYS,'Ранг','setRankFilter')
-      filter('elemFilterChips','filterElem',ELEMENT_KEYS,'Стихия','setElemFilter')
+    function moveStrip(direction){
+      const strip=byId('packStrip')
+      strip.scrollBy({left:direction*(strip.clientWidth-48),behavior:lowMotion()?'instant':'smooth'})
     }
-    function setRankFilter(r) { SoundFX.click(); state.filterRank = r; renderFilterChips(); renderInventory(); }
-    function setElemFilter(e) { SoundFX.click(); state.filterElem = e; renderFilterChips(); renderInventory(); }
-
-    let albumFilter='all'
+    let albumFilter='all',albumSort='rankDesc'
+    function renderFilterChips(){
+      const select=(id,key,values,title)=>{
+        byId(id).innerHTML=`<select aria-label="${title}">${['ALL',...values].map(k=>`<option value="${k}" ${state[key]===k?'selected':''}>${k==='ALL'?'Все':ELEMENTS[k]?.name||k}</option>`).join('')}</select>`
+      }
+      select('rankFilterChips','filterRank',RANK_KEYS,'Ранг')
+      select('elemFilterChips','filterElem',ELEMENT_KEYS,'Стихия')
+    }
+    function showAlbumFilters(){
+      renderFilterChips()
+      byId('ownership').value=albumFilter
+      byId('sortSelect').value=albumSort
+      byId('albumDialog').showModal()
+    }
+    function resetAlbumFilters(){
+      for(const field of byId('albumDialog').querySelectorAll('select'))field.selectedIndex=0
+    }
+    function applyAlbumFilters(){
+      albumFilter=byId('ownership').value
+      albumSort=byId('sortSelect').value
+      state.filterRank=byId('rankFilterChips').firstChild.value
+      state.filterElem=byId('elemFilterChips').firstChild.value
+      byId('albumDialog').close()
+      SoundFX.click()
+      renderInventory()
+      saveState()
+    }
     function renderInventory() {
       const have=getUniqueCount(), total=CARDS_DB.length
-      byId('album').innerHTML=`<div><strong>${have===total?'Собраны все':'Собрано'} <span>${have}/${total}</span></strong><progress max="${total}" value="${have}"></progress></div><select aria-label="Статус карты" onchange="albumFilter=this.value;renderInventory()">
-      ${Object.entries({all:'Все карты',owned:'Получены',missing:'Не собраны'}).map(([v,n])=>`<option value="${v}" ${albumFilter===v?'selected':''}>${n}</option>`).join('')}</select>`
-
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase(), sort = document.getElementById('sortSelect').value;
+      const active=[albumFilter!=='all',albumSort!=='rankDesc',state.filterRank!=='ALL',state.filterElem!=='ALL'].filter(Boolean).length
+      byId('openFilters').textContent='Фильтры'+(active?' · '+active:'')
+      byId('album').innerHTML=`<div><strong>${have===total?'Собраны все':'Собрано'} <span>${have} / ${total}</span></strong><progress aria-label="Коллекция" max="${total||1}" value="${have}"></progress></div>`
+      const q=byId('searchInput').value.trim().toLowerCase(),sort=albumSort
+      const grid=byId('inventoryGrid'),key=[albumFilter,sort,state.filterElem,state.filterRank,q].join(':')
+      const previous=grid.dataset.key===key?grid.scrollTop:0
+      grid.dataset.key=key
       const list = CARDS_DB.filter(c =>
         (albumFilter==='all'||(albumFilter==='owned')===!!state.owned[c.id]) &&
         (state.filterRank === 'ALL' || c.rank === state.filterRank) &&
@@ -520,6 +543,7 @@
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
       byId("inventoryGrid").scrollTop=0; if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
       mountAlbum(list)
+      grid.scrollTop=previous
     }
 let albumObserver
 function mountAlbum(list){
@@ -528,7 +552,7 @@ function mountAlbum(list){
  const draw=c=>renderFramedCard(c,{showDup:true,onclick:`openCardModal('${c.id}')`})
  if(!window.IntersectionObserver){grid.innerHTML=list.map(draw).join('');return}
  albumObserver=new IntersectionObserver(entries=>{
-   for(const e of entries)e.target.innerHTML=e.isIntersecting?draw(list[e.target.dataset.index]):''
+   for(const e of entries)e.target.innerHTML=(e.isIntersecting||e.target.contains(document.activeElement))?draw(list[e.target.dataset.index]):''
  },{rootMargin:'180px'})
  grid.innerHTML=list.map((_,i)=>`<div style="aspect-ratio:2/3" data-index="${i}"></div>`).join('')
  for(const el of grid.children)albumObserver.observe(el)
