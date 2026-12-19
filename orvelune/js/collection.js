@@ -358,10 +358,10 @@
     }
 
     function clearUpgrader() { if (isBusy) return; upgSelectedInputs = []; upgTargetId = null; document.getElementById('upgCoinSlider').value = 0; updateUpgraderUI(); }
-    function getUpgraderCalc() {
+    function getUpgraderCalc(withCoins=true) {
       let inputVal = 0;
       for (const id of upgSelectedInputs) { const c = CARDS_DB.find(x => x.id === id); if (c) inputVal += RANKS[c.rank].value; }
-      const sliderPct = Number(document.getElementById('upgCoinSlider')?.value || 0);
+      const sliderPct = withCoins ? Number(document.getElementById('upgCoinSlider')?.value || 0) : 0;
       const maxBoost = Math.min(state.coins, Math.max(500, Math.round(inputVal * 1.5)));
       const coinBoost = Math.round((sliderPct / 100) * maxBoost);
       const targetCard = CARDS_DB.find(x => x.id === upgTargetId);
@@ -372,9 +372,8 @@
 
     function updateUpgraderUI() {
       const { chance, coinBoost } = getUpgraderCalc();
-      document.getElementById('upgCoinBoostVal').innerHTML = `${formatNum(coinBoost)} ${ico('coin', 12, 'var(--gold)')}`;
+      document.getElementById('upgCoinBoostVal').innerHTML = `${coinBoost && chance ? '+'+Number((chance-getUpgraderCalc(false).chance).toFixed(1))+' п.п. · ':''}${formatNum(coinBoost)} ${ico('coin', 14)}`;
       document.getElementById('upgChanceText').textContent = `${chance}%`;
-      document.getElementById('upgStatusText').textContent = chance > 0 ? 'Шанс успеха' : 'Выбери карты';
       document.getElementById('wheelChanceArc').style.strokeDashoffset = (2 * Math.PI * 76) * (1 - chance / 100);
 
       const inSlot = document.getElementById('upgInputSlot');
@@ -387,7 +386,11 @@
         slot.classList.toggle('filled',!!items.length)
         slot.innerHTML=`<b>${label}</b><div class="offering" style="--n:${items.length}">${items.length?items.map(c=>renderFramedCard(c,{forceUnlocked:true})).join(''):ico('spark',35)}</div><small>${items.length?'Изменить':hint}</small>`
       }
-      document.getElementById('upgSpinBtn').disabled = !(upgSelectedInputs.length > 0 && target && !isBusy);
+      const button=byId('upgSpinBtn')
+      button.disabled=!(upgSelectedInputs.length && target && !isBusy)
+      button.textContent=isBusy?'Ритуал…':chance?'Усилить · '+chance+'%':!upgSelectedInputs.length?'Нужны дубли':'Нужна цель'
+      byId('upgStatusText').textContent=chance?'Шанс успеха':'Выбери карты'
+      byId('upgStatusText').dataset.risk=chance?'Риск '+Number((100-chance).toFixed(1))+'%':''
     }
 
     function spinUpgrader() {
@@ -398,6 +401,7 @@
       if(upgSelectedInputs.some(id=>upgSelectedInputs.filter(x=>x===id).length>=(state.owned[id]||0))){clearUpgrader();showToast('Состав коллекции изменился');return}
 
       isBusy = true; document.getElementById('upgSpinBtn').disabled = true;
+      byId('upgSpinBtn').textContent='Ритуал…'
       for (const id of upgSelectedInputs) state.owned[id] = Math.max(0, (state.owned[id] || 0) - 1);
       state.coins = Math.max(0, state.coins - coinBoost);
 
@@ -421,7 +425,7 @@
           state.stats.upgLosses += 1;
           const xp = Math.max(10, Math.min(250, Math.round(inputVal * 0.025)));
           addXP(xp); SoundFX.lose(); haptic('error');
-          showToast(`Не повезло. Утешительный +${xp} XP`);
+          showToast(`Неудача · Дубли −${upgSelectedInputs.length} · Монеты −${formatNum(coinBoost)} · +${xp} XP`);
         }
         upgSelectedInputs = []; document.getElementById('upgCoinSlider').value = 0;
         isBusy = false; saveState(); updateUpgraderUI(); renderTopbarAndIdle();
@@ -483,7 +487,7 @@
     let albumFilter='all'
     function renderInventory() {
       const have=getUniqueCount(), total=CARDS_DB.length
-      byId('album').innerHTML=`<div><strong>${have===total?'Коллекция собрана':'Собрано'} · ${have} / ${total}</strong><progress max="${total}" value="${have}"></progress></div><select aria-label="Статус карты" onchange="albumFilter=this.value;renderInventory()">
+      byId('album').innerHTML=`<div><strong>${have===total?'Собраны все':'Собрано'} <span>${have}/${total}</span></strong><progress max="${total}" value="${have}"></progress></div><select aria-label="Статус карты" onchange="albumFilter=this.value;renderInventory()">
       ${Object.entries({all:'Все карты',owned:'Получены',missing:'Не собраны'}).map(([v,n])=>`<option value="${v}" ${albumFilter===v?'selected':''}>${n}</option>`).join('')}</select>`
 
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase(), sort = document.getElementById('sortSelect').value;
@@ -502,7 +506,7 @@
       });
       document.getElementById('invOwnedCount').textContent = getUniqueCount();
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
-      if(!list.length){byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
+      byId("inventoryGrid").scrollTop=0; if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
       mountAlbum(list)
     }
 let albumObserver

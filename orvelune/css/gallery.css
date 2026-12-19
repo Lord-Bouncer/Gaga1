@@ -1,0 +1,112 @@
+/* One compact royal header and tab strip shared across the album and ritual. */
+#view-inventory,#view-upgrader,#view-packs{padding-top:4px;gap:7px}
+#view-inventory h2,#view-upgrader h2,#view-packs h2,#profileSubContent h2,.btab-ranks h2{
+ font:600 clamp(26px,3.8dvh,34px)/1.15 var(--royal);padding:2px 0;color:#ffefc8;letter-spacing:.015em
+}
+.view h2:before,.view h2:after{content:'✦';color:#ffdc91;display:inline-block;margin:0 12px;font-size:.55em;vertical-align:middle}
+.book,#profileSubTabs,#battleSubTabs{background:linear-gradient(90deg,transparent,#080f22e6 12% 88%,transparent);gap:2px;padding:3px 0;border-image:var(--royal-gold) 1}
+body .book button,body #profileSubTabs button,body #battleSubTabs button{font:600 clamp(15px,4.7vw,21px)/1.1 var(--royal);min-height:44px;padding:0 2px;text-align:center;justify-content:center;letter-spacing:0}
+body .book button{font-size:21px}
+body.tab-inventory .book button:first-child,body.tab-upgrader .book button:last-child,body #profileSubTabs button.active,body #battleSubTabs button.active,.actions .btn.btn-primary,#upgSpinBtn,.stage-actions .btn.btn-primary,#multiModal .btn.btn-primary{
+ background:url(../art/royal/action.svg) center/100% 100% no-repeat!important;clip-path:none;filter:drop-shadow(0 1px 5px #f4af4f52)
+}
+.tab-inventory .book button:first-child:before,.tab-upgrader .book button:last-child:before,#profileSubTabs button.active:before,#battleSubTabs button.active:before,.actions .btn.btn-primary:before,#upgSpinBtn:before,.stage-actions .btn.btn-primary:before,#multiModal .btn.btn-primary:before{display:none}
+#album{padding:5px 10px;gap:8px;clip-path:var(--facet);background:var(--blue);border-block:1px solid #dcb875;border-inline:0;color:#fff4db;font:500 13px var(--ledger)}
+#album strong{display:flex;justify-content:space-between;align-items:center;font-weight:600;white-space:nowrap;gap:6px}
+#album strong span{color:#ffdd91}
+#album progress{height:6px;appearance:none;border:1px solid #dbb474;border-radius:6px;overflow:hidden}
+#album progress::-webkit-progress-bar{background:#090b1e}
+#album progress::-webkit-progress-value{background:linear-gradient(180deg,#fff7ce,#edb553 60%,#9f5a1d)}
+#view-inventory .controls-box{background:none;border:none;padding:0;gap:5px;border-radius:0;box-shadow:none}
+#view-inventory .controls-box :is(input,select),#album select,#upgraderDrawer input[type=text]{
+ background:linear-gradient(120deg,#1d2b52,#0e132b);font:500 12px var(--ledger);color:#fff1d2;border:1px solid #b2955f;border-radius:3px;padding:0 7px;height:40px
+}
+#album select{max-width:37%;height:38px}
+select option{background:#111932;color:#fff1db}
+#view-inventory .controls-box input{font-size:14px}
+#view-inventory .controls-box input::placeholder{color:#e2dacf}
+#view-inventory .cards-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;isolation:isolate;padding:4px 0 12px}
+#inventoryGrid .collectible{content-visibility:visible}
+#inventoryGrid .collectible.locked .print{filter:saturate(.25) brightness(.53)}
+#inventoryGrid .locked .stellar{display:none}
+#inventoryGrid .locked .plate:before{content:''}
+#inventoryGrid .locked .plate:after{content:'◇';padding-left:2px}
+@media(max-width:350px){#album{font-size:11px}#view-inventory .cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep the edition trim, but use an inset enamel cartouche and a separate star rail. */
+.fcard.collectible{box-shadow:0 2px 5px #060616ab,0 0 3px var(--jewel);border-radius:8% / 5.33%}
+.collectible.r-UR,.collectible.r-SSS{box-shadow:0 0 5px var(--jewel),0 0 2px var(--metal)}
+.collectible .rank-tag{font:600 16cqw/1 var(--royal);min-width:27%;padding:0 3% 1%;height:16%;border-radius:32% 42% 52% 29%;color:#fff6d8;box-shadow:inset 0 0 0 .7cqw #351831,0 1px 3px #09091c}
+.collectible.r-SSS .rank-tag{font-size:12.4cqw}
+.collectible .copies{font:600 8cqw/1.1 var(--ledger);gap:1cqw;padding:1% 3%}
+.collectible .plate{bottom:2.5%;width:92%;left:4%;height:12%;color:#fff6d8;font:600 12.5cqw/1 var(--royal);background:linear-gradient(132deg,#9c6534,var(--metal) 22%,#fff5ba 55%,var(--metal) 80%,#815424);border:0;clip-path:polygon(0 50%,6% 10%,32% 10%,37% 0,63% 0,68% 10%,94% 10%,100% 50%,94% 94%,6% 94%)}
+.collectible .plate:before{background:linear-gradient(115deg,var(--jewel),#0b1128 20% 76%,var(--jewel));inset:.8cqw;clip-path:inherit}
+.collectible .gem{width:18%;right:4%;bottom:15%;border-color:var(--metal)}
+.collectible .stellar{inset:auto 24% 15%;padding:1.3% 2%;gap:1%;font-size:10cqw;background:linear-gradient(90deg,transparent,#090c26cc 13% 87%,transparent)}
+.collectible .stellar i{display:block;color:#716480;-webkit-text-stroke:.35cqw #ecd9b2}
+.collectible .stellar .lit{color:#ffdc65;-webkit-text-stroke:.5cqw #fff2ae}
+.collectible .stellar .lit:nth-child(3){transform:translateY(-7%) scale(1.16)}
+.collectible.perfect .stellar:after{content:'✦';position:absolute;bottom:91%;color:#ffda8b;font-size:8cqw}
+.collectible .lv{bottom:25%;left:4%}
+.collectible:has(.stellar .lit) .engraving{filter:drop-shadow(0 0 .6cqw var(--jewel)) brightness(1.14)}
+.collectible:has(.stellar .lit:nth-child(3)) .plate{filter:drop-shadow(0 0 1cqw var(--metal))}
+#cardModalContent:not(:has(.sample)),#upgraderDrawer .drawer-content{background:radial-gradient(ellipse at 50% 24%,#342e67b0,#0a1028ed 60%),url(../art/palace.webp) center/cover;border:1px solid #ecc888}
+#cardModalContent .dismiss{width:44px;height:44px;flex-shrink:0}
+#cardModalContent .folio-head strong{font:600 24px var(--royal)}
+#cardModalContent .actions button,.ritual-actions .btn{font:600 clamp(17px,5.1vw,22px) var(--royal);height:46px;padding:0 4px;gap:4px}
+#cardModalContent .numbers>div,.training,.price{border-radius:4px;font-family:var(--ledger);font-size:12px}
+#cardModalContent .inspect button{min-height:44px;font:600 17px var(--royal)}
+#upgraderDrawer .chip{min-height:42px;padding-inline:12px;background:var(--blue)}
+#upgraderDrawer .chip.active{background:var(--metal,var(--royal-gold));color:#281208}
+#drawerGrid .drawer-card{background:#101731a8;border-color:#976d3c}
+#drawerGrid .drawer-card.selected,#drawerGrid .drawer-card.target-selected{border-color:#ffe8a1;box-shadow:inset 0 0 9px #f2ae45}
+#view-upgrader .upgrader-stage{background:linear-gradient(#12133836,#070e23e6 61%);border:none;gap:6px;padding:12px 4px 0}
+#view-upgrader .wheel-wrap{width:clamp(170px,26dvh,238px);height:auto;aspect-ratio:1;margin:4px auto 10px;box-shadow:0 0 23px #9b64ebaa;background:radial-gradient(circle,#2a2252,#080e2a 52%,#593a93 62%,#211348 65%,#111635 70%)}
+#view-upgrader .wheel-wrap:before{content:'';position:absolute;inset:-6%;background:url(../art/royal/orbit.svg) center/contain;pointer-events:none}
+#view-upgrader .wheel-svg{width:100%;height:100%}
+#view-upgrader .wheel-track{stroke:#66439b}
+#view-upgrader .wheel-chance{stroke:#6ff5bf;stroke-linecap:butt;filter:drop-shadow(0 0 5px #37b992)}
+#view-upgrader .wheel-pointer{border:0;width:17%;height:23%;margin-top:-11%;background:url(../art/royal/needle.svg) center/contain no-repeat;filter:drop-shadow(0 1px 3px #411436)}
+#upgChanceText{font:600 clamp(32px,5dvh,46px)/1.1 var(--royal)}
+#upgStatusText{color:#9ff0d4;font:500 12px var(--ledger);text-transform:none}
+#upgStatusText:after{content:attr(data-risk);display:block;color:#dfbaff;font-size:11px}
+#upgInputSlot,#upgTargetSlot{height:clamp(120px,18dvh,162px);border:1px solid #cfab69;background:radial-gradient(ellipse,#323368,#0b102b 75%);box-shadow:inset 0 0 0 3px #0f1331,inset 0 0 0 4px #9274558c;font:500 12px/1.25 var(--ledger);border-radius:10px}
+#upgInputSlot.filled,#upgTargetSlot.filled{border-color:#ffedb9;background:radial-gradient(ellipse,#684c9b,#101636 70%)}
+#view-upgrader .offering .plate,#view-upgrader .offering .gem{display:none}
+#view-upgrader .offering .collectible:only-child .plate{display:flex;font-size:14cqw}
+#view-upgrader .autopick-bar,#view-upgrader .upg-boost-row{border:1px solid #bd985d9e;border-radius:4px;padding:2px 9px;background:var(--blue);gap:0}
+#view-upgrader .autopick-bar span,#view-upgrader .upg-boost-row div{font:500 12px var(--ledger)!important;color:#ffedc5!important}
+#view-upgrader .autopick-btn{font:600 13px var(--ledger);height:40px;min-width:51px;background:var(--blue);color:#ffdc98;border-radius:4px}
+#view-upgrader .upg-boost-row{padding-top:6px}
+#upgCoinSlider{height:29px;accent-color:#e1b4ff!important}
+.ritual-actions{display:grid;grid-template-columns:30% 1fr;gap:7px;width:100%;position:sticky;bottom:var(--bar);background:#090f26eb;padding:3px 0;z-index:5}
+#upgSpinBtn{width:100%!important;font:600 clamp(18px,5vw,24px)/1 var(--royal)}
+#upgSpinBtn:disabled{opacity:1;filter:saturate(.24)}
+@media(prefers-reduced-motion:reduce){.wheel-pointer-wrap,.wheel-chance,.slab{transition:none!important}}
+#view-upgrader.active{height:var(--room);min-height:360px;display:grid;grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px}
+#view-upgrader .upgrader-stage{min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:0;padding:16px 3px 4px;scrollbar-width:thin}
+#view-upgrader .upgrader-stage>*{flex-shrink:0}
+#view-upgrader .ritual-actions{position:static;background:linear-gradient(transparent,#090f26)}
+#view-upgrader .wheel-wrap{width:clamp(170px,calc(var(--room) - 490px),232px)}
+#view-upgrader #upgSpinBtn,#view-inventory .book button:first-child,#view-upgrader .book button:last-child,#cardModalContent .actions .btn.btn-primary,#multiModal .modal-card .btn.btn-primary{
+ background:url(../art/royal/action.svg) center/100% 100% no-repeat!important;clip-path:none
+}
+body.tab-upgrader .app-shell{padding-bottom:var(--bar);min-height:0}
+#view-upgrader .upg-boost-row{margin-bottom:3px}
+#view-upgrader #upgCoinSlider{margin:0}
+@media(min-height:710px){#view-upgrader .upgrader-stage{gap:9px}}
+@media(max-height:700px){
+ #view-upgrader h2{display:none}
+ #view-upgrader.active{grid-template-rows:auto minmax(0,1fr) auto}
+ #view-upgrader .wheel-wrap{width:150px;margin:0 auto 6px}
+ #view-upgrader .upgrader-stage{padding-top:13px;gap:4px}
+ #upgInputSlot,#upgTargetSlot{height:108px;padding:4px 1px}
+ #view-upgrader .autopick-btn{height:36px}
+ #view-upgrader .upg-boost-row{padding-block:3px}
+ #upgStatusText{font-size:11px}
+}
+.tab-inventory .app-shell{padding-bottom:var(--bar);min-height:0}
+#view-inventory.active{height:var(--room);min-height:405px}
+#view-inventory.active>:not(#inventoryGrid){flex:none}
+#view-inventory #inventoryGrid{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;margin-inline:-4px;padding-inline:4px;min-height:0;flex:1}
+#view-inventory #inventoryGrid>div{min-width:0}
+@media(max-height:700px){#view-inventory h2{display:none}#view-inventory{gap:4px}}

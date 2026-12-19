@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=cb97ae354092">
+<link rel="stylesheet" href="css/game.min.css?v=314859694d17">
 </head>
 <body class="tab-home">
   <div class="toast" id="toast"></div>
@@ -91,8 +91,8 @@
 
       <div id="album"></div><div class="controls-box">
         <div class="search-row">
-          <input type="text" class="input-field" id="searchInput" placeholder="Поиск героини..." oninput="renderInventory()" />
-          <select class="select-field" id="sortSelect" onchange="renderInventory()">
+          <input type="search" aria-label="Поиск героини" class="input-field" id="searchInput" placeholder="Поиск героини..." oninput="renderInventory()" />
+          <select aria-label="Сортировка" class="select-field" id="sortSelect" onchange="renderInventory()">
             <option value="rankDesc">Ранг (UR → F)</option>
             <option value="powerDesc">Сила (макс)</option>
             <option value="countDesc">Дубли (макс)</option>
@@ -129,13 +129,13 @@
         </div>
 
         <div class="upg-slots">
-          <div class="upg-slot-box" id="upgInputSlot" onclick="openUpgraderDrawer('my')"></div>
+          <button class="upg-slot-box" id="upgInputSlot" onclick="openUpgraderDrawer('my')"></button>
           <div id="upgArrowIcon"></div>
-          <div class="upg-slot-box" id="upgTargetSlot" onclick="openUpgraderDrawer('target')"></div>
+          <button class="upg-slot-box" id="upgTargetSlot" onclick="openUpgraderDrawer('target')"></button>
         </div>
 
         <div class="autopick-bar">
-          <span style="font-size:11px;font-weight:800;color:var(--text-dim);">Авто-подбор дублей:</span>
+          <span style="font-size:11px;font-weight:800;color:var(--text-dim);">Автоподбор</span>
           <div style="display:flex;gap:5px;">
             <button class="autopick-btn" onclick="autoPickDuplicates(25)">~25%</button>
             <button class="autopick-btn" onclick="autoPickDuplicates(50)">~50%</button>
@@ -145,17 +145,17 @@
 
         <div class="upg-boost-row">
           <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
-            <span>Докинуть монет к шансу:</span>
+            <span>Доплата монетами</span>
             <span style="color:var(--gold-bright);" id="upgCoinBoostVal">0</span>
           </div>
-          <input type="range" id="upgCoinSlider" min="0" max="100" value="0" step="1" oninput="updateUpgraderUI()" style="width:100%;accent-color:var(--gold);" />
+          <input type="range" aria-label="Доплата монетами" id="upgCoinSlider" min="0" max="100" value="0" step="1" oninput="updateUpgraderUI()" style="width:100%;accent-color:var(--gold);" />
         </div>
 
-        <div style="display:flex;gap:8px;width:100%;">
-          <button class="btn btn-secondary" style="flex:0.36;" onclick="clearUpgrader()">Сброс</button>
-          <button class="btn btn-primary" style="flex:1;" id="upgSpinBtn" onclick="spinUpgrader()" disabled>Крутить Апгрейд</button>
-        </div>
       </div>
+        <div class="ritual-actions">
+          <button class="btn btn-secondary" onclick="clearUpgrader()">Сброс</button>
+          <button class="btn btn-primary" style="flex:1;" id="upgSpinBtn" onclick="spinUpgrader()" disabled>Усилить</button>
+        </div>
     </section>
 
     <!-- VIEW 4: BATTLE HUB (ARENA 16 LEAGUES + ENDLESS TOWER + ITEM SHOP) -->
@@ -203,6 +203,6 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=5d8cd6ec5495"></script>
+<script defer src="js/game.min.js?v=2ec40ffa24aa"></script>
 
 </body></html>
