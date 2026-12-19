@@ -21,6 +21,8 @@ async function importGame(file){
   }
   const clean=defaultState()
   copy(clean,p)
+  if(p.settings?.music===undefined)clean.settings.music=clean.settings.uiSounds
+  clean.settings.musicVolume=Math.min(90,clean.settings.musicVolume)
   for(const [k,,lo,hi] of comfortFields)if(Number.isFinite(p.settings?.[k]))clean.settings[k]=Math.max(lo,Math.min(hi,p.settings[k]))
   for(const k of ["night","calm"])clean.settings[k]=!!p.settings?.[k]
   clean.battleSpeed=[1,2].includes(p.battleSpeed)?p.battleSpeed:1; clean.arena.maxEnergy=5

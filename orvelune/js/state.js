@@ -9,7 +9,7 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.ctx && ['suspended','interrupted'].includes(this.ctx.state)) this.ctx.resume().catch(()=>{});
       },
       tone(freq, dur = 0.08, type = 'sine', vol = 0.11, delay = 0, isPack = false) {
         if (isPack ? !state.settings.packSounds : !state.settings.uiSounds) return;
@@ -26,10 +26,6 @@
       tick()  { this.tone(680, 0.025, 'square', 0.04); },
       win()   { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.12, i * 0.07)); },
       lose()  { [320, 250, 180].forEach((f, i) => this.tone(f, 0.16, 'sawtooth', 0.08, i * 0.09)); },
-      clash() { this.tone(130, 0.13, 'sawtooth', 0.15); this.tone(85, 0.16, 'triangle', 0.14, 0.04); },
-      hit()   { this.tone(165, 0.09, 'sawtooth', 0.12); this.tone(95, 0.11, 'triangle', 0.12, 0.03); },
-      ult()   { [330, 495, 660, 990].forEach((f, i) => this.tone(f, 0.14, 'sawtooth', 0.1, i * 0.04)); },
-      heal()  { this.tone(520, 0.1, 'sine', 0.1); this.tone(780, 0.14, 'sine', 0.1, 0.07); },
       packCharge() { [220, 300, 400, 540, 700].forEach((f, i) => this.tone(f, 0.13, 'sine', 0.09, i * 0.12, true)); },
       packPop(tier) {
         this.tone(180, 0.13, 'triangle', 0.15, 0, true);
@@ -51,7 +47,7 @@
         starsSpent: 0,
         xp: 0,
         level: 1,
-        settings: { tone:0, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true },
+        settings: { tone:0, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true, music:true, musicVolume:48 },
         owned: {},
         cardLevels: {},
         squadOrder: [],
@@ -91,7 +87,7 @@
         return {
           ...b, ...p,
           activeTab: migratedTab,
-          settings: { ...b.settings, battleSounds:p.settings?.uiSounds??true, ...(p.settings || {}) },
+          settings: { ...b.settings, music:p.settings?.uiSounds??true, battleSounds:p.settings?.uiSounds??true, ...(p.settings || {}) },
           packInventory: { ...b.packInventory, ...(p.packInventory || {}) },
           items: { ...b.items, ...(p.items || {}) },
           cardLevels: { ...(p.cardLevels || {}) },
