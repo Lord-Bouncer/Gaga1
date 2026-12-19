@@ -5411,8 +5411,8 @@ body #view-profile #profileSubTabs button{height:44px;min-width:0;font-size:clam
 }
 
 /* Interior masks follow each rank's actual metal edge at both card sizes. */
-body .fcard.collectible{background:transparent}
-body .fcard.collectible .print{border-radius:0;clip-path:none;mask:var(--opening) center/100% 100% no-repeat}
+body .fcard.collectible[class*="r-"]{background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px #03041880)}
+body .fcard.collectible[class*="r-"] .print{border-radius:0;clip-path:none;mask:var(--opening) center/100% 100% no-repeat}
 .r-F{--opening:url(../art/frames/F.png)}
 .r-E{--opening:url(../art/frames/E.png)}
 .r-D{--opening:url(../art/frames/D.png)}
@@ -5479,7 +5479,7 @@ body .insignia,body #profileSubContent .honour .insignia{display:block;width:100
 #guildScroll .raidInvite strong{display:block;font-size:clamp(19px,5.2vw,25px)}
 #guildScroll .raidInvite small{display:block;font-size:12px;color:#f5e1b4}
 #guildScroll .raidInvite progress{margin:4px 0;height:9px}
-#guildScroll .raidInvite progress+small{font-size:0}
+#guildScroll .raidInvite progress+small{font-size:11px;color:#ffefcd}
 #guildScroll .raidInvite time{font:500 14px var(--ledger);color:#fff4d8}
 .raidInvite time:before{content:'◷  '}
 #guildScroll .raidInvite .btn-primary,#ledgerBox .spoils .btn-primary{background:var(--royal-action)!important;color:#301907!important;border:none;clip-path:none;box-shadow:none;width:59%;height:46px;bottom:-18px;margin:0;padding:0;font:600 clamp(16px,4.6vw,22px) var(--royal)}
@@ -5558,3 +5558,10 @@ body .insignia,body #profileSubContent .honour .insignia{display:block;width:100
 @media(max-height:700px){.raidCanvas{height:33dvh}.totalHit{padding:3px 0}.personalHead{min-height:44px}.guildLeaders .hallRow>div{display:block}}
 @media(max-width:365px){.orders article{gap:4px}.guildLeaders .hallRow>div{display:block}#profileSubContent .passport{padding:14px 5%}#profileSubContent .records button:nth-child(n){min-height:37px}.guildLeaders .hallRow{grid-template-columns:20px 30px minmax(0,1fr) auto}}
 
+.elementWave{pointer-events:none;position:absolute;inset:30% -10% -30%;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse,transparent 35%,var(--flare) 53%,transparent 60%);filter:blur(4px)}
+#guildScroll .raidInvite{min-height:130px}
+#guildScroll .raidInvite time{display:block;margin-top:3px}
+#guildScroll .raidInvite progress+small{white-space:nowrap;text-shadow:0 1px 3px #010519}
+#guildScroll .raidInvite small{line-height:1.32}
+#ledgerBox .raidControls button:focus-visible{outline:2px solid #fff0ba}
+@media(max-width:360px){#guildScroll .raidInvite progress+small{font-size:10px}}
