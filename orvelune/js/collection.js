@@ -406,9 +406,6 @@
       upgCurrentAngle = Math.ceil(upgCurrentAngle / 360) * 360 + 360 * 5 + targetDeg;
       document.getElementById('wheelPointerWrap').style.transform = `rotate(${upgCurrentAngle}deg)`;
 
-      byId('rouletteResText').textContent='Колесо вращается…'
-      byId('spinRouletteBtn').textContent='Вращение…'
-      byId('rouletteModalContent').querySelector('.btn-secondary').disabled=true
       let ticks = 0;
       const tickInt = setInterval(() => { ticks++; SoundFX.tick(); if (ticks % 4 === 0) haptic('light'); if (ticks >= 22) clearInterval(tickInt); }, 140);
 
