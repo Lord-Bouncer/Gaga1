@@ -196,3 +196,7 @@ body:is(.tab-home,.tab-inventory,.tab-upgrader,.tab-packs) .bottom-nav{top:calc(
  #lobby .treasury{margin-top:4px;min-height:54px}
  #lobby .shortcuts .mini-orbit{width:47px}
 }
+.folio-head strong small{font:500 13px var(--ledger);color:#ffdc94;white-space:nowrap;margin-left:.4em}
+@media(min-resolution:2.1dppx){
+ html:not(.light) body.tab-home:not(.light) #lobby .scene img[src*="portraits/"]{filter:url(#portrait-detail)}
+}

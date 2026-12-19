@@ -17,7 +17,7 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
  const c=CARDS_DB.find(x=>x.id===id)
  if(!c){switchTab("packs");return}
  const panel=byId('cardModalContent'),y=panel.querySelector('.folio-scroll')?.scrollTop||0
- panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби</strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <div class="sample">${heroScene(c)}<b>${c.name} · ${c.rank}</b></div>
  <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button aria-pressed="${id===x.id}" class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'♥ ':''}${x.name}</b></button>`).join('')}</div></div>
  <div class="actions"><button class="btn" onclick="openCardModal('${id}')">Карта 3D</button>

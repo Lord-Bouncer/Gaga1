@@ -181,7 +181,7 @@
       hype.style.display = 'none'; hype.className = 'opening-hype-tag';
       stage.className = 'reveal-card-stage'; stage.innerHTML = '';
 
-      if (tier === 'ur') { hype.textContent = 'БОЖЕСТВЕННЫЙ ДРОП UR'; hype.classList.add('ur-tag'); hype.style.display = 'inline-block'; }
+      if (tier === 'ur') { hype.textContent = 'Ранг UR'; hype.classList.add('ur-tag'); hype.style.display = 'inline-block'; }
       else if (tier === 'high' || tier === 'mid') { hype.textContent = `РАНГ ${drop.card.rank}`; hype.style.setProperty('--tag-color', rInfo.color); hype.style.display = 'inline-block'; }
 
       clone.innerHTML = `<div class="pack-foil charge-anim" style="--pack-glow:${pInfo.color};">${renderPackVisual(pack)}</div>`;
@@ -192,8 +192,8 @@
         clone.innerHTML = '';
         ov.style.setProperty('--ov-bg', `${rInfo.color}38`);
         burst.style.setProperty('--burst-color', rInfo.color); burst.classList.add('flash');
-        if (tier === 'ur' || tier === 'high') { ov.classList.add('screen-shake'); rays.style.setProperty('--rays-color', `${rInfo.color}48`); rays.classList.add('spin'); }
-        const pCnt = tier === 'ur' ? 34 : (tier === 'high' ? 22 : 10);
+        if (tier === 'ur' || tier === 'high') { rays.style.setProperty('--rays-color', `${rInfo.color}48`); rays.classList.add('spin'); }
+        const pCnt = state.settings.light || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : tier==='ur'?20:tier==='high'?14:7;
         for (let i = 0; i < pCnt; i++) {
           const ang = (Math.PI * 2 * i) / pCnt, dist = 85 + Math.random() * 145;
           const d = document.createElement('div'); d.className = 'spark-dot';
@@ -206,27 +206,27 @@
         stage.innerHTML = `
           ${renderFramedCard(drop.card, { size: 'lg', forceUnlocked: true, holo: true })}
           <div style="font-size:12px;font-weight:900;color:${drop.isNew ? 'var(--emerald)' : 'var(--gold-bright)'};text-align:center;">
-            ${drop.isNew ? 'НОВАЯ ГЕРОИНЯ!' : 'Дубль для Прокачки / Апгрейда'} • +${pack.xp} XP
+            ${drop.isNew ? 'Новая героиня' : 'Дубль для улучшения'} • +${pack.xp} XP
           </div>`;
         stage.classList.add('show');
-      }, 780);
+      }, 1020);
 
       setTimeout(() => {
         ov.classList.remove('active', 'screen-shake');
         rays.className = 'opening-rays'; parts.innerHTML = '';
         isBusy = false; renderActiveView();
-      }, tier === 'ur' ? 2550 : 2100);
+      }, tier === 'ur' ? 2850 : 2450);
     }
 
     function showMultiOpenModal(pack, drops) {
       document.getElementById('multiModalContent').innerHTML = `
-        <div style="font-size:15px;font-weight:900;color:var(--gold-bright);">Открыто ${drops.length} паков (${pack.id})</div>
+        <div style="font-size:15px;font-weight:900;color:var(--gold-bright);">Призыв ${pack.id} · ×${drops.length}</div>
         <div style="font-size:11px;color:var(--emerald);font-weight:700;">Получено +${formatNum(pack.xp * drops.length)} XP</div>
         <div class="multi-drop-grid">
           ${drops.map(d => `
             <div style="position:relative;">
               ${renderFramedCard(d.card, { size: 'sm', forceUnlocked: true })}
-              ${d.isNew ? '<span style="position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">NEW</span>' : ''}
+              ${d.isNew ? '<span style="position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:9;background:var(--emerald);color:#08090d;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:4px;">Новая</span>' : ''}
             </div>`).join('')}
         </div>
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('multiModal')">Забрать всё</button>`;
@@ -440,9 +440,9 @@
       const pill = document.getElementById('stageRankPill');
       pill.textContent = `РАНГ ${pack.id}`;
       pill.style.setProperty('--pack-glow', ri.color);
-      pill.style.background = ri.animTier === 'ur'
-        ? 'linear-gradient(90deg, #67e8f9 0%, #fde68a 55%, #f59e0b 100%)'
-        : `linear-gradient(135deg, #ffffff55 0%, ${ri.color} 45%, ${ri.color} 100%)`;
+      const [, ,metal,jewel]=editions[RANK_KEYS.indexOf(pack.id)]
+      byId('stageBox').style.setProperty('--enamel',jewel)
+      byId('stageBox').style.setProperty('--edge',metal)
       document.getElementById('stageQtyPill').textContent = `В наличии: ${qty} шт.`;
 
       const foil = document.getElementById('stagePackFoil');
@@ -451,15 +451,18 @@
       foil.innerHTML = renderPackVisual(pack);
 
       document.getElementById('stagePackName').textContent = `${pack.name} • ${pack.series}`;
-      document.getElementById('stagePackOdds').textContent = `Шансы: ${pack.oddsLabel}`;
+      const values=Object.entries(pack.weights).filter(([,n])=>n>0)
+      const sum=values.reduce((n,[,w])=>n+w,0)
+      byId('stagePackOdds').innerHTML=values.map(([rank,w])=>`<span><b>${rank}</b> ${w*100/sum}%</span>`).join('')
       const openBtn = document.getElementById('stageOpenBtn');
       openBtn.disabled = qty <= 0;
-      openBtn.textContent = qty > 0 ? `Открыть x1 (${qty})` : 'Нет в наличии';
-      ensureOrnateCorners(openBtn, 'ornate-btn');
+      openBtn.textContent = qty > 0 ? 'Открыть ×1' : 'Нет в наличии';
+      openBtn.classList.toggle('btn-primary',qty>0);
       const buyBtn = document.getElementById('stageBuyBtn');
       buyBtn.disabled = state.coins < pack.price;
       buyBtn.innerHTML = `Купить ${formatNum(pack.price)} ${ico('coin', 13, 'var(--gold)')}`;
-      ensureOrnateCorners(buyBtn, 'ornate-btn');
+      buyBtn.classList.toggle('btn-primary',!qty&&!buyBtn.disabled)
+
       document.getElementById('openX5Btn').disabled = qty < 2;
       document.getElementById('openX10Btn').disabled = qty < 2;
       document.getElementById('buyX5Btn').disabled = state.coins < pack.price * 5;
@@ -469,10 +472,19 @@
       document.getElementById('packStrip').innerHTML = PACKS.map(p => {
         const q = state.packInventory[p.id] || 0;
         const isSel = p.id === state.selectedPackId;
-        return `<div class="mini-pack-item ${isSel ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')">${renderPackVisual(p)}<span class="mini-pack-letter" style="color:${RANKS[p.id].color};">${p.id}</span><span class="mini-pack-qty">${q} шт.</span><span class="mini-pack-sub">${isSel ? 'Выбрано' : formatCompact(p.price)}</span></div>`;
+        return `<button aria-pressed="${isSel}" aria-label="Пак ${p.id}, ${q} шт." class="mini-pack-item ${isSel ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')">${renderPackVisual(p)}<span class="mini-pack-letter" style="color:${RANKS[p.id].color};">${p.id}</span><span class="mini-pack-qty">${q} шт.</span><span class="mini-pack-sub">${isSel ? 'Выбрано' : formatCompact(p.price)}</span></button>`;
       }).join('');
+      const strip=byId('packStrip'),selected=strip.querySelector('.selected')
+      if(selected){
+        const left=selected.getBoundingClientRect().left-strip.getBoundingClientRect().left
+        if(left<-1||left+selected.offsetWidth>strip.clientWidth+1)
+          strip.scrollLeft+=left-strip.clientWidth/2+selected.offsetWidth/2
+      }
+      const mainPack=byId('stageBox').querySelector('.pack-3d-wrap')
+      mainPack.setAttribute('aria-label',qty?'Открыть '+pack.name:'Купить '+pack.name+' за '+formatNum(pack.price))
+      mainPack.disabled=!qty && buyBtn.disabled
     }
-    function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView(); }
+    function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView();saveState(); }
 
     function renderFilterChips() {
       const filter=(id,key,values,title,callback)=>{
