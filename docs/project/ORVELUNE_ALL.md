@@ -42,7 +42,7 @@
 
 **Паспорт проекта · редакция 1.8 · ORVELUNE 3.8**
 
-[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=8b6df50645886afdfe11c9a76ebe05b390ebc328) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/fd16c6d3ef4f800c2c2877c642d59a2d7bd1d4f6/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/8b6df50645886afdfe11c9a76ebe05b390ebc328)
+[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=682d84312f0097724dac21952e52f15439e5aba2) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/e2d04933c0c4e9f8930cbb01ed859b5bd6010061/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/682d84312f0097724dac21952e52f15439e5aba2)
 
 [Очередь](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/NEXT.md) · [Единый файл ТЗ](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/ORVELUNE_ALL.md)
 
@@ -115,7 +115,7 @@ Midnight Indigo, Metallic Gold, Astral Purple; небесные дворцы, л
 
 - **Селена** (`ur1`, `art 24`) остаётся эталоном качества. Сохранить исходные [карту](https://github.com/Lord-Bouncer/Gaga1/blob/main/orvelune/art/dawn/24.webp), [миниатюру](https://github.com/Lord-Bouncer/Gaga1/blob/main/orvelune/art/dawn/s24.webp) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/orvelune/art/queen.webp) без изменений.
 - **26 героинь** получают по две самостоятельные композиции. A — карта 2∶3 от 1536 × 2304. B — лобби 9∶16 от 1440 × 2560. Итого 52 финальных арта, 26 производных миниатюр и по возможности 26 служебных листов C для сверки внешности. У каждой героини сохраняются лицо и костюм между A и B, различаются постановка и действие.
-- **Пилот после начала этапа** — Фрея F, Мэй A и Никта UR. Проверить одинаково высокий уровень рисовки, возраст Мэй и отличие Никты от Селены. Сначала согласовать пилот с владельцем, затем делать партии по 3–6. До приёмки не внедрять и не публиковать арты.
+- **Пилот готов** — Фрея F, Мэй A и Никта UR. Проверить одинаково высокий уровень рисовки, возраст Мэй и отличие Никты от Селены. Сначала согласовать пилот с владельцем, затем делать партии по 3–6. До приёмки не внедрять и не публиковать арты.
 - **Контроль** — отдельно сравнить 27 карт и 27 сцен лобби. Проверить в сетке и крупно на 360 × 640, 390 × 844, 430 × 932 и в Telegram. Учитывать рамки, ранг, имя, верхнюю панель, логотип, доход и обе кнопки справа — колесо и гильдию. Сверить кадрирование в [folio.js](https://github.com/Lord-Bouncer/Gaga1/blob/main/orvelune/js/folio.js) и [lobby.js](https://github.com/Lord-Bouncer/Gaga1/blob/main/orvelune/js/lobby.js).
 - **Границы этапа** — сохранить ID, порядок, канон, возраст, расы, титулы, ранги, стихии, UI, оправы, одобренные рубашки, баланс и сохранения. Оружие на иллюстрациях остаётся реквизитом. Действующая экипировка 3.6 сохраняется.
 
@@ -155,6 +155,12 @@ Midnight Indigo, Metallic Gold, Astral Purple; небесные дворцы, л
 Статический хостинг, исходники `orvelune/template.html`, `css/`, `js/`, `art/`. Точка входа `js/main.js`, каталог `js/roster.js`, мир `js/world.js`, правила `js/rules.js`; рамки `js/folio.js`, `css/jewel.css`, общий комплект `css/royal.css`, `art/royal`. Сборка из orvelune: `npm exec --yes --package=esbuild@0.28.2 -- node build.mjs`. Сохранять исходники и index.html, css/game.min.css, js/game.min.js. Рабочая ветка main, публикация orvelune. Перед работой сверять HEAD, после проверки синхронизировать публикацию и обновлять STATUS. Не менять GitHub без явного одобрения. Не менять идентификаторы героинь и формат сохранения без миграции.
 
 ## 9. Приёмка и открытые вопросы
+
+**Проверки 3.8.** В опубликованной игре через Chrome проверены вход в гильдию, ступени герба, задания, роль и дневной урон, рейд до награды, коллекция, Фрея крупным планом, профиль и сохранение отключённой музыки. У 72 строк достижений на проверенной ширине нет горизонтального переполнения, значки квадратные. После просмотра убрана старая цветная подложка за рамками и возвращены числа HP на баннере рейда.
+
+В Node с имитацией DOM проверены 27 карт в трёх состояниях, 6 символов на каждом уровне с 1 по 20, пять боссов, пропуск, лимит попыток и переходы профиля. Оба MP3 декодированы FFmpeg. В имитации Web Audio проверены отсутствие дублирования, остановка, возобновление и разделение переключателей.
+
+Остаётся проверить Telegram на устройствах iOS и Android, узкие размеры, громкость на реальных динамиках, системный возврат и доступность управления при открытой клавиатуре. Сборка 3.8 объединяет исходники и обновляет хеши CSS и JS без минификации.
 
 Проверить все действия, все ранги, все состояния, короткие экраны, safe area, доступность кнопок, отсутствие перекрытий, сохранение позиции коллекции, отсутствие потери прогресса и двойных списаний. Сравнить до/после, проверить реальные устройства, измерить FPS и зафиксировать результаты. Не считать скриншот подтверждением работы механики. Открытые вопросы: окончательные параметры баланса оружия и гильдий; серверная модель; права на ресурсы и товарный знак; масштаб будущего каталога; окончательная визуальная приёмка Боя и Профиля. Не считать коммерческий успех гарантированным.
 
@@ -211,7 +217,7 @@ Midnight Indigo, Metallic Gold, Astral Purple; небесные дворцы, л
 
 # ORVELUNE · 3.8
 
-[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=8b6df50645886afdfe11c9a76ebe05b390ebc328) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/fd16c6d3ef4f800c2c2877c642d59a2d7bd1d4f6/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/8b6df50645886afdfe11c9a76ebe05b390ebc328)
+[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=682d84312f0097724dac21952e52f15439e5aba2) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/e2d04933c0c4e9f8930cbb01ed859b5bd6010061/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/682d84312f0097724dac21952e52f15439e5aba2)
 
 ## Изменения 3.8
 
@@ -443,7 +449,7 @@ Midnight Indigo, Metallic Gold, Astral Purple. Небесные замки, об
 
 # ORVELUNE · 3.8
 
-[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=8b6df50645886afdfe11c9a76ebe05b390ebc328) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/fd16c6d3ef4f800c2c2877c642d59a2d7bd1d4f6/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/8b6df50645886afdfe11c9a76ebe05b390ebc328)
+[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=682d84312f0097724dac21952e52f15439e5aba2) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/e2d04933c0c4e9f8930cbb01ed859b5bd6010061/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/682d84312f0097724dac21952e52f15439e5aba2)
 
 ## Изменения 3.8
 

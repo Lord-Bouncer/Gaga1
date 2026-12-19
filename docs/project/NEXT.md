@@ -1,6 +1,6 @@
 # ORVELUNE · 3.8
 
-[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=8b6df50645886afdfe11c9a76ebe05b390ebc328) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/fd16c6d3ef4f800c2c2877c642d59a2d7bd1d4f6/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/8b6df50645886afdfe11c9a76ebe05b390ebc328)
+[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=682d84312f0097724dac21952e52f15439e5aba2) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/e2d04933c0c4e9f8930cbb01ed859b5bd6010061/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/682d84312f0097724dac21952e52f15439e5aba2)
 
 ## Изменения 3.8
 
