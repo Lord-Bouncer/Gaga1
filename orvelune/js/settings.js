@@ -5,6 +5,7 @@
       SoundFX.click();
       document.getElementById('settingsModalContent').innerHTML = `
         <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;">${ico('gear', 18, 'var(--gold)')} Настройки игры</div>
+        <label class="avatarSelect"><span id="avatarSample">${accountPortrait()}</span>Аватар<select onchange="setAvatar(this.value)"><option value="telegram">Telegram</option><option value="hero" ${state.settings.heroAvatar?"selected":""}>Героиня лобби</option></select></label>
         ${comfortPanel()}
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="setting-row">Лёгкая графика<label class="switch"><input type="checkbox" ${state.settings.light?'checked':''} onchange="toggleSetting('light',this.checked)"><span class="slider"></span></label></div>
@@ -74,6 +75,7 @@ function comfortValue(key){
 function applyComfort(){
  const root=document.documentElement
  const night=!!state.settings.night
+ root.dataset.tone=[1,2].includes(state.settings.tone)?state.settings.tone:0
  const brightness=comfortValue('brightness')/100*(night?.75:1)
  const saturation=comfortValue('saturation')/100*(night?.87:1)
  const shine=comfortValue('shine')/100*(night?.55:1)
@@ -91,12 +93,33 @@ function adjustComfort(input){
 }
 function comfortPanel(){
  return `<fieldset class="comfort"><legend>Комфорт</legend>
+ <label>Палитра<select class="select35" onchange="state.settings.tone=Number(this.value);applyComfort();saveState()">${["Индиго","Лунное серебро","Розовое золото"].map((n,i)=>`<option value="${i}" ${state.settings.tone===i?"selected":""}>${n}</option>`).join("")}</select></label>
  ${comfortFields.map(([key,label,lo,hi])=>`<label>${label}<input type="range" min="${lo}" max="${hi}" name="${key}" value="${comfortValue(key)}" oninput="adjustComfort(this)" onchange="saveState()"><output>${comfortValue(key)}%</output></label>`).join('')}
  ${[['night','Ночной режим'],['calm','Без декоративных анимаций']].map(([key,label])=>`<label>${label}<input type="checkbox" name="${key}" ${state.settings[key]?'checked':''} onchange="adjustComfort(this);saveState()"></label>`).join('')}
  <button type="button" onclick="resetComfort()">Вернуть стандартное оформление</button></fieldset>`
 }
 function resetComfort(){
+ state.settings.tone=0
  for(const key of [...comfortFields.map(row=>row[0]),'night','calm'])delete state.settings[key]
  applyComfort();saveState()
  document.querySelector('#settingsModalContent .comfort').outerHTML=comfortPanel()
+}
+
+function safeText(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';')
+}
+function accountPortrait(){
+ const u=tg?.initDataUnsafe?.user
+ const hero=state.settings.heroAvatar
+ const letters=[u?.first_name,u?.last_name].filter(Boolean).map(s=>Array.from(s.trim())[0]).join('').toUpperCase()
+ let photo=''
+ if(!hero&&/^https:\/\//i.test(u?.photo_url||''))photo=`<img alt="" referrerpolicy="no-referrer" src="${safeText(u.photo_url)}" onerror="this.remove()">`
+ if(hero&&favorite())photo=renderCharacterArt(favorite())
+ return `<span class="userSeal" role="img" aria-label="Аватар игрока">${hero||!letters?ico('star',18):safeText(letters)}${photo}</span>`
+}
+function setAvatar(value){
+ state.settings.heroAvatar=value==='hero'
+ saveState();renderTopbarAndIdle()
+ if(state.activeTab==='profile')renderProfileView()
+ byId('avatarSample').innerHTML=accountPortrait()
 }
