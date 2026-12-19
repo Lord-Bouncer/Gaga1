@@ -7,6 +7,9 @@
         <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;">${ico('gear', 18, 'var(--gold)')} Настройки игры</div>
         ${state.activeTab==='profile'?'':`<button class="btn profileLink" onclick="hideModal('settingsModal');openPassport()">${accountPortrait()} Мой профиль ›</button>`}
         <label class="avatarSelect"><span id="avatarSample">${accountPortrait()}</span>Аватар<select onchange="setAvatar(this.value)"><option value="telegram">Telegram</option><option value="hero" ${state.settings.heroAvatar?"selected":""}>Героиня лобби</option></select></label>
+        <div class="setting-row"><div>Музыка<small style="display:block">Лунный вальс</small></div>
+        <input type="range" aria-label="Громкость музыки" min="0" max="90" value="${state.settings.musicVolume}" style="width:35%;accent-color:#e6bc7b" oninput="state.settings.musicVolume=+this.value;Steel.volume()" onchange="saveState()">
+        <label class="switch"><input type="checkbox" aria-label="Музыка" ${state.settings.music?'checked':''} onchange="toggleSetting('music',this.checked)"><span class="slider"></span></label></div>
         ${comfortPanel()}
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="setting-row">Лёгкая графика<label class="switch"><input type="checkbox" ${state.settings.light?'checked':''} onchange="toggleSetting('light',this.checked)"><span class="slider"></span></label></div>
@@ -31,7 +34,7 @@
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }
-    function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if(key==='battleSounds'){if(val)Steel.play('crit');else Steel.stop()}else if(val)SoundFX.click(); }
+    function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if(key==='music'){Steel.activate();Steel.sync()}else if(key==='battleSounds'){if(val)Steel.play('crit');else Steel.stop()}else if(val)SoundFX.click(); }
 
     function openCheatModal() {
       SoundFX.click();

@@ -408,7 +408,7 @@
       battle.lastPotion=key; battle.lastPotionAt=performance.now();
       state.items[key] -= 1;
       battle.usedItems[key] += 1;
-      SoundFX.heal(); haptic('medium');
+      Steel.play('heal'); haptic('medium');
       saveState(); updateBattleUI();
     }
 
@@ -516,7 +516,7 @@
           Steel.play('ult');
         } else {
           atkF.ult = Math.min(100, atkF.ult + 34);
-          Steel.play(isCrit?'crit':atkF.isBoss?'boss':'hit',0,b.cfg.mode==='tower'?.87:1);
+          Steel.play(atkF.isBoss?'boss':isCrit?'crit':'hit',0,b.cfg.mode==='tower'?.87:1);
         }
         dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad);
 
@@ -611,7 +611,7 @@
             if (newLg.reward.item) state.items[newLg.reward.item] = (state.items[newLg.reward.item] || 0) + 1;
             leagueBonus = `НОВАЯ ЛИГА: ${newLg.name}! Награда зачислена!`;
           }
-          SoundFX.win(); haptic('success');
+          Steel.play('win'); haptic('success');
           summaryHtml = battleResultHTML(true, 'Арена · победа', 'Победа на арене',
             [`${ico('trophy', 12)} +${oldLg.winCup}`, `${ico('coin', 12)} +${formatNum(cfg.opp.rewardCoins)}`, `${ico('xp', 12)} +${cfg.opp.rewardXp} XP`],
             `Соперник ${cfg.enemyName} повержен.`, leagueBonus);
@@ -620,7 +620,7 @@
           state.arena.losses += 1;
           state.arena.trophies = Math.max(0, state.arena.trophies - oldLg.loseCup);
           addXP(12);
-          SoundFX.lose(); haptic('error');
+          Steel.play('lose'); haptic('error');
           summaryHtml = battleResultHTML(false, 'Арена · поражение', 'Поражение',
             [`${ico('trophy', 12)} ${oldLg.loseCup ? '−' + oldLg.loseCup : '0'}`, `${ico('xp', 12)} +12 XP`],
             oldLg.loseCup ? 'Кубки частично потеряны. Смени отряд или используй зелья.' : 'Кубки защищены. Смени отряд или используй зелья.');
@@ -634,7 +634,7 @@
           addXP(td.rewardXp);
           if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
           if (td.rewardItem) state.items[td.rewardItem] = (state.items[td.rewardItem] || 0) + 1;
-          SoundFX.win(); haptic('success');
+          Steel.play('win'); haptic('success');
           summaryHtml = battleResultHTML(true, 'Башня · победа', `Этаж ${td.floor} пройден`,
             [`${ico('coin', 12)} +${formatNum(td.rewardCoins)}`, `${ico('xp', 12)} +${formatNum(td.rewardXp)} XP`,
              lootArm,...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
@@ -642,7 +642,7 @@
             'Следующий этаж уже открыт.');
         } else {
           if (!battle.surrendered) addXP(15);
-          SoundFX.lose(); haptic('error');
+          Steel.play('lose'); haptic('error');
           summaryHtml = battleResultHTML(false, 'Башня · поражение', `Этаж ${td.floor} не пройден`,
             battle.surrendered ? [] : [`${ico('xp', 12)} +15 XP`],
             'Подбери стихии против врагов или возьми зелья.');
