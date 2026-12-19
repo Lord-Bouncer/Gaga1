@@ -262,7 +262,7 @@
       showToast(`${card.name} повышена до LVL ${state.cardLevels[cardId]}`);
       saveState(); openCardModal(cardId); renderActiveView();
       if(starCount(card)>oldStars){
-        byId('cardModalContent').querySelector('.stellar').classList.add('kindle')
+        byId('cardModalContent').querySelector('.arcStars').classList.add('kindle')
         showToast(`${card.name} · ${starCount(card)} ★`)
       }
     }
