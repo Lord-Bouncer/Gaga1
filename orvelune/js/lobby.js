@@ -65,12 +65,6 @@ function renderTopbarAndIdle(){
  }
  if(byId('cash').dataset.coins!=state.coins){byId('cash').dataset.coins=state.coins;byId('cash').innerHTML=ico('coin',20)+coinLabel(state.coins)}
  byId('profNavDot')?.classList.toggle('show',hasUnclaimedAch())
- if(state.activeTab==='profile'&&byId('profileArt').dataset.key!==stamp){
- const cover=byId('profileArt')
- cover.dataset.key=stamp
- cover.innerHTML=heroScene()+'<strong>ORVELUNE</strong>'
-
- }
  if(state.activeTab==='home'){
    updateIncome()
    const badge=byId('dailyBadge')

@@ -1,0 +1,76 @@
+.tab-profile .app-shell{min-height:0;padding-bottom:var(--bar)}
+.tab-profile #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
+#view-profile.active{height:var(--room);padding:0;gap:0;display:flex;flex-direction:column;min-height:0}
+#view-profile #profileArt{margin:0 -12px;flex:none;height:clamp(112px,19dvh,186px);aspect-ratio:auto}
+#profileArt[hidden]{display:none}
+#profileArt .illustration{width:min(82%,34dvh);height:100%;object-fit:cover;object-position:50% 14%}
+#profileArt:after{content:'';position:absolute;inset:70% 0 0;background:linear-gradient(transparent,#090e28);pointer-events:none}
+#profileArt strong{font:600 clamp(17px,4.7vw,23px) var(--royal);letter-spacing:.13em}
+#view-profile #profileSubTabs{flex:none;position:relative;inset:auto;margin:0 -12px;padding:4px 8px;gap:2px;z-index:2;background:var(--blue)}
+#view-profile #profileSubTabs button{font:600 clamp(15px,4.5vw,20px)/1 var(--royal);min-height:44px}
+#view-profile #profileSubTabs button:disabled{opacity:.76;filter:saturate(.25)}
+#view-profile #profileSubContent{flex:1;min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;margin:0 -12px;padding:8px 12px 16px;background:linear-gradient(#0b11346b,#090e25e8 93%),url(../art/palace.webp) center/cover;font:500 13px/1.35 var(--ledger);font-variant-numeric:tabular-nums}
+#profileSubContent .passport{background:linear-gradient(90deg,transparent,#0b102ce6 23% 82%,transparent);padding:6px 12px 10px;gap:14px}
+#profileSubContent .passport strong{font:600 27px/1.1 var(--royal);color:#fff1cf}
+#profileSubContent .passport .medal{width:clamp(60px,17vw,78px);height:auto;aspect-ratio:1;box-shadow:0 2px 12px #080718;flex:none}
+.passport .duelhead{font:500 13px var(--ledger);gap:2px;flex-wrap:wrap}
+.passport .duelhead .stat{font-size:clamp(11px,3.1vw,14px)}
+#profileSubContent progress{appearance:none;height:8px;background:#070c23;border:1px solid #e3c18d}
+#profileSubContent progress::-webkit-progress-bar{background:#070c23}
+#profileSubContent progress::-webkit-progress-value{background:linear-gradient(#fff0ff,#d18bff 22%,#703fdf 85%)}
+#profileSubContent .records{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0;gap:0;border-block:1px solid #e6bf77;background:var(--blue)}
+#profileSubContent .records button{display:flex;flex-direction:column;gap:0;clip-path:none;min-width:0;background:none!important;font:600 clamp(15px,4vw,18px) var(--royal);padding:1px;white-space:nowrap}
+#profileSubContent .records button+button{border-left:1px solid #cfa25566!important}
+#profileSubContent .records button:before{display:none}
+#profileSubContent .records b{font:600 clamp(16px,4.8vw,22px) var(--ledger);margin:0;color:#ffdd97}
+#profileSubContent .records svg{width:20px;height:20px}
+#profileSubContent .leagueSeal{width:100%;background:radial-gradient(ellipse,#0c102be0,transparent 71%);position:relative;padding:0 0 4px}
+#profileSubContent .leagueSeal:before{content:'';position:absolute;top:50%;height:1px;left:2%;right:2%;background:linear-gradient(90deg,transparent,#f5cea0 30%,transparent 42% 58%,#f5cea0 70%,transparent)}
+#profileSubContent .leagueSeal>span{font:600 19px/1 var(--royal);margin-top:-10px;background:var(--blue)}
+.leagueSeal .stat{font:600 14px var(--ledger)}
+#profileSubContent .numbers{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 9px}
+#profileSubContent .numbers>div{background:var(--blue);min-height:51px;flex-direction:column;gap:1px;padding:4px 1px;border-radius:4px 10px}
+#profileSubContent .numbers small{font:500 12px var(--ledger)}
+#profileSubContent .numbers strong{font:600 15px var(--ledger);color:#ffe7b0}
+#profileSubContent .actions .btn,#profileSubContent details .btn{font:600 17px var(--royal);min-height:44px}
+#profileSubContent summary{padding:13px 4px;text-align:center;cursor:pointer;color:#d4d7ed}
+#profileSubContent h2{font:600 28px/1 var(--royal);padding:4px 0 6px}
+#profileSubContent .hof-filters{margin:6px 0;gap:2px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#profileSubContent .hof-filters .btn{min-height:44px;min-width:0;padding:0;font:600 clamp(13px,3.8vw,17px) var(--royal)}
+#profileSubContent .scorebox{background:var(--blue);padding-block:8px;font-size:13px}
+#profileSubContent .scorebox small{font:500 12px var(--ledger);color:#ffdc91;margin-top:3px}
+#profileSubContent .podium{display:flex;gap:4px;padding:6px 0 10px;border-bottom:1px solid #d0a55c;background:linear-gradient(transparent,#0b1033e6 76%)}
+#profileSubContent .podium>div{flex:1;max-width:33%;position:relative;overflow:visible;text-align:center;font-size:12px;min-width:0;--metal:#e4af87}
+#profileSubContent .podium>div:before{display:none}
+#profileSubContent .podium .place-1{--metal:#ffdd84}
+#profileSubContent .podium .place-2{--metal:#dce7ff}
+#profileSubContent .podium .place-1>.relic{display:block;width:31px;margin:0 auto -6px;position:relative;z-index:1}
+#profileSubContent .podium .medal{width:clamp(54px,16vw,70px);height:auto;aspect-ratio:1;overflow:visible;margin:3px auto 15px;border:2px solid var(--metal);outline:1px solid var(--metal);border-radius:50%}
+#profileSubContent .podium .place-1 .medal{width:clamp(70px,21vw,90px)}
+.podium .medal img.portrait{height:100%;object-fit:cover;object-position:50% 10%;border-radius:50%;transform:none}
+#profileSubContent .podium .medal b{position:absolute;inset:auto auto -12px 50%;transform:translateX(-50%);background:var(--blue);border:1px solid var(--metal);border-radius:50%;width:26px;height:25px;font:700 15px/22px var(--ledger);color:var(--metal)}
+.podium strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podium .mine strong{color:#ffe08c}
+#profileSubContent .podium .stat{white-space:nowrap;font-size:clamp(10px,2.95vw,13px)}
+#profileSubContent .hof-list,#profileSubContent .ach-list{max-height:none;overflow:visible;display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#profileSubContent .hof-row{min-height:53px;gap:7px;border-radius:4px 12px;border:1px solid #bca07088;background:var(--blue)}
+#profileSubContent .hof-row.is-me{border-color:#ffda8a;box-shadow:inset 0 0 12px #eea94355}
+#profileSubContent .goals{padding:4px;gap:8px;background:linear-gradient(90deg,transparent,#0d1135e6 16% 90%,transparent);font-size:13px}
+.goals .relic{max-width:48px;filter:drop-shadow(0 1px 5px #ffcd8577)}
+#profileSubContent .groupChoice{min-height:44px;border:1px solid #d4ae73;font:500 13px var(--ledger);background:var(--blue);margin:6px 0 10px}
+#profileSubContent .honour{gap:8px;padding:9px 7px;background:var(--blue);box-shadow:none;border:1px solid #9a845e;color:#f5eede;min-height:98px}
+#profileSubContent .honour.earned{border-color:#ffdd94;box-shadow:inset 0 0 0 3px #be9b4e27}
+#profileSubContent .honour .insignia{width:clamp(44px,14vw,60px)}
+#profileSubContent .honour strong{font:600 18px/1.05 var(--royal);color:#ffebb9}
+#profileSubContent .honour small{font:400 13px/1.3 var(--ledger)}
+#profileSubContent .honour .loot{flex-wrap:wrap;font:500 12px var(--ledger);color:#ffe197}
+#profileSubContent .honour .btn{min-height:44px;font:600 15px var(--royal);padding-inline:9px}
+#profileSubContent .honour .seal{border:0;box-shadow:none;background:none;display:grid;color:#a6f1d2}
+#profileSubContent .seal small{font-size:10px}
+#profileSubContent .honour.complete{opacity:1;border-color:#516386}
+#awardNotice{position:absolute;width:1px;height:1px;overflow:hidden}
+@media(max-width:350px){#profileSubContent .honour{gap:5px;padding-inline:5px}#profileSubContent .honour .loot{font-size:11px}}
+#profileSubContent .honour .seal small{color:#bef3de}
+#profileSubContent .honour .btn:disabled{opacity:.75}
+@media(prefers-reduced-motion:no-preference){html:not(.light) .tab-profile #toast.show{animation:award31 .3s ease-out}}
+@keyframes award31{from{filter:brightness(1.45)}}
