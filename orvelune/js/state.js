@@ -51,7 +51,7 @@
         starsSpent: 0,
         xp: 0,
         level: 1,
-        settings: { tone:0, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true },
+        settings: { tone:0, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true },
         owned: {},
         cardLevels: {},
         squadOrder: [],
@@ -91,7 +91,7 @@
         return {
           ...b, ...p,
           activeTab: migratedTab,
-          settings: { ...b.settings, ...(p.settings || {}) },
+          settings: { ...b.settings, battleSounds:p.settings?.uiSounds??true, ...(p.settings || {}) },
           packInventory: { ...b.packInventory, ...(p.packInventory || {}) },
           items: { ...b.items, ...(p.items || {}) },
           cardLevels: { ...(p.cardLevels || {}) },
