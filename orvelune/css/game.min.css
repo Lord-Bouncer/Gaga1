@@ -5565,3 +5565,7 @@ body .insignia,body #profileSubContent .honour .insignia{display:block;width:100
 #guildScroll .raidInvite small{line-height:1.32}
 #ledgerBox .raidControls button:focus-visible{outline:2px solid #fff0ba}
 @media(max-width:360px){#guildScroll .raidInvite progress+small{font-size:10px}}
+/* A 3D card needs thin side walls only. A solid core shows through the openwork border. */
+.slab .core{background:transparent}
+.slab .core:before{left:2%}
+.slab .core:after{right:2%}
