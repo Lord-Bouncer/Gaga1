@@ -84,7 +84,7 @@
     </section>
 
     <!-- VIEW 2: INVENTORY -->
-    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title">Коллекция (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
@@ -116,7 +116,7 @@
     </section>
 
     <!-- VIEW 3: UPGRADER -->
-    <section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-weapons"><h2>Оружие</h2><div class="book"></div><div id="armory"></div></section><section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title" id="upgTitleHead">Апгрейдер карт</div>
@@ -227,5 +227,5 @@
 <script src="js/lobby.js"></script>
 <script src="js/transfer.js"></script>
 <script src="js/folio.js"></script>
-<script src="js/main.js"></script>
+<dialog id="ledgerBox"></dialog><script src="js/arms.js"></script><script src="js/guild.js"></script><script src="js/main.js"></script>
 </body></html>

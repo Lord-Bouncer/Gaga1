@@ -34,7 +34,7 @@ async function importGame(file){
   if(typeof p.roulette?.lastSpinDate==='string')clean.roulette.lastSpinDate=p.roulette.lastSpinDate
   if(!Number.isSafeInteger(clean.tower.floor)||clean.level<1||clean.level>100||!confirm('Заменить текущий прогресс сохранением из файла?'))return
   localStorage.setItem(STORAGE_KEY+'_backup',JSON.stringify(state))
-  state=clean
+  clean.order=restoreOrder(p.order);initArms(clean,p);state=clean
   saveState()
   location.reload()
  }catch(e){console.error(e);showToast('Не удалось прочитать сохранение ORVELUNE')}

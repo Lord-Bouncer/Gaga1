@@ -42,7 +42,7 @@
         if(!isBusy){
           btn.disabled=false
           const result=byId('rouletteResText')
-          if(result?.textContent==='Сегодня награда получена') result.textContent='Одна бесплатная попытка'
+          if(result?.textContent==='Сегодня награда получена') result.textContent='Бонус · Жезл Феникса 2,5%'
           btn.textContent='Крутить'
         }
         return
@@ -67,7 +67,7 @@
           <div class="roulette-wheel" id="dailyWheelEl" style="--spin:${rouletteAngle}deg">${buildRouletteSVG()}</div>
           <div class="roulette-hub">${navigationEmblem("packs")}</div>
         </div>
-        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status">${ready?"Одна бесплатная попытка":"Сегодня награда получена"}</div>
+        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status">${ready?"Бонус · Жезл Феникса 2,5%":"Сегодня награда получена"}</div>
         <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
       byId('rouletteModal').classList.add('open')
@@ -104,7 +104,8 @@
 
       setTimeout(() => {
         clearInterval(tInt);
-        const rewardMsg = ROULETTE_SECTORS[winIdx].apply();
+        let rewardMsg = ROULETTE_SECTORS[winIdx].apply();
+        if(Math.random()<.025){const w=armBy('w3_fire');if(bag(w).owned){state.coins+=2000;rewardMsg+=' +2000 монет'}rewardMsg+=' · '+grantArm(w)}
         state.roulette.lastSpinDate = getTodayStr();
         SoundFX.win(); haptic('success');
         byId('rouletteModalContent').querySelector('.btn-secondary').disabled=false
@@ -157,7 +158,7 @@
         state.owned[card.id] = (state.owned[card.id] || 0) + 1;
         drops.push({ card, isNew });
       }
-      state.stats.packsOpened += toOpen; state.stats.totalDrops += toOpen;
+      mission('packs',toOpen);state.stats.packsOpened += toOpen; state.stats.totalDrops += toOpen;
       addXP(pack.xp * toOpen); saveState();
 
       if (!state.settings.packAnimation || toOpen > 1) {
