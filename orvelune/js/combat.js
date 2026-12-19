@@ -485,6 +485,7 @@
       const defCardEl = document.getElementById(isMyTurn ? `bEnCard_${defIdx}` : `bMyCard_${defIdx}`);
       const defSlotId = isMyTurn ? `bEnSlot_${defIdx}` : `bMySlot_${defIdx}`;
 
+      Steel.play('swing',0,Math.min(1.7,state.battleSpeed))
       if (atkCardEl) atkCardEl.classList.add(isMyTurn ? 'lunge-up' : 'lunge-down');
 
       setTimeout(() => {
@@ -493,7 +494,7 @@
 
         if (defF.shield) {
           defF.shield = false;
-          SoundFX.click();
+          Steel.play('block');
           b.actionSide = isMyTurn ? 'enemy' : 'ally';
           b.actionText = `${defF.name} полностью блокирует удар щитом!`;
           spawnArenaFloat(defSlotId, 'БЛОК!', '#38bdf8');
@@ -512,10 +513,10 @@
         if (isUlt) {
           dmg *= 1.75;
           atkF.ult = 0;
-          SoundFX.ult();
+          Steel.play('ult');
         } else {
           atkF.ult = Math.min(100, atkF.ult + 34);
-          SoundFX.hit();
+          Steel.play(isCrit?'crit':atkF.isBoss?'boss':'hit',0,b.cfg.mode==='tower'?.87:1);
         }
         dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad);
 
@@ -656,6 +657,7 @@
     }
 
     function closeBattleModal() {
+      Steel.stop()
       clearTimeout(battleTimer);
       clearInterval(battleClockInt);
       hideModal('battleModal');
@@ -673,6 +675,7 @@
         .filter(Boolean);
       if (!chosenSquad.length) { showToast('Выбери хотя бы 1 героиню!'); return; }
 
+      Steel.play('block',0,.82)
       hideModal('prepModal');
       const cfg = pendingBattleConfig;
       if (cfg.mode === 'arena') {

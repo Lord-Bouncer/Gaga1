@@ -19,15 +19,19 @@
             <label class="switch"><input type="checkbox" ${state.settings.packSounds ? 'checked' : ''} onchange="toggleSetting('packSounds', this.checked)" /><span class="slider"></span></label>
           </div>
           <div class="setting-row">
-            <div><div style="font-size:12.5px;font-weight:800;">Звуки интерфейса и боёв</div><div style="font-size:10.5px;color:var(--text-dim);">Клики, монеты, рулетка, Арена</div></div>
+            <div><div style="font-size:12.5px;font-weight:800;">Звуки интерфейса</div><div style="font-size:10.5px;color:var(--text-dim);">Клики, монеты, рулетка</div></div>
             <label class="switch"><input type="checkbox" ${state.settings.uiSounds ? 'checked' : ''} onchange="toggleSetting('uiSounds', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div>Звуки битвы<small style="display:block">Клинки и удары · рейд, арена, башня</small></div>
+            <label class="switch"><input aria-label="Звуки битвы" type="checkbox" ${state.settings.battleSounds?'checked':''} onchange="toggleSetting('battleSounds',this.checked)"><span class="slider"></span></label>
           </div>
         </div>
         <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }
-    function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if (val) SoundFX.click(); }
+    function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if(key==='battleSounds'){if(val)Steel.play('crit');else Steel.stop()}else if(val)SoundFX.click(); }
 
     function openCheatModal() {
       SoundFX.click();

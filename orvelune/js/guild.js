@@ -162,10 +162,13 @@ function raidRun(){
  party.forEach(t=>{t.power=Math.round(t.arm.power*guildBuff('raid')*aura);t.maxHp=t.hp=Math.round(t.power*4.4)})
  let damage=0,steps=[]
  for(let r=1;r<=10&&party.some(t=>t.hp>0);r++){
+  let critical=false
   let barrier=type===4&&r%3===0?boss.base:0
   for(const a of party.filter(t=>t.hp>0)){
    const raw=a.power*.72*getElementMult(a.c.element,boss.element)*(r%3===0&&type===2?.8:1)*(type===3?.92:1)
-   const hit=armedHit(a,boss,raw,Math.random()<.17+a.arm.crit+teamCrit(party,r),party)
+   const crit=Math.random()<.17+a.arm.crit+teamCrit(party,r)
+   critical ||= crit
+   const hit=armedHit(a,boss,raw,crit,party)
    damage+=Math.max(0,hit-barrier);barrier=Math.max(0,barrier-hit)
   }
   if(type===3&&r%3===0)damage=Math.max(0,damage-Math.round(.2*boss.base))
@@ -178,7 +181,7 @@ function raidRun(){
    a.hp=Math.max(0,a.hp-armedHit(boss,a,raw,false,[boss]))
    a.arm.def=def
   }
-  steps.push({damage,hp:party.map(x=>Math.ceil(x.hp*100/x.maxHp))})
+  steps.push({damage,critical,hp:party.map(x=>Math.ceil(x.hp*100/x.maxHp))})
  }
  if(!me.today)me.days++
  const total=g.members.reduce((v,m)=>v+m.today,0)
@@ -190,6 +193,7 @@ function raidRun(){
  mission(s.attempts===1?'first':'second')
  saveState();renderTopbarAndIdle();renderLobby()
  function showRaidResult(){
+  Steel.stop()
   clearTimeout(raidTimer)
   paintGuild()
   sheet('Итоги рейда',`<h3>${formatNum(damage)} урона</h3><p>Фаза ${1+Math.floor(total/phaseHP)} → ${1+Math.floor((total+damage)/phaseHP)}</p><p>+500 монет · +1 осколок Клинка</p><p>Осталось атак: ${2-s.attempts}</p>${act('К рейду',"guildUI('raid')",true,true)}`)
@@ -199,13 +203,20 @@ function raidRun(){
   clearTimeout(raidTimer)
   const row=steps[frame++]
   if(!row){showRaidResult();return}
+  Steel.play('swing',0,1.35)
+  Steel.play(row.critical?'crit':'hit',.08)
+  Steel.play(type===4&&frame%3===0?'block':'boss',.43/raidSpeed,[.79,1.12,.91,.85,1.23][type])
   sheet(raidNames[type],`<h3>Раунд ${frame} / 10</h3>${raidArt(type)}<h3>Урон · ${formatNum(row.damage)}</h3><div class="raidSquad">${party.map((a,i)=>`<div>${renderFramedCard(a.c,{})}<progress max="100" value="${row.hp[i]}"></progress></div>`).join('')}</div>${act('×'+raidSpeed,'raidSpeed=3-raidSpeed;this.textContent="×"+raidSpeed'.replaceAll('"',"'"))}${act('Пропустить','showRaidResult()')}`)
   raidTimer=setTimeout(replay,1000/raidSpeed)
  }
  replay()
 }
-box35.addEventListener('close',()=>clearTimeout(raidTimer))
-function raidArt(i){return `<div class="raidArt" style="background-image:url(art/raid/${i}.webp)"></div>`}
+box35.addEventListener('close',()=>{clearTimeout(raidTimer);Steel.stop()})
+function raidFocus(i){
+ const [x,y,overview,strip]=[[50,12,8,14],[52,17,14,20],[55,14,10,14],[50,15,12,17],[53,20,19,24]][i]
+ return `--bx:${x}%;--by:${y}%;--overview:${overview}%;--strip:${strip}%`
+}
+function raidArt(i){return `<div class="raidArt" style="${raidFocus(i)};background-image:url(art/raid/${i}.webp?v=38)"></div>`}
 function raidPick(id){
  GuildService.tick()
  if(!guild()||order().attempts>=2)return guildUI('raid')
@@ -279,7 +290,7 @@ function guildHome(g,i,damage){
  return `<div class="guildSky"><div class="winged">${crest(g.crest,g.lvl)}</div>
  <h2>${safeText(g.name)}</h2><span>◇　Ур. ${g.lvl} · ${g.members.length}/30　◇</span></div>
  <button class="buffBand" onclick="guildUI('quests')">${ico('swords',19)} +${g.lvl}% силы в рейде　›</button>
- <div class="raidInvite" style="--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp)"><strong>Рейд гильдии</strong>${raidGauge(damage)}<time id="guildClock"></time>
+ <div class="raidInvite" style="${raidFocus(i)};--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp?v=38)"><strong>Рейд гильдии</strong>${raidGauge(damage)}<time id="guildClock"></time>
  ${act('Рейд гильдии',"guildUI('raid')",true,true)}</div>
  <div class="hallPanel guildLeaders"><header>Топ участников ${hallLink('members','Состав ›')}</header>
  ${hallMembers(g,'today').slice(0,3).map((r,k)=>hallRow(r,k,false,true)).join('')}
@@ -288,7 +299,7 @@ function guildHome(g,i,damage){
 }
 function raidPage(g,i,damage){
  const s=order(),canFight=s.attempts<2&&getUniqueCount()>=3
- return `<div class="raidStage" style="--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp)">
+ return `<div class="raidStage" style="${raidFocus(i)};--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp?v=38)">
  <small>◇ Мировой босс · смена в 00:00 UTC ◇</small>
  <div><h2>${raidNames[i]}</h2>${raidGauge(damage)}<small>${ELEMENTS[raidEls[i]].name} · ${['Ослабляет защиту','Поджигает','Снижает атаку','Регенерация','Барьер'][i]}</small></div></div>
  <div class="hallPanel raidScore"><time id="guildClock"></time>
@@ -314,7 +325,7 @@ function standingsPage(g,i,personal){
  const place=list.findIndex(r=>r.mine)+1
  const period=`<div class="hallActions">${['День','Неделя'].map((t,j)=>`<button aria-pressed="${week===!!j}" onclick="guildUI(guildPage,${!!j})">${t}</button>`).join('')}</div>`
  const hero=personal?`<section class="prizeBlade">${armArt(w,'armLarge')}<div><h3>${w.name}</h3><small>IV · Любая героиня</small>Сила +${w.power} · Крит +${w.crit}%<small>Первое место недели в гильдии из топ-3</small></div></section><small>${bag(w).shards} / 100 осколков · Активность ${me.days} / 3 дн.</small>`:
- `<div class="bossStrip" style="--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp)">${week?'Недельный урон':raidNames[i]+' · Мировой босс'}</div>
+ `<div class="bossStrip" style="${raidFocus(i)};--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp?v=38)">${week?'Недельный урон':raidNames[i]+' · Мировой босс'}</div>
  <div class="hallActions"><button aria-pressed="${!guildRewards}" onclick="guildRewards=false;paintGuild()">Рейтинг урона</button><button aria-pressed="${guildRewards}" onclick="guildRewards=true;paintGuild()">Награды</button></div>`
  const rewards=guildRewards&&!personal
  return period+hero+(rewards?`<div class="hallPanel">${guildRanges.map((r,k)=>`<p>Место ${r} · ${prizeText(k,week)}</p>`).join('')}<small>${week?'Участие в рейде в три разных дня недели':'Нанеси урон за сегодня'} · Выдача в почту</small></div>`:
