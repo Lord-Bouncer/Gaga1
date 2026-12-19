@@ -41,7 +41,7 @@
       battleAuto = !battleAuto;
       SoundFX.click();
       const btn = document.getElementById('bAutoBtn');
-      if (btn) btn.classList.toggle('is-on', battleAuto);
+      if (btn) {btn.classList.toggle('is-on', battleAuto);btn.setAttribute('aria-pressed',String(battleAuto))}
       if (battleAuto && battle.waitingManual && !battlePaused) {
         battle.waitingManual = false;
         scheduleNextTurn(200);
@@ -49,12 +49,18 @@
       updateBattleUI();
     }
 
+    function focusBattlePanel(panel,open){
+      if(!panel)return;
+      for(const sibling of panel.parentElement.children) sibling.inert=open && sibling!==panel;
+      panel.classList.toggle('show',open);
+      (open?panel.querySelector('button'):document.getElementById('bPauseBtn'))?.focus({preventScroll:true});
+    }
     function toggleBattlePause() {
       if (!battle || battle.finished) return;
       battlePaused = !battlePaused;
       SoundFX.click();
       const ov = document.getElementById('bPauseOverlay');
-      if (ov) ov.classList.toggle('show', battlePaused);
+      focusBattlePanel(ov,battlePaused);
       if (!battlePaused && !battle.waitingManual) {
         scheduleNextTurn(450);
       }
@@ -122,10 +128,10 @@
             <button class="arena-ctrl-btn danger" onclick="if(confirm('Сдаться и засчитать поражение?'))surrenderBattle()" aria-label="Сдаться">Сдаться</button>
             ${isTower ? '<button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Пауза</button>' : ''}
             <button class="arena-ctrl-btn ${state.battleSpeed === 2 ? 'is-on' : ''}" id="bSpeedBtn" onclick="toggleBattleSpeed()" aria-label="Скорость боя">x${state.battleSpeed}</button>
-            <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" onclick="toggleBattleAuto()" aria-label="Автобой">Авто</button>
+            <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" aria-pressed="${battleAuto}" onclick="toggleBattleAuto()" aria-label="Автобой">Авто</button>
           </div>
           <!-- Pause Overlay -->
-          <div class="arena-sub-overlay" id="bPauseOverlay">
+          <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Пауза" id="bPauseOverlay">
             <div class="arena-overlay-box">
               <div style="font-size:17px;font-weight:900;color:var(--gold-bright);">ПАУЗА</div>
               <div style="font-size:11.5px;color:var(--text-dim);">Бой поставлен на паузу</div>
@@ -135,7 +141,7 @@
           </div>
 
           <!-- End Result Overlay -->
-          <div class="arena-sub-overlay" id="bEndOverlay">
+          <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Итог боя" id="bEndOverlay">
             <div class="arena-overlay-box" id="bEndPanel"></div>
           </div>
         </div>`;
@@ -250,7 +256,7 @@
         }
       }
       const logEl = document.getElementById('bActionLog');
-      if (logEl) logEl.innerHTML = `<span class="bt-log-label">ЖУРНАЛ${b.actionSide === 'ally' ? ' · ВЫ' : b.actionSide === 'enemy' ? ' · ВРАГ' : ''}</span><span class="bt-log-text">${b.actionText}</span>`;
+      if (logEl) logEl.innerHTML = `<span class="bt-log-label">${b.actionSide === 'ally' ? 'Вы' : b.actionSide === 'enemy' ? 'Враг' : ''}</span><span class="bt-log-text">${b.actionText}</span>`;
 
       // Potion buttons: preserve image nodes and update only counters/availability.
       const potBar = document.getElementById('bPotionBar');
@@ -278,6 +284,9 @@
           if (k === 'heal' && targetAlly && targetAlly.hp >= targetAlly.maxHp) canUse = false;
           if (k === 'ult' && targetAlly && targetAlly.ult >= 100) canUse = false;
           btn.disabled = !canUse;
+          const reason=canUse?'':b.finished?'Бой окончен':!inv?'Нет в запасе':left<=0?'Лимит в бою':k==='revive'?'Нет поверженных':!targetAlly||targetAlly.dead?'Выбери героиню':k==='heal'?'Полное здоровье':'Ульта готова';
+          btn.title=reason?it.name+' · '+reason:it.name;
+          btn.setAttribute('aria-label',btn.title+' × '+inv);
           const counter = btn.querySelector('.arena-pot-cnt');
           if (counter) counter.textContent = `x${inv}`;
         });
@@ -356,7 +365,8 @@
     }
 
     function useBattlePotion(key) {
-      if (!battle || battle.finished) return;
+      if (!battle || battle.finished || battlePaused) return;
+      if (battle.lastPotion===key && performance.now()-battle.lastPotionAt<300) return;
       const it = ITEMS_DB[key];
       if ((state.items[key] || 0) <= 0 || battle.usedItems[key] >= it.limit) return;
 
@@ -398,6 +408,7 @@
       }
 
       spawnPotionFX(`bMySlot_${fxIdx}`, key);
+      battle.lastPotion=key; battle.lastPotionAt=performance.now();
       state.items[key] -= 1;
       battle.usedItems[key] += 1;
       SoundFX.heal(); haptic('medium');
@@ -644,7 +655,7 @@
       const endP = document.getElementById('bEndPanel');
       const endOv = document.getElementById('bEndOverlay');
       if (endP) endP.innerHTML = summaryHtml;
-      if (endOv) endOv.classList.add('show');
+      focusBattlePanel(endOv,true);
       saveState();
     }
 

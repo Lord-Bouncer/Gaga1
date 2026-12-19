@@ -969,3 +969,39 @@ body.tab-battle #battleSubTabs{min-height:52px}
 #prepModalContent .bt-prep-bar{padding:3px 6px}
 #prepModalContent .bt-prep-slots{width:min(100%,33dvh)}
 #prepModalContent .bt-prep-enemy{width:min(100%,28dvh)}
+
+/* Premium 3.2 — battle brass, enamel and legible compact states */
+#battleSubContent :is(.bt-buy,.bt-cta):enabled,#prepModalContent .btn-challenge:enabled,.bt-result .bt-result-btn{
+ background:var(--royal-action);border:0;box-shadow:none;color:#331b0b;text-shadow:0 1px #ffefba;font-weight:700;min-height:44px;padding-inline:12px
+}
+.bt-arena .bt-refresh{min-height:42px}
+.bt-arena .bt-opp-name{font-size:16px;white-space:normal;overflow-wrap:anywhere;line-height:1.05}
+.opponent-tier,#arenaNotice{color:#f9d99b;font:600 11px/1.5 var(--ledger)}
+#arenaNotice:not(:empty){padding:4px 8px;text-align:center;background:#11182de8}
+.bt-opp .bt-chip,.bt-opp .bt-reward-row{font-size:11px;font-variant-numeric:tabular-nums}
+.bt-shop-list .bt-shop-item{grid-template-columns:clamp(44px,14vw,64px) minmax(0,1fr) clamp(86px,25vw,115px);gap:6px;padding:9px 6px}
+.bt-shop-item .bt-shop-art{width:100%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pc) 35%,transparent),transparent)}
+.bt-shop-list .bt-buy{grid-column:auto;flex-direction:column;gap:0;min-height:44px;font-size:13px;width:100%}
+.bt-shop-list .bt-buy:disabled{opacity:1;color:#e4e6f4}
+.bt-shop-list .bt-buy small{font:600 10px/1.2 var(--ledger)}
+.bt-shop-list .bt-shop-meta{display:grid;gap:2px;justify-items:start}
+.bt-shop-list .bt-shop-desc,.bt-rank-list .bt-rank-rules{font:500 11px/1.35 var(--ledger)}
+.bt-rank-list .bt-rank:not(.is-current){border-color:transparent;border-bottom-color:#b2986d80;border-radius:0;box-shadow:none}
+.bt-rank-list .bt-rank.is-locked{opacity:1;color:#ccd4ed}
+.bt-rank-list .bt-rank-reward{white-space:normal;overflow-wrap:anywhere}
+#choices .bt-shelf-empty{min-height:44px;color:#ffe5a1;background:var(--ink);border:1px solid #dcb875;grid-column:1/-1}
+#bStageEl .bt-log-label:not(:empty){display:inline-flex;font-size:10px;padding:1px 3px;flex-shrink:0}
+#bStageEl .bt-log-text{min-width:0;overflow-wrap:anywhere}
+#bStageEl .arena-pot-btn:disabled{opacity:.62}
+.bt-result.is-win .bt-result-emblem{background:radial-gradient(ellipse,#ffcd5a66,transparent 70%);width:84px;height:84px}
+.bt-result.is-lose .bt-result-emblem{filter:grayscale(1) drop-shadow(0 0 12px #8aafffaa)}
+.bt-result.is-lose h2{color:#dcdef5}
+@media(min-height:670px){#bStageEl .arena-pot-btn{min-width:44px;min-height:44px}}
+@media(max-height:500px){#prepModalContent :is(.bt-prep-enemy,.bt-affinity,.bt-prep-slots){display:none}}
+.bt-shop-hero .bt-shop-copy h2{display:block;text-align:left;padding:0;font:600 clamp(18px,5.5vw,25px)/1.2 var(--royal);margin:4px 0}
+.bt-shop-hero .bt-shop-copy h2:before,.bt-shop-hero .bt-shop-copy h2:after{content:none}
+#bAutoBtn.is-on:before{content:'✓ ';font-size:11px}
+#bPauseOverlay .arena-overlay-box{border:1px solid #deb778;background:linear-gradient(155deg,#232f54,#090f23);padding:22px}
+#bPauseOverlay .btn-primary{background:var(--royal-action);border:0;color:#321807}
+.bt-refresh small,#arenaRecoveryTime{display:block;color:#ecd3a6;font:500 10px/1.2 var(--ledger)}
+#arenaRecoveryTime:empty{display:none}
