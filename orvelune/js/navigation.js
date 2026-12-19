@@ -4,6 +4,7 @@
       else if (state.activeTab === 'inventory') { renderFilterChips(); renderInventory(); }
       else if(state.activeTab==='weapons')renderArsenal();else if (state.activeTab === 'upgrader') updateUpgraderUI();
       else if (state.activeTab === 'battle') renderBattleHub();
+      else if(state.activeTab==='guild')paintGuild();
       else if (state.activeTab === 'profile') renderProfileView();
     }
 

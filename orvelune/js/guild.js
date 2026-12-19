@@ -27,7 +27,7 @@ function recruit(id,role=0,age=0){
  const seed=order().seed+id,f=seedRoll(seed,7),lvl=5+Math.floor(seedRoll(seed,2)*65)
  return {id,role,age:order().day-age,art:id%27,lvl,power:1500+lvl*lvl*38,rate:f<.15?.9:f<.5?.625:f<.85?.375:.1,last:order().day,life:0,score:0,week:0,days:0,today:0}
 }
-const memberName=m=>m.id?CARDS_DB[m.art].name+' · '+m.id:getMyDisplayName()
+const memberName=m=>m.id?CARDS_DB[m.art].name:getMyDisplayName()
 function makeHouse(i,name){
  const custom=i===0
  return {i,name:name||houses[i-1],crest:i%6,lvl:custom?1:i+1,xp:0,lang:'Русский',min:5,power:0,kind:0,motto:'',desc:'',notice:'',next:1,requests:[],members:[recruit(0,custom?3:0),...Array.from({length:custom?0:8+i*2},(_,j)=>recruit(j+1,j===0?3:0,10))],category:i>6?2:i>3?1:0}
@@ -189,12 +189,17 @@ function raidRun(){
  state.coins+=500;grantArm(armBy('w4_astral'),1)
  mission(s.attempts===1?'first':'second')
  saveState();renderTopbarAndIdle();renderLobby()
+ function showRaidResult(){
+  clearTimeout(raidTimer)
+  paintGuild()
+  sheet('Итоги рейда',`<h3>${formatNum(damage)} урона</h3><p>Фаза ${1+Math.floor(total/phaseHP)} → ${1+Math.floor((total+damage)/phaseHP)}</p><p>+500 монет · +1 осколок Клинка</p><p>Осталось атак: ${2-s.attempts}</p>${act('К рейду',"guildUI('raid')",true,true)}`)
+ }
  let frame=0
  function replay(){
   clearTimeout(raidTimer)
   const row=steps[frame++]
-  if(!row){guildUI('raid');return}
-  sheet(raidNames[type],`<h3>Раунд ${frame} / 10</h3>${raidArt(type)}<h3>Урон · ${formatNum(row.damage)}</h3><div class="raidSquad">${party.map((a,i)=>`<div>${renderFramedCard(a.c,{})}<progress max="100" value="${row.hp[i]}"></progress></div>`).join('')}</div>${act('×'+raidSpeed,'raidSpeed=3-raidSpeed;this.textContent="×"+raidSpeed'.replaceAll('"',"'"))}${act('Пропустить',"guildUI('raid')")}`)
+  if(!row){showRaidResult();return}
+  sheet(raidNames[type],`<h3>Раунд ${frame} / 10</h3>${raidArt(type)}<h3>Урон · ${formatNum(row.damage)}</h3><div class="raidSquad">${party.map((a,i)=>`<div>${renderFramedCard(a.c,{})}<progress max="100" value="${row.hp[i]}"></progress></div>`).join('')}</div>${act('×'+raidSpeed,'raidSpeed=3-raidSpeed;this.textContent="×"+raidSpeed'.replaceAll('"',"'"))}${act('Пропустить','showRaidResult()')}`)
   raidTimer=setTimeout(replay,1000/raidSpeed)
  }
  replay()
@@ -204,10 +209,12 @@ function raidArt(i){return `<div class="raidArt" style="background-image:url(art
 function raidPick(id){
  GuildService.tick()
  if(!guild()||order().attempts>=2)return guildUI('raid')
- if(!id)raidGroup=getTopSquad().map(c=>c.id)
+ const offset=id?box35.scrollTop:0
+ if(!id)raidGroup=getTopSquad().slice(0,3).map(c=>c.id)
  else if(raidGroup.includes(id))raidGroup=raidGroup.filter(v=>v!==id)
  else if(raidGroup.length<3)raidGroup.push(id)
- sheet('Отряд · '+raidGroup.length+'/3',act('В бой','raidRun()',raidGroup.length===3,true)+act('Назад',"guildUI('raid')")+'<div class="raidSquad">'+CARDS_DB.filter(c=>state.owned[c.id]).reverse().map(c=>`<div class="${raidGroup.includes(c.id)?'chosen':''}">${renderFramedCard(c,{onclick:`raidPick('${c.id}')`})}${formatCompact(Math.round(getCardPower(c)*guildBuff('raid')))}</div>`).join('')+'</div>')
+ sheet('Отряд · '+raidGroup.length+'/3','<div class="pickRaid">'+raidGroup.map(id=>renderCharacterArt(heroBy(id))).join('')+act('В бой','raidRun()',raidGroup.length===3,true)+act('Назад',"guildUI('raid')")+'</div>'+'<div class="raidSquad">'+CARDS_DB.filter(c=>state.owned[c.id]).reverse().map(c=>`<div class="${raidGroup.includes(c.id)?'chosen':''}">${renderFramedCard(c,{onclick:`raidPick('${c.id}')`})}${formatCompact(Math.round(getCardPower(c)*guildBuff('raid')))}</div>`).join('')+'</div>')
+ box35.scrollTop=offset
 }
 const heraldry=['crown','swords','heart','star','shield','trophy'],titlesG=['Неофит','Авангард','Хранитель','Архонт']
 function crest(i,l){
@@ -217,43 +224,155 @@ function crest(i,l){
 function guildBadge(){
  return order().mail.length||guild()&&(order().attempts<2||!order().tasks.donate)
 }
-function guildUI(tab='home',week=false){
- clearTimeout(raidTimer);GuildService.tick()
- const g=guild(),s=order(),mail=s.mail.length?act('Награды · '+s.mail.length,'mailView()',true,true):''
- const info='<small>Локальный режим · союзники и соперники — боты</small>'
- if(!g){
-  const wait=Math.ceil((s.until-Date.now())/60000)
-  return sheet('Гильдии',info+mail+(state.level<5?'<h3>Вступление с уровня 5</h3>':wait>0?'Вступление через '+wait+' мин.':act('Создать · 50 000 мон.','guildForm()',state.level>=10&&state.coins>=50000,true)+'<small>Создание с уровня 10</small><input type="search" placeholder="Поиск по названию" oninput="for(let e of box35.querySelectorAll(\'.house35\'))e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase())">'+houses.slice(0,10).map((name,k)=>`<div class="rune house35">${crest((k+1)%6,k+2)}<strong>${name}</strong><br>Ур. ${k+2} · ${10+2*k}/30 · Рейд +${k+2}%${act('Вступить',`GuildService.enter(${k+1})`)}</div>`).join('')))
+// Guild navigation is transient. Earnings, attempts and roster belong to GuildService.
+let guildPage='home',guildPeriod=false,memberSort='score',guildRewards=false
+const guildTitles={home:'Гильдия',members:'Состав',manage:'Совет',quests:'Развитие',raid:'Рейд гильдии',top:'Топ гильдий',personal:'Личный топ и награда'}
+function hallBack(){
+ if(guildPage==='home')switchTab('home')
+ else guildUI(['top','personal'].includes(guildPage)?'raid':'home')
+}
+function hallLink(page,label){return `<button onclick="guildUI('${page}')">${label}</button>`}
+function guildUI(tab='home',option){
+ clearTimeout(raidTimer)
+ if(box35.open)box35.close()
+ GuildService.tick()
+ const g=guild(),s=order()
+ guildPage=g&&Object.hasOwn(guildTitles,tab)?tab:'home'
+ if(typeof option==='boolean')guildPeriod=option
+ if(typeof option==='string')memberSort=option
+ if(tab!=='top'||option!==undefined)guildRewards=false
+ if(state.activeTab!=='guild'){switchTab('guild');return}
+ paintGuild()
+}
+function guildDoor(){
+ const s=order(),wait=Math.ceil((s.until-Date.now())/60000)
+ if(state.level<5||wait>0)return `<div class="gateHall"><img src="art/raid/5.webp" alt=""><h2>${state.level<5?'Доступно с 5-го уровня':'Вступление через '+wait+' мин.'}</h2><p>Твой уровень · ${state.level}</p>${act('На главную',"switchTab('home')")}</div>`
+ return `<p>Найди союзников для совместных рейдов</p>
+ <input type="search" aria-label="Поиск гильдии" placeholder="Поиск по названию" oninput="filterHouses(this.value)">
+ ${act('Создать · 50 000 монет','guildForm()',state.level>=10&&state.coins>=50000,true)}
+ <small>Создание с уровня 10 · доступно ${formatNum(state.coins)} монет</small>
+ <p hidden id="noHouses">По этому запросу гильдий нет</p>
+ ${houses.slice(0,10).map((name,k)=>`<div class="houseEntry" data-house="${name}">${crest((k+1)%6,k+2)}<div><strong>${name}</strong><small>Ур. ${k+2} · ${11+2*k}/30 · +${k+2}%</small><small>Открытая · рейд</small></div>${act('Вступить',`GuildService.enter(${k+1})`)}</div>`).join('')}`
+}
+function filterHouses(q){
+ let count=0
+ for(const el of document.querySelectorAll('[data-house]')){
+  el.hidden=!el.dataset.house.toLowerCase().includes(q.trim().toLowerCase())
+  if(!el.hidden)count++
  }
- const me=g.members[0],i=s.day%5,damage=g.members.reduce((v,m)=>v+m.today,0)
- const nav=`<div class="guildBar">${Object.entries({home:'Обзор',members:'Состав',quests:'Развитие',raid:'Рейд',manage:'Совет'}).map(([k,n])=>act(n,`guildUI('${k}')`,true,k===tab)).join('')}</div>`
- const raid=`<div class="${tab==='home'?'homeBoss':'rune'}">${raidArt(i)}<h3>${tab==='home'?'Рейд гильдии':raidNames[i]+' · '+ELEMENTS[raidEls[i]].name}</h3>
- <small>Фаза ${1+Math.floor(damage/phaseHP)} · ${formatCompact(phaseHP-damage%phaseHP)} HP</small><progress max="${phaseHP}" value="${phaseHP-damage%phaseHP}"></progress><p>${tab==='home'?'':'До обновления '}<time id="guildClock"></time></p>
- ${tab==='home'?act('Рейд гильдии',"guildUI('raid')",true,true):act('В бой · '+(2-s.attempts)+'/2','raidPick()',s.attempts<2&&getUniqueCount()>=3,true)}${getUniqueCount()<3?'Нужны три героини':''}</div>`
- const memberArt=m=>m.id?renderCharacterArt(CARDS_DB[m.art]):accountPortrait()
- const top='<h3>Топ участников</h3>'+[...g.members].sort((a,b)=>b.today-a.today).slice(0,3).map((m,k)=>`<div class="rankLine">${k+1} ${memberArt(m)} ${safeText(memberName(m))}<b>${formatNum(m.today)}</b></div>`).join('')
- let html=''
- if(tab==='home')html=`<div class="orderScene sealTier${Math.floor(g.lvl/5)}">${crest(g.crest,g.lvl)}</div><h3>Ур. ${g.lvl} · ${g.members.length}/30</h3>${safeText(g.motto)}<div class="benefit35">Арена +${g.lvl*.25}% · Башня +${g.lvl*.5}% · Рейд +${g.lvl}%</div><p>${safeText(g.notice)}</p>${mail}${raid}${top}${act('Вклад · '+me.score+' / 2100',"guildUI('quests')")}`
- if(tab==='quests')html=`<h3>Уровень ${g.lvl}</h3>${g.lvl===20?'MAX':g.xp+' / '+guildXP(g.lvl)+' XP'}<p>Вклад за неделю ${me.score} · Всего ${me.life}</p>${Object.entries(quests).map(([k,[label,goal,xp,coins]])=>`<div class="rune">${label} · ${s.tasks[k]||0}/${goal}<br>+${xp} XP · ${coins||500} мон. ${k==='donate'?act('Внести 1000',"mission('donate');guildSave('quests')",!s.tasks[k]&&state.coins>=1000):''}</div>`).join('')}`
- if(tab==='raid')html=raid+`${['Обычный','Героический','Астральный'][g.category]} · ${['Ослабляет защиту','Поджигает','Снижает атаку','Регенерация','Барьер'][i]}<p>Урон за день · ${formatNum(me.today)}<br>Гильдия · ${formatNum(damage)}</p>${s.last?.day===s.day?'Последний бой · '+formatNum(s.last.damage)+' урона<br>+500 мон. · +1 осколок':''}${act('Топ гильдий',"guildUI('top')")}${act('Личный топ и награды',"guildUI('personal')")}${mail}`
- if(['top','personal'].includes(tab)){
-  const key=week?'week':'today',personal=tab==='personal'
-  const list=personal?[...g.members].sort((a,b)=>b[key]-a[key]||a.id-b.id).map(m=>({name:memberName(m),value:m[key],mine:!m.id,m})):rankings(g,week)
-  html=act(week?'Неделя · показать день':'День · показать неделю',`guildUI('${tab}',${!week})`)+(personal?'<div class="rankHero">'+armArt(armBy('w4_astral'),'armLarge')+'<div><h3>Астральный Клинок</h3><small>IV · +2800 силы · +20% крита</small><p>Осколки · '+bag(armBy('w4_astral')).shards+'/100<br>Участие за неделю · '+me.days+'/3 дня. За первое место в гильдии из топ-3 — целый Клинок.</p></div></div>':raidArt(i))+list.map((m,k)=>`<div class="rankLine ${m.mine?'mine':''}"> <span class="place35 ${k<3?'pod35':''}" style="--award:${['#dfb570','#bac6d6','#cc906d'][k]||'transparent'}">${k+1}</span>${personal?memberArt(m.m):crest(m.i%6,m.i+1)}${safeText(m.name)}<b>${formatNum(m.value)}</b></div>`).join('')
+ byId('noHouses').hidden=!!count
+}
+function raidGauge(dmg){
+ const hp=phaseHP-dmg%phaseHP
+ return `<progress aria-label="Здоровье босса" max="${phaseHP}" value="${hp}"></progress><small>HP ${formatNum(hp)} / ${formatNum(phaseHP)} · Фаза ${1+Math.floor(dmg/phaseHP)}</small>`
+}
+function hallRow(row,k,personal=false,home=false){
+ const m=row.m
+ const portrait=m?(m.id?renderCharacterArt(CARDS_DB[m.art]):accountPortrait()):crest(row.mine?guild().crest:row.i%6,row.mine?guild().lvl:row.i+1)
+ const note=m?titlesG[m.role]:row.mine?'Твоя гильдия':'Урон гильдии'
+ return `<div class="hallRow ${row.mine?'ourRow':''}"><b class="placeNum">${k+1}</b>${portrait}<div><strong>${safeText(row.name)}</strong><small>${note}</small></div><b>${formatNum(row.value)}${home?'':'<small>урон</small>'}</b>${personal?armArt(armBy('w4_astral')):''}</div>`
+}
+function hallMembers(g,key){
+ return [...g.members].sort((a,b)=>b[key]-a[key]||a.id-b.id).map(m=>({m,name:memberName(m),mine:!m.id,value:m[key]}))
+}
+function guildHome(g,i,damage){
+ return `<div class="guildSky"><div class="winged">${crest(g.crest,g.lvl)}</div>
+ <h2>${safeText(g.name)}</h2><span>◇　Ур. ${g.lvl} · ${g.members.length}/30　◇</span></div>
+ <button class="buffBand" onclick="guildUI('quests')">${ico('swords',19)} +${g.lvl}% силы в рейде　›</button>
+ <div class="raidInvite" style="--boss:url(art/raid/${i}.webp)"><strong>Рейд гильдии</strong>${raidGauge(damage)}<time id="guildClock"></time>
+ ${act('Рейд гильдии',"guildUI('raid')",true,true)}</div>
+ <div class="hallPanel guildLeaders"><header>Топ участников ${hallLink('members','Состав ›')}</header>
+ ${hallMembers(g,'today').slice(0,3).map((r,k)=>hallRow(r,k,false,true)).join('')}
+ ${g.members.length===1?hallLink('manage','Пригласить союзников'):''}</div>
+ <div class="hallActions">${hallLink('quests','Развитие')+hallLink('manage','Совет'+(g.notice?' •':''))}</div>`
+}
+function raidPage(g,i,damage){
+ const s=order(),canFight=s.attempts<2&&getUniqueCount()>=3
+ return `<div class="raidStage" style="--boss:url(art/raid/${i}.webp)">
+ <small>◇ Мировой босс · смена в 00:00 UTC ◇</small>
+ <div><h2>${raidNames[i]}</h2>${raidGauge(damage)}<small>${ELEMENTS[raidEls[i]].name} · ${['Ослабляет защиту','Поджигает','Снижает атаку','Регенерация','Барьер'][i]}</small></div></div>
+ <div class="hallPanel raidScore"><time id="guildClock"></time>
+ <p>Твой урон <b>${formatNum(g.members[0].today)}</b></p>
+ <p>Урон гильдии <b>${formatNum(damage)} · №${rankings(g).findIndex(x=>x.mine)+1}</b></p>
+ <p>Осталось попыток <b>${2-s.attempts} / 2</b></p>
+ ${act(ico('swords',18)+' В бой!','raidPick()',canFight,true)}</div>
+ <small>${canFight?'Бонус рейда +'+g.lvl+'%':s.attempts===2?'Попытки восстановятся в 00:00 UTC':'Нужны три героини'} · ${['Обычный','Героический','Астральный'][g.category]}</small>
+ <div class="hallActions">${hallLink('top','Топ гильдий')+hallLink('personal','Личный топ')}</div>`
+}
+const guildRanges=['1','2–3','4–10','11+']
+function prizeText(k,weekly){
+ const pack=weekly?['S','A','C',null][k]:null
+ return formatNum((weekly?[10000,6000,3000,1500]:[2000,1500,1000,500])[k])+' мон. · '+(weekly?[20,15,10,5]:[3,2,1,0])[k]+' оск.'+(pack?' · Пак '+pack:'')
+}
+function personalRules(){
+ sheet('Недельная награда',`<p>Наноси урон в три разных дня недели. Итоги в понедельник в 00:00 UTC. Место определяется по недельному урону внутри гильдии.</p>
+ ${guildRanges.map((r,k)=>`<div class="rune">Место ${r}<br>Гильдия в тройке · ${k?[0,50,10,5][k]+' оск.':'целый Клинок'}<br>Остальные · ${[25,15,5,3][k]} оск.</div>`).join('')}`)
+}
+function standingsPage(g,i,personal){
+ const week=guildPeriod,me=g.members[0],w=armBy('w4_astral')
+ const list=personal?hallMembers(g,week?'week':'today'):rankings(g,week)
+ const place=list.findIndex(r=>r.mine)+1
+ const period=`<div class="hallActions">${['День','Неделя'].map((t,j)=>`<button aria-pressed="${week===!!j}" onclick="guildUI(guildPage,${!!j})">${t}</button>`).join('')}</div>`
+ const hero=personal?`<section class="prizeBlade">${armArt(w,'armLarge')}<div><h3>${w.name}</h3><small>IV · Любая героиня</small>Сила +${w.power} · Крит +${w.crit}%<small>Первое место недели в гильдии из топ-3</small></div></section><small>${bag(w).shards} / 100 осколков · Активность ${me.days} / 3 дн.</small>`:
+ `<div class="bossStrip" style="--boss:url(art/raid/${i}.webp)">${week?'Недельный урон':raidNames[i]+' · Мировой босс'}</div>
+ <div class="hallActions"><button aria-pressed="${!guildRewards}" onclick="guildRewards=false;paintGuild()">Рейтинг урона</button><button aria-pressed="${guildRewards}" onclick="guildRewards=true;paintGuild()">Награды</button></div>`
+ const rewards=guildRewards&&!personal
+ return period+hero+(rewards?`<div class="hallPanel">${guildRanges.map((r,k)=>`<p>Место ${r} · ${prizeText(k,week)}</p>`).join('')}<small>${week?'Участие в рейде в три разных дня недели':'Нанеси урон за сегодня'} · Выдача в почту</small></div>`:
+ `<button class="myPlace" onclick="byId('hallRows').querySelector('.ourRow')?.scrollIntoView({block:'nearest'})">${personal?'Твоё место':'Твоя гильдия'} · №${place}　↓</button>
+ <div id="hallRows">${list.map((r,k)=>hallRow(r,k,personal)).join('')}</div>`)+
+ (personal?`<small>До итогов недели <time id="weekClock"></time></small>${order().mail.length?act('Забрать награды','mailView()',true,true):act('Условия награды','personalRules()',true,true)}`:
+ `<div class="hallPanel"><strong>Награда за 1-е место</strong><small>${prizeText(0,week)}</small><time id="${week?'weekClock':'guildClock'}"></time></div>`)
+}
+function paintGuild(){
+ const root=byId('view-guild'),g=guild(),s=order(),i=s.day%5
+ if(!g)guildPage='home'
+ const title=g?guildTitles[guildPage]:'Гильдии'
+ let content=''
+ if(!g)content=guildDoor()
+ else{
+  const me=g.members[0],damage=g.members.reduce((v,m)=>v+m.today,0)
+  switch(guildPage){
+   case 'raid':content=raidPage(g,i,damage);break
+   case 'personal':case 'top':content=standingsPage(g,i,guildPage==='personal');break
+   case 'members':content=membersUI(memberSort);break
+   case 'manage':content=`<div class="hallPanel"><h2>${safeText(g.name)}</h2>${safeText(g.motto)}<p>${safeText(g.desc)} · ${safeText(g.lang)}</p><p>${safeText(g.notice)||'Объявлений пока нет'}</p></div>
+    ${me.role>=2?act('Настройки','guildForm()')+recruitUI():''}
+    <details><summary>Хроника</summary>${s.history.map(safeText).join('<br>')}</details>
+    ${me.role===3?act('Расформировать','GuildService.leave(true)'):act('Выйти из гильдии','GuildService.leave()')}`;break
+   case 'quests':content=`<div class="hallPanel"><h2>Уровень ${g.lvl}</h2>
+    ${g.lvl===20?'MAX':`<progress max="${guildXP(g.lvl)}" value="${g.xp}"></progress>${g.xp} / ${guildXP(g.lvl)} XP`}
+    <p>Арена +${g.lvl*.25}% · Башня +${g.lvl*.5}% · Рейд +${g.lvl}%</p>
+    ${g.lvl<20?'Следующий уровень · рейд +'+(g.lvl+1)+'%':''}<p>Вклад за неделю ${me.score} / 2100 · Всего ${me.life}</p></div>
+    ${Object.entries(quests).map(([k,[label,goal,xp,coins]])=>`<div class="rune">${label} · ${s.tasks[k]||0}/${goal} ${s.tasks[k]>=goal?'✓':''}<small>+${xp} XP · ${coins||500} мон.</small>${k==='donate'?act('Внести 1000',"mission('donate');guildSave('quests')",!s.tasks[k]&&state.coins>=1000):''}</div>`).join('')}`;break
+   default:content=guildHome(g,i,damage)
+  }
  }
- if(tab==='members')html=membersUI(week||'score')
- if(tab==='manage')html=`<p>${safeText(g.desc)} · ${safeText(g.lang)}</p>${me.role>=2?act('Настройки','guildForm()')+recruitUI():''}${me.role===3?act('Расформировать','GuildService.leave(true)'):act('Выйти из гильдии','GuildService.leave()')}<h3>Хроника</h3>${s.history.map(safeText).join('<br>')}`
- sheet(({raid:'Рейд гильдии',top:'Топ гильдий',personal:'Личный топ и награда'})[tab]||safeText(g.name),info+nav+html)
+ root.innerHTML=`<header class="hallHead"><button onclick="hallBack()" aria-label="Назад">‹</button><h1>${title}</h1><button aria-label="Почта гильдии" onclick="mailView()">✉${s.mail.length?'<sup>'+s.mail.length+'</sup>':''}</button></header>
+ <div id="guildScroll" data-page="${guildPage}">${content}
+ ${g&&guildPage==='home'?'<small>'+(s.mail.length?'В почте есть награды · ':'')+(s.attempts<2?'Осталось атак: '+(2-s.attempts)+' · ':'')+(!s.tasks.donate?'Доступен взнос':'Взнос сделан')+'</small>':''}
+ <small class="simLabel">Локальная симуляция · союзники и соперники — боты</small></div>`
  guildClockTick()
 }
 function guildClockTick(){
- const el=byId('guildClock')
- if(el)el.textContent=new Date(86400000-Date.now()%86400000).toISOString().slice(11,19)
+ const ms=86400000-Date.now()%86400000
+ const time=new Date(ms).toISOString().slice(11,19)
+ if(byId('guildClock'))byId('guildClock').textContent=time
+ if(byId('weekClock'))byId('weekClock').textContent=(6-(utcDay()+3)%7)+' д. '+time
 }
-setInterval(()=>{if(!document.hidden){guildClockTick();if(order()&&order().day<utcDay()){GuildService.tick();if(!isBusy)renderActiveView();if(box35.open&&byId("guildClock"))guildUI("raid")}}},1000)
+setInterval(()=>{
+ if(document.hidden)return
+ guildClockTick()
+ if(order().day<utcDay()){
+  GuildService.tick()
+  if(!isBusy){renderTopbarAndIdle();if(state.activeTab==='guild')paintGuild()}
+ }
+},1000)
 function mailView(){
- sheet('Награды',order().mail.map(m=>`<div class="rune">${m.coins} мон. ${m.pack?' · Пак '+m.pack:''}${m.whole||m.shards?' · '+armBy(m.weapon).name+(m.whole?'':' ×'+m.shards+' оск.'):''}</div>`).join('')+act('Получить всё','collectMail()',true,true))
+ const mail=order().mail
+ sheet('Почта гильдии',mail.length?mail.map(m=>`<div class="rune">${m.id.startsWith('day')?'За день':m.id.startsWith('personal')?'Личный топ':m.id.startsWith('week')?'За неделю':'Награда'} · ${new Date(m.day*86400000).toISOString().slice(0,10)}<br>
+ ${formatNum(m.coins)} мон. ${m.pack?' · Пак '+m.pack:''}${m.whole||m.shards?' · '+armBy(m.weapon).name+(m.whole?'':' ×'+m.shards+' оск.'):''}<br>Хранение · ещё ${Math.max(0,30-order().day+m.day)} д.</div>`).join('')+act('Получить всё','collectMail()',true,true):'<p>Новых наград пока нет</p>')
 }
+
 function membersUI(key){
  const g=guild(),me=g.members[0]
  return act(key==='score'?'Сортировка · по вкладу':'Сортировка · по урону',`guildUI('members','${key==='score'?'week':'score'}')`)+[...g.members].sort((a,b)=>b[key]-a[key]).map(m=>`<div class="rune"><div class="member35">${m.id?renderCharacterArt(CARDS_DB[m.art]):accountPortrait()}<strong>${safeText(memberName(m))}</strong> · ${titlesG[m.role]}</div>Ур. ${m.id?m.lvl:state.level} · Сила ${formatNum(m.id?m.power:getSquadPower())}<br>Вклад ${m.score} / ${m.life} · Урон ${formatNum(m.week)}<small> · ${m.id?order().day-m.last:0} д. назад</small>
@@ -286,7 +405,12 @@ function guildForm(){
  if(g&&v.members[0].role<2)return
  const field=(k,n,max)=>`<label>${n}<input name="${k}" maxlength="${max}" value="${safeText(v[k])}"></label>`
  const sel=(k,n,opts)=>`<label>${n}<select name="${k}">${opts.map((a,i)=>`<option value="${i}" ${v[k]===i?'selected':''}>${a}</option>`).join('')}</select></label>`
- sheet('Знамя ордена',`<form onsubmit="event.preventDefault();edit35(this)">${!g||v.members[0].role===3?field('name',g?'Название · смена 10 000 раз в 7 дней':'Название · 3–20 символов',20)+sel('crest','Герб',['Корона','Мечи','Сердце','Звезда','Щит','Кубок'])+field('motto','Девиз',60)+field('desc','Описание',200)+field('lang','Язык',20)+field('min','Уровень от',3)+field('power','Сила от',10)+sel('kind','Доступ',['Открытая','Заявки','Закрытая']):''}${field('notice','Объявление',300)}<p id="guildError"></p><button class="btn btn-primary">${g?'Сохранить':'Основать · 50 000'}</button></form>`)
+ sheet('Знамя ордена',`<form onsubmit="event.preventDefault();edit35(this)">${!g||v.members[0].role===3?field('name',g?'Название · смена 10 000 раз в 7 дней':'Название · 3–20 символов',20)+`<div class="housePreview">${crest(v.crest,v.lvl)}<strong>${safeText(v.name)}</strong></div><div class="crestList">${heraldry.map((h,i)=>`<label><input type="radio" name="crest" value="${i}" aria-label="${['Корона','Мечи','Сердце','Звезда','Щит','Кубок'][i]}" ${v.crest===i?'checked':''}>${crest(i,v.lvl)}</label>`).join('')}</div>`+field('motto','Девиз',60)+field('desc','Описание',200)+field('lang','Язык',20)+field('min','Уровень от',3)+field('power','Сила от',10)+sel('kind','Доступ',['Открытая','Заявки','Закрытая']):''}${field('notice','Объявление',300)}<p id="guildError"></p><button class="btn btn-primary">${g?'Сохранить':'Основать · 50 000'}</button></form>`)
+ const form=box35.querySelector('form')
+ form.oninput=()=>{
+  const preview=form.querySelector('.housePreview')
+  if(preview)preview.innerHTML=crest(Number(form.elements.crest.value),v.lvl)+safeText(form.elements.name.value)
+ }
 }
 function edit35(form){
  const v=Object.fromEntries(new FormData(form)),day=order().day
