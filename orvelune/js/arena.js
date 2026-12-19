@@ -112,6 +112,8 @@
         <button class="sub-tab-btn ${state.battleTab === 'ranks' ? 'active' : ''}" onclick="switchBattleTab('ranks')">${ico('trophy', 13)} Ранги</button>`;
 
       const box = document.getElementById('battleSubContent');
+      if(box.dataset.screen!==state.battleTab)box.scrollTop=0
+      box.dataset.screen=state.battleTab
       if (state.battleTab === 'arena') {
         renderArenaSub(box);
       } else if (state.battleTab === 'tower') {
@@ -148,7 +150,7 @@
               </div>
               <div class="bt-league-crest">${renderRankBadgeImg(lg.id, 76, lg.color)}</div>
             </div>
-            <div class="bt-energy-medal" title="Энергия Арены">${ico('energy', 18)} ${state.arena.energy}/${state.arena.maxEnergy}</div>
+            <div class="bt-energy-medal" title="Энергия Арены">${ico('energy', 18)} <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b></div>
           </section>
           <div class="bt-list-head">
             <div class="bt-list-title"><strong>Соперники</strong><span>· боты</span></div>
@@ -172,7 +174,7 @@
                   <small>За победу</small>
                   <div class="bt-reward-row">
                     <span>${ico('coin', 12)} +${formatNum(o.rewardCoins)}</span>
-                    <span>${ico('xp', 12)} +${o.rewardXp}</span>
+                    <span>${ico('xp', 12)} +${o.rewardXp} XP</span>
                     <span>${ico('trophy', 12)} +${lg.winCup}</span>
                   </div>
                 </div>

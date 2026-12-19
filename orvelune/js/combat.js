@@ -111,7 +111,7 @@
               <img src="${vsImg}" alt="VS" onerror="if(!this.dataset.fb && this.src.indexOf('tower_vs')!==-1){this.dataset.fb=1;this.src='arena_vs.webp';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
               <div class="arena-vs-fb">VS</div>
             </div>
-            <div class="arena-turn-banner" id="bTurnBanner">ВАШ ХОД • ХОД ИГРОКА</div>
+            <div class="arena-turn-banner" id="bTurnBanner">Твой ход</div>
             <div class="arena-action-log" id="bActionLog">${b.actionText}</div>
           </div>
 
@@ -243,10 +243,10 @@
       if (tb) {
         if (b.turn === 'my') {
           tb.className = 'arena-turn-banner';
-          tb.textContent = b.waitingManual ? 'ВАШ ХОД • ВЫБЕРИ ЦЕЛЬ' : 'ВАШ ХОД • ХОД ИГРОКА';
+          tb.textContent = b.waitingManual ? 'Выбери цель' : 'Твой ход';
         } else {
           tb.className = 'arena-turn-banner enemy-turn';
-          tb.textContent = 'ХОД СОПЕРНИКА';
+          tb.textContent = 'Ход соперника';
         }
       }
       const logEl = document.getElementById('bActionLog');
@@ -262,7 +262,7 @@
             const it = ITEMS_DB[k];
             return `
               <button class="arena-pot-btn" data-potion="${k}" style="--p-col:${it.color};" onclick="useBattlePotion('${k}')" title="${it.name}" aria-label="${it.name}">
-                ${renderPotionIconImg(k, 18)}
+                ${renderPotionIconImg(k, 28)}
                 <span class="arena-pot-cnt">x0</span>
               </button>`;
           }).join('');
@@ -378,7 +378,7 @@
         const myF = battle.mySquad[idx];
         if (!myF || myF.dead) return;
         if (key === 'heal') {
-          const amt = Math.round(myF.maxHp * 0.42);
+          const amt = Math.min(myF.maxHp - myF.hp, Math.round(myF.maxHp * 0.42));
           myF.hp = Math.min(myF.maxHp, myF.hp + amt);
           battle.actionText = `${myF.name} восстанавливает +${formatCompact(amt)} HP!`;
           spawnArenaFloat(`bMySlot_${idx}`, `+${formatCompact(amt)} HP`, '#34d399');
@@ -505,15 +505,14 @@
           dmg *= 1.75;
           atkF.ult = 0;
           SoundFX.ult();
-          b.actionText = `${atkF.name} применяет ульту по ${defF.name}!`;
         } else {
           atkF.ult = Math.min(100, atkF.ult + 34);
           SoundFX.hit();
-          b.actionText = `${atkF.name} атакует ${defF.name}${elMult > 1 ? ' (Стихия +25%)' : ''}!`;
         }
         if (isCrit) dmg *= 1.45;
         dmg = Math.max(12, Math.round(dmg));
 
+        const lost = Math.min(defF.hp, dmg)
         defF.hp = Math.max(0, defF.hp - dmg);
         defF.ult = Math.min(100, defF.ult + 22);
 
@@ -527,12 +526,12 @@
           haptic('medium');
         }
 
-        let tag = `-${formatNum(dmg)}`;
+        let tag = `-${formatCompact(lost)}`;
         let col = '#ffffff';
-        if (isUlt && isCrit) { tag = `-${formatNum(dmg)}<br><span style="font-size:11px;color:#fde047;">УЛЬТА +CRIT!</span>`; col = '#fb7185'; }
-        else if (isUlt) { tag = `-${formatNum(dmg)}<br><span style="font-size:11px;">УЛЬТА!</span>`; col = '#fde047'; }
-        else if (isCrit) { tag = `-${formatNum(dmg)}<br><span style="font-size:11px;color:#fde047;">+CRIT!</span>`; col = '#fb7185'; }
-        else if (elMult > 1) { tag = `-${formatNum(dmg)}<br><span style="font-size:10px;">+25%</span>`; col = ELEMENTS[atkF.element].color; }
+        if (isUlt && isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">УЛЬТА КРИТ!</span>`; col = '#fb7185'; }
+        else if (isUlt) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;">УЛЬТА!</span>`; col = '#fde047'; }
+        else if (isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">КРИТ!</span>`; col = '#fb7185'; }
+        else if (elMult > 1) { tag = `-${formatCompact(lost)}<br><span style="font-size:10px;">+25%</span>`; col = ELEMENTS[atkF.element].color; }
 
         spawnArenaFloat(defSlotId, tag, col);
         spawnElementImpact(defSlotId, atkF.element, isCrit || isUlt);
@@ -540,7 +539,7 @@
         if (defF.hp <= 0) {
           defF.dead = true;
           b.actionSide = isMyTurn ? 'enemy' : 'ally';
-          b.actionText = `${defF.name} повержена!`;
+          b.actionText += " · Нокаут";
           if (defSquad.every(f => f.dead)) {
             updateBattleUI();
             setTimeout(()=>{if(battle===b)finishBattle()}, Math.round(580 / state.battleSpeed));
@@ -715,7 +714,7 @@
         turnCount: 0,
         elapsedSec: 0,
         waitingManual: false,
-        actionText: 'Бой начался! Выбери зелье или смотри сражение.',
+        actionText: 'Бой начался',
         actionSide: null,
         usedItems: { heal: 0, shield: 0, fury: 0, ult: 0, revive: 0 },
         enemyPots: { heal: cfg.mode === 'arena' ? 1 : 0, shield: 0, fury: cfg.mode === 'arena' ? 1 : 0 },

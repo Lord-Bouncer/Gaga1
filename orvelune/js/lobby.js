@@ -78,7 +78,7 @@ function renderTopbarAndIdle(){
  }
  if(byId('meter')){
    byId('meter').textContent=state.arena.energy+'/'+state.arena.maxEnergy
-   document.querySelectorAll('.opp-card-v2 .btn-challenge').forEach(b=>b.disabled=state.arena.energy<=0||!getUniqueCount())
+   document.querySelectorAll('.bt-opp .bt-cta').forEach(b=>b.disabled=state.arena.energy<=0||!getUniqueCount())
  }
 }
 

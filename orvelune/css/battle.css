@@ -309,7 +309,7 @@ body.btab-tower #battleSubContent{overflow:hidden}
 
 /* ---------- Squad preparation ---------- */
 #prepModal{padding:7px;background:#05081ad9}
-#prepModal .modal-card{
+#prepModal .modal-card:not(#prepModalContent){
   max-width:440px;max-height:calc(var(--screen) - 14px);padding:0;border:0;background:none;
   box-shadow:none;overflow:visible;
 }
@@ -663,7 +663,7 @@ body.btab-tower #battleSubContent{overflow:hidden}
 .bt-result h3{font:600 23px/1.08 var(--royal);color:#ffe6a8;margin:0}
 .bt-result.is-lose h3{color:#dbe3f5}
 .bt-result-rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:2px 0}
-.bt-result-rewards span{
+.bt-result-rewards>span{
   display:inline-flex;align-items:center;gap:4px;font:600 11px var(--ledger);color:var(--bt-text);
   background:#070c1e;border:1px solid #7f633c;border-radius:99px;padding:4px 7px;
   font-variant-numeric:tabular-nums;
@@ -924,3 +924,48 @@ body.btab-tower #battleSubContent{overflow:hidden}
   .bt-boss-caption{margin-top:4px}
   .bt-boss-caption b{font-size:10px}
 }
+/* Keep the HUD and portrait clear and the squad actions accessible */
+body.tab-battle .app-shell{padding-top:0;gap:0}
+body.tab-battle .topbar{margin-inline:-10px}
+body.tab-battle #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
+body.tab-battle #battleSubTabs button{font:600 clamp(15px,4.4vw,20px)/1 var(--royal)!important;min-height:44px}
+body.tab-battle #battleSubTabs{min-height:52px}
+.bt-arena-hero{height:clamp(162px,24dvh,245px)}
+.bt-arena-art{background-position:left 15%}
+.bt-arena-veil{background:linear-gradient(90deg,transparent 46%,#0a0f2499),linear-gradient(0deg,#0a0f24aa,transparent 30%)}
+.bt-league-plate{width:44%;padding:5px 3px;gap:1px;display:grid;justify-items:center;right:2%;text-align:center;background:radial-gradient(ellipse at bottom,#090d26 30%,#0c1234e6 63%,transparent 80%);box-shadow:none;border:0}
+.bt-league-crest{grid-row:1}
+.bt-league-crest .rank-emblem-box{width:clamp(51px,8.5dvh,83px)!important;height:auto!important;aspect-ratio:1}
+.bt-league-copy{align-items:center;width:100%;max-width:100%;gap:2px}
+.bt-league-copy .bt-kicker{display:none}
+.bt-league-copy .bt-league-name{color:#fff1cd!important;font:600 clamp(15px,4.6vw,21px)/1.15 var(--royal);border-block:1px solid #dcb875;background:var(--blue);width:100%;clip-path:var(--facet)}
+.bt-league-copy .bt-meter{width:83%}
+.bt-meter-note,.bt-defense{font-size:10px}
+#prepModalContent{align-items:stretch}
+#prepModalContent .bt-prep-enemy{width:min(100%,30dvh);align-self:center}
+#prepModalContent .bt-prep-slots{width:min(100%,35dvh);align-self:center}
+#prepModalContent .bt-prep-enemy.is-boss .bt-prep-enemy-card{width:min(90px,10dvh)}
+#prepModalContent .bt-finder{grid-template-columns:minmax(0,1fr) 30% 26%}
+#prepModalContent .bt-finder input{grid-column:auto}
+#prepModalContent .bt-mini{font-size:11px;min-height:32px}
+#prepModalContent .bt-slot:not(.empty) .bt-slot-index{left:auto;right:-4px;top:-3px}
+#prepModalContent .bt-affinity{font-size:11px}
+#prepModalContent #choices{min-height:0;scroll-snap-type:none}
+#prepModalContent .bt-prep-actions{display:grid;grid-template-columns:34% 1fr}
+#bStageEl .arena-cards-row{width:min(100%,calc(var(--screen) - var(--top) - var(--safe) - 332px))}
+#bStageEl .arena-center-zone{padding:0;gap:2px}
+#bStageEl .arena-vs-emblem{display:none}
+#bStageEl .arena-action-log{font:500 11px/1.3 var(--ledger);height:31px;min-height:31px;width:100%;background:linear-gradient(90deg,transparent,#0b0f2dec 7% 93%,transparent)}
+#bStageEl .bt-log-text{white-space:normal;text-align:center}
+#bStageEl .bt-log-label{display:none}
+#bStageEl .arena-turn-banner{font:600 14px/1 var(--royal)}
+#bStageEl .arena-hp-track{height:14px}
+#bStageEl .arena-hp-track:after{font:600 9px/14px var(--ledger);letter-spacing:-.24px}
+#bStageEl .arena-pot-btn img{width:29px;height:29px;transform:scale(1.25)}
+#bStageEl .arena-pot-btn{min-height:38px}
+#bStageEl .controls button{font:600 16px var(--royal);min-height:44px}
+@media(max-height:600px){#prepModalContent .bt-mini{min-height:27px}.bt-prep-bar{padding-block:1px}#bStageEl .arena-hp-track:after{font-size:8px}}
+#prepModal #prepModalContent{height:calc(var(--screen) - var(--top) - var(--safe) - 12px);max-height:100%;border-radius:5px 16px}
+#prepModalContent .bt-prep-bar{padding:3px 6px}
+#prepModalContent .bt-prep-slots{width:min(100%,33dvh)}
+#prepModalContent .bt-prep-enemy{width:min(100%,28dvh)}

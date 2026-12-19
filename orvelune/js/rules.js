@@ -62,11 +62,11 @@
 
     // 5 тактических зелий для Лавки и Боя
     const ITEMS_DB = {
-      heal:   { id: 'heal',   name: 'Зелье лечения',    short: 'Хил',    desc: 'Восстанавливает 40% HP активной карте',              price: 350,   limit: 2, color: '#10b981', icon: 'heart' },
+      heal:   { id: 'heal',   name: 'Зелье лечения',    short: 'Хил',    desc: 'Восстанавливает до 42% HP активной карты',              price: 350,   limit: 2, color: '#10b981', icon: 'heart' },
       shield: { id: 'shield', name: 'Щит Эгиды',        short: 'Щит',    desc: 'Полностью блокирует следующую атаку врага',          price: 450,   limit: 1, color: '#38bdf8', icon: 'shield' },
       fury:   { id: 'fury',   name: 'Эликсир ярости',   short: 'Ярость', desc: '+35% урона и +40% крита на следующие 2 удара',       price: 550,   limit: 1, color: '#f43f5e', icon: 'el_fire' },
       ult:    { id: 'ult',    name: 'Зелье ульты',      short: 'Ульта',  desc: 'Мгновенно заряжает 100% шкалы ульты активной карте', price: 750,   limit: 1, color: '#facc15', icon: 'bolt' },
-      revive: { id: 'revive', name: 'Зелье воскрешения',short: 'Воскр.', desc: 'Возвращает павшую карту в строй с 60% HP (редкое!)', price: 12000, limit: 1, color: '#e879f9', icon: 'phoenix', rare: true }
+      revive: { id: 'revive', name: 'Зелье воскрешения',short: 'Воскр.', desc: 'Возвращает павшую карту в строй с 65% HP', price: 12000, limit: 1, color: '#e879f9', icon: 'phoenix', rare: true }
     };
     const ITEM_KEYS = ['heal', 'shield', 'fury', 'ult', 'revive'];
 
