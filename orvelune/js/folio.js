@@ -2,9 +2,9 @@
 const editions=[
  ['F','Сталь','#bfd5ef','#485777','M2 9L9 2H91L98 9V141L91 148H9L2 141Z'],
  ['E','Лоза','#7ff7bc','#107455','M2 15Q15 15 15 2H85Q85 15 98 15V135Q85 135 85 148H15Q15 135 2 135Z'],
- ['D','Лёд','#93eaff','#247cb5','M2 12L12 2H88L98 12V138L88 148H12L2 138Z'],
+ ['D','Лазурь','#ffe2a6','#247cb5','M2 12L12 2H88L98 12V138L88 148H12L2 138Z'],
  ['C','Аметист','#e7acff','#7731bf','M2 20Q2 2 20 2H80Q98 2 98 20V130Q98 148 80 148H20Q2 148 2 130Z'],
- ['A','Сапфир','#9dbaff','#2444ad','M2 8H8V2H92V8H98V142H92V148H8V142H2Z'],
+ ['A','Сапфир','#ffdfa0','#2444ad','M2 8H8V2H92V8H98V142H92V148H8V142H2Z'],
  ['S','Солнце','#fff29a','#c16a12','M2 18L6 15V7L18 2H82L94 7V15L98 18V132L94 135V143L82 148H18L6 143V135L2 132Z'],
  ['SS','Рубин','#ff98aa','#961339','M2 16L16 2H84L98 16V134L84 148H16L2 134Z'],
  ['SSS','Созвездие','#99ffff','#977aff','M2 18Q12 12 18 2H82Q88 12 98 18V132Q88 138 82 148H18Q12 138 2 132Z'],
@@ -66,20 +66,25 @@ function renderFramedCard(card,opts={}){
 function viewer(c){
  const i=RANK_KEYS.indexOf(c.rank)
  return `<div class="exhibit"><div class="spinspace" aria-label="Проведи пальцем, чтобы повернуть карту">
- <div class="slab"><div class="recto">${renderFramedCard(c,{forceUnlocked:true,size:'lg'})}</div>
+ <div class="slab" style="--metal:${editions[i][2]};--jewel:${editions[i][3]}"><div class="recto">${renderFramedCard(c,{forceUnlocked:true,size:'lg'})}</div>
  <div class="verso" style="background-image:url(art/reverse/${i}.webp)"><b>${c.rank}</b><span>ORVELUNE</span></div>
  <i class="edge"></i><i class="edge opposite"></i></div></div>
  <div class="inspect"><button data-flip>↻ Перевернуть</button></div></div>`
+}
+function lowMotion(){
+ return state.settings.light || matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 function mountViewer(){
  const scene=document.querySelector('#cardModal .spinspace'),slab=scene.querySelector('.slab'),wrap=scene.parentElement
  let angle=0,drag=null
  function draw(tilt=0,glint=50){
+   const back=Math.cos(angle*Math.PI/180)<0
+   wrap.querySelector('[data-flip]').setAttribute('aria-pressed',String(back))
    slab.style.transform=`rotateX(${tilt}deg) rotateY(${angle}deg)`
    slab.style.setProperty('--beam',glint+'%')
  }
  scene.onpointerdown=e=>{
-  if(drag||!e.isPrimary)return
+  if(drag||!e.isPrimary||lowMotion())return
   scene.setPointerCapture(e.pointerId)
   slab.classList.add('held')
   drag={x:e.clientX,y:e.clientY,a:angle}
@@ -88,7 +93,7 @@ function mountViewer(){
   if(!drag||!e.isPrimary)return
   const dx=(e.clientX-drag.x)/scene.clientWidth
   angle=drag.a+dx*245
-  draw(Math.max(-32,Math.min(32,(drag.y-e.clientY)*.38)),Math.max(0,Math.min(100,50+dx*100)))
+  draw(Math.max(-14,Math.min(14,(drag.y-e.clientY)*.38)),Math.max(0,Math.min(100,50+dx*100)))
  }
  scene.onlostpointercapture=()=>{
    drag=null;slab.classList.remove('held')
@@ -102,12 +107,15 @@ function openCardModal(id){
  const qty=state.owned[id]||0, lvl=getCardLevel(id),r=RANKS[c.rank],el=ELEMENTS[c.element]
  const cost=trainingCost(c),{copiesNeeded,maxed}=getCardUpgradeCost(c)
  const panel=byId('cardModalContent')
- panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong> · ${c.role}</div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong><small>${c.role}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <section class="folio-scroll">${viewer(c)}
- <div class="ancestry">${c.race} · ${c.age} г. · ${ico(el.icon,16,el.color)} ${el.name} → ${ELEMENTS[el.beats].name} +25%</div>
+ <div class="ancestry">${c.race} · ${c.age} г.<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
  <div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('income','В час',formatNum(getCardIncomeHr(c)))}${metric('cards','Дубли',Math.max(0,qty-1))}</div>
  <div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(r.maxPower)}</span></div>
- ${qty&&!maxed?`<div class="price">Следующий уровень · ${stat('swords',formatNum(getCardPower(c,lvl+1)))}<br>${stat('cards',cost.spent+'/'+copiesNeeded)} + ${stat('coin',formatNum(cost.total))} ${cost.extra?`<small>включая ${formatNum(cost.extra)} за недостающие дубли</small>`:''}</div>`:qty?'Высший уровень':'Пока нет в коллекции'}</section>
+ ${qty&&!maxed?`<div class="price"><strong>${formatNum(getCardPower(c))} → ${formatNum(getCardPower(c,lvl+1))} <em>+${formatNum(getCardPower(c,lvl+1)-getCardPower(c))}</em></strong>
+ <div>${stat('cards',cost.spent+' / '+copiesNeeded)}　${stat('coin',formatNum(cost.total))}</div>
+ ${cost.extra?`<small>Включено ${formatNum(cost.extra)} за недостающие дубли</small>`:''}
+ ${state.coins<cost.total?`<small class="shortfall">Не хватает ${formatNum(cost.total-state.coins)} монет</small>`:''}</div>`:qty?'MAX · Высший уровень':'Пока нет в коллекции'}</section>
  <div class="actions">${qty?`<button class="btn" onclick="chooseHero('${id}')">${ico('heart',17)} В лобби</button>
  <button class="btn btn-primary" ${maxed||state.coins<cost.total?'disabled':''} onclick="upgradeCardLevel('${id}')">${maxed?'Максимум':'Улучшить'}</button>`:`<button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs');selectPack('${c.rank}')">К пакам ${c.rank}</button>`}</div>`
  byId('cardModal').classList.add('open')

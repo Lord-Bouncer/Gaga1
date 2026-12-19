@@ -57,21 +57,39 @@
 
     function renderItemShopSub(box) {
       box.innerHTML = `
-        <div class="shopCover"><h2>Лавка<br>зелий</h2></div>
-        <div class="shop-grid">
-          ${ITEM_KEYS.map(k => {
-            const it = ITEMS_DB[k], qty = state.items[k] || 0;
-            return `
-              <div class="shop-item ${it.rare ? 'rare-item' : ''}">
-                <div class="shop-ico-box" style="background:${it.color}22;border-color:${it.color};color:${it.color};">${renderPotionIconImg(k, 49)}</div>
-                <div style="flex:1;min-width:0;">
-                  <div style="font-size:17px;font-weight:900;color:${it.rare ? 'var(--gold-bright)' : '#fff'};">${it.name} <span style="font-size:11px;color:var(--emerald);">(есть: ${qty})</span></div>
-                  <div style="font-size:10.5px;color:var(--text-dim);line-height:1.25;">${it.desc}</div>
-                  <div style="font-size:9.5px;color:var(--text-dim);margin-top:2px;">Лимит в бою: ${it.limit} шт.</div>
-                </div>
-                <button class="btn btn-sm btn-primary" ${state.coins < it.price ? 'disabled' : ''} onclick="buyPotion('${k}')">${stat('coin',formatNum(it.price))}</button>
-              </div>`;
-          }).join('')}
+        <div class="bt-shop">
+          <header class="bt-shop-hero">
+            <div class="bt-shop-scene" aria-hidden="true"></div>
+            <div class="bt-shop-veil" aria-hidden="true"></div>
+            <div class="bt-shop-copy">
+              <span class="bt-kicker">Алхимия</span>
+              <h2>Лавка зелий</h2>
+              <p>Зелья действуют только в бою. Запас пополняется здесь.</p>
+            </div>
+          </header>
+          <div class="bt-shop-list">
+            ${ITEM_KEYS.map(k => {
+              const it = ITEMS_DB[k], qty = state.items[k] || 0;
+              return `
+                <article class="bt-shop-item ${it.rare ? 'is-rare' : ''}" style="--pc:${it.color};">
+                  <div class="bt-shop-art">
+                    <span class="bt-shop-glow" aria-hidden="true"></span>
+                    ${renderPotionIconImg(k, 56)}
+                  </div>
+                  <div class="bt-shop-body">
+                    <div class="bt-shop-name">${it.name}</div>
+                    <p class="bt-shop-desc">${it.desc}</p>
+                    <div class="bt-shop-meta">
+                      <span class="bt-stock ${qty ? 'has' : 'zero'}">Остаток: ${qty}</span>
+                      <span class="bt-limit">Лимит в бою: ${it.limit}</span>
+                    </div>
+                  </div>
+                  <button class="bt-buy" ${state.coins < it.price ? 'disabled' : ''} onclick="buyPotion('${k}')" aria-label="Купить ${it.name} за ${formatNum(it.price)} монет">
+                    <small>${state.coins < it.price ? 'Мало монет' : 'Купить'}</small><span>${ico('coin', 15)} ${formatNum(it.price)}</span>
+                  </button>
+                </article>`;
+            }).join('')}
+          </div>
         </div>`;
     }
 
@@ -84,6 +102,7 @@
       showToast(`Куплено: ${it.name}`);
       saveState(); renderActiveView();
     }
+    const battlePositions = new Map();
     function renderBattleHub() {
       const tabsEl = document.getElementById('battleSubTabs');
       tabsEl.className = 'sub-tabs battle-gold-tabs';
@@ -94,77 +113,128 @@
         <button class="sub-tab-btn ${state.battleTab === 'ranks' ? 'active' : ''}" onclick="switchBattleTab('ranks')">${ico('trophy', 13)} Ранги</button>`;
 
       const box = document.getElementById('battleSubContent');
+      if(box.dataset.screen) battlePositions.set(box.dataset.screen,box.scrollTop)
+      box.dataset.screen=state.battleTab
       if (state.battleTab === 'arena') {
         renderArenaSub(box);
       } else if (state.battleTab === 'tower') {
         renderTowerSub(box);
-        const hero = box.querySelector('.tower-hero');
-        if (hero) ensureOrnateCorners(hero, 'ornate-md');
       } else if (state.battleTab === 'ranks') {
         renderRanksSub(box);
       } else {
         renderItemShopSub(box);
-        box.querySelectorAll('.shop-item').forEach(el => ensureOrnateCorners(el, 'ornate-btn'));
       }
+      const current=box.querySelector('.bt-rank.is-current');
+      box.scrollTop=battlePositions.get(state.battleTab) ?? (current ? Math.max(0,current.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-box.clientHeight/3) : 0);
     }
 
+    function arenaRecovery(){
+      const a=state.arena;
+      if(a.energy>=a.maxEnergy)return '';
+      return '+1 через '+Math.max(1,Math.ceil((a.lastEnergyAt+1200000-Date.now())/60000))+' мин';
+    }
     function renderArenaSub(box) {
       const lg = getLeagueByTrophies();
       const nextLg = getNextLeague();
-      const pct = nextLg ? Math.min(100, Math.round(((state.arena.trophies - lg.min) / (nextLg.min - lg.min)) * 100)) : 100;
-      if (!currentArenaOpps.length || currentArenaOpps[0].matchedPower!==getSquadPower()) currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), lg);
+      const pct = nextLg ? Math.min(100, Math.max(0, Math.round(((state.arena.trophies - lg.min) / (nextLg.min - lg.min)) * 100))) : 100;
+      if (!currentArenaOpps.length || currentArenaOpps[0].matchedPower !== getSquadPower()) currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), lg);
       const squad = getTopSquad();
 
       box.innerHTML = `
-        <div class="colosseum"><div>${renderRankBadgeImg(lg.id,104,lg.color)}<b>${lg.name}</b>
-         <small>${stat('trophy',state.arena.trophies+(nextLg?' / '+nextLg.min:''))}</small>
-         <progress max="100" value="${pct}"></progress>
-         <span>${ico('energy',18)} Энергия <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b></span></div></div>
-        <div class="matchBar"><div>Соперники <small>· боты</small><span>${lg.loseCup?`При поражении ${stat('trophy','−'+lg.loseCup)}`:'Кубки защищены'}</span></div><button class="btn" onclick="refreshArenaOpponents()">↻ Обновить</button></div>
-        ${currentArenaOpps.map((o,idx)=>`
-        <article class="opp-card-v2 rival">
-          <div class="duelhead"><strong>${o.name}</strong>${stat('trophy',o.trophies)}${stat('swords',formatNum(o.totalPow))}</div>
-          <div class="lineup">${o.squad.map(u=>renderEnemyUnitCard(u)).join('')}</div>
-          <div class="duelhead"><div><small>За победу</small><div class="prizes">${stat('coin','+'+o.rewardCoins)}${stat('xp','+'+o.rewardXp+' XP')}${stat('trophy','+'+lg.winCup)}</div></div>
-          <button class="btn-challenge" ${state.arena.energy<=0||!squad.length?'disabled':''} onclick="openBattlePrep('arena',${idx})">Вызов</button></div>
-        </article>`).join('')}`
+        <div class="bt-arena">
+          <section class="bt-arena-hero" aria-label="Лига арены: ${lg.name}">
+            <div class="bt-arena-art" aria-hidden="true"></div>
+            <div class="bt-arena-veil" aria-hidden="true"></div>
+            <div class="bt-league-plate">
+              <div class="bt-league-copy">
+                <span class="bt-kicker">Лига арены</span>
+                <strong class="bt-league-name" style="color:${lg.color}">${lg.name}</strong>
+                <div class="bt-league-stats">
+                  <span class="bt-pill">${ico('trophy', 12, lg.color)} ${state.arena.trophies}${nextLg ? ` <em>/ ${nextLg.min}</em>` : ''}</span>
+                </div>
+                <div class="bt-meter" role="progressbar" aria-label="Прогресс лиги" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
+                <small class="bt-meter-note">${nextLg ? `До ${nextLg.name}: ${Math.max(0, nextLg.min - state.arena.trophies)} куб.` : 'Высшая лига'}</small>
+                <span class="bt-defense ${lg.loseCup ? '' : 'safe'}">${ico('shield', 10)} ${lg.loseCup ? `−${lg.loseCup} при поражении` : 'Кубки защищены'}</span>
+              </div>
+              <div class="bt-league-crest">${renderRankBadgeImg(lg.id, 76, lg.color)}</div>
+            </div>
+            <div class="bt-energy-medal" title="Энергия Арены">${ico('energy', 18)} <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b><small id="arenaRecoveryTime">${arenaRecovery()}</small></div>
+          </section>
+          <div class="bt-list-head">
+            <div class="bt-list-title"><strong>Соперники</strong><span>· боты</span></div>
+            <button class="bt-refresh" onclick="refreshArenaOpponents()" aria-label="Обновить соперников">${ico('wheel', 13)} <span>Обновить<small>Бесплатно</small></span></button>
+          </div>
+          <div id="arenaNotice" role="status">${!squad.length?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''}</div>
+          <div class="bt-opp-list">${!currentArenaOpps.length?'Нет соперников · обнови список':''}
+            ${currentArenaOpps.map((o, idx) => `
+            <article class="bt-opp">
+              <div class="bt-opp-top">
+                <div class="bt-opp-id">
+                  <strong class="bt-opp-name" title="${o.name}">${o.name}</strong>
+                  <span class="opponent-tier">${getLeagueByTrophies(o.trophies).name}</span>
+                  <div class="bt-opp-meta">
+                    <span class="bt-chip">${ico('trophy', 11)} ${formatNum(o.trophies)}</span>
+                    <span class="bt-chip" title="Сила ${formatNum(o.totalPow)}">${ico('swords', 11)} ${formatCompact(o.totalPow)}</span>
+                  </div>
+                </div>
+                <div class="bt-opp-squad" aria-label="Отряд соперника">${o.squad.map(u => `<div class="bt-opp-card">${renderEnemyUnitCard(u)}</div>`).join('')}</div>
+              </div>
+              <div class="bt-opp-bottom">
+                <div class="bt-rewards">
+                  <small>За победу</small>
+                  <div class="bt-reward-row">
+                    <span>${ico('coin', 12)} +${formatNum(o.rewardCoins)}</span>
+                    <span>${ico('xp', 12)} +${o.rewardXp} XP</span>
+                    <span>${ico('trophy', 12)} +${lg.winCup}</span>
+                  </div>
+                </div>
+                <button class="bt-cta" ${state.arena.energy <= 0 || !squad.length ? 'disabled' : ''} onclick="openBattlePrep('arena',${idx})">Вызов ${ico('arrowRight', 12)}</button>
+              </div>
+            </article>`).join('')}
+          </div>
+        </div>`;
     }
 
     function renderRanksSub(box) {
       const curLg = getLeagueByTrophies();
       box.innerHTML = `
-        <h2>Ранги</h2><div class="arena-hint-txt" style="display:flex;justify-content:space-between;align-items:center;">
-          <span>Лиги Арены (16 рангов)</span>
-          <span style="color:var(--gold-bright);">Твои кубки: ${state.arena.trophies}</span>
-        </div>
-        <div class="rank-list-wrap">
-          ${ARENA_LEAGUES.map(l => {
-            const isCur = l.id === curLg.id;
-            const isReached = state.arena.peakTrophies >= l.min || state.arena.trophies >= l.min || !!state.arena.claimedLeagues[l.id];
-            const rewards = [];
-            if (l.reward.coins) rewards.push(`+${formatNum(l.reward.coins)} монет`);
-            if (l.reward.pack) rewards.push(`Пак ${l.reward.pack}`);
-            if (l.reward.item && ITEMS_DB[l.reward.item]) rewards.push(ITEMS_DB[l.reward.item].name);
-            const rewardStr = rewards.length ? rewards.join(' • ') : 'Стартовая лига';
-
-            let badge = `<span class="rank-status-tag lock">${l.min} куб.</span>`;
-            if (isCur) badge = `<span class="rank-status-tag cur">Текущая</span>`;
-            else if (isReached) badge = `<span class="rank-status-tag done">Открыто ✓</span>`;
-
-            return `
-              <div class="rank-row-card ornate-md ${isCur ? 'is-current' : ''} ${!isReached ? 'is-locked' : ''}">
-                ${ornCornersHTML()}
-                ${renderRankBadgeImg(l.id, 66, l.color)}
-                <div style="flex:1;min-width:0;">
-                  <div style="font-size:18px;font-weight:900;color:${l.color};">${l.name} <span style="font-size:10px;color:var(--text-dim);">от ${l.min} куб.</span></div>
-                  <div style="font-size:10.5px;color:#fbe08b;font-weight:700;margin-top:2px;">${rewardStr}</div>
-                  <div style="font-size:9.5px;color:#9ea7be;margin-top:1px;">Победа: +${l.winCup} • ${l.loseCup?'Поражение −'+l.loseCup:'Кубки защищены'}</div>
+        <div class="bt-ranks">
+          <header class="bt-ranks-head">
+            <div><span class="bt-kicker">Зал славы</span><h2>Ранги</h2></div>
+            <div class="bt-ranks-meta"><b>${ARENA_LEAGUES.length}</b> лиг Арены<br>${ico('trophy', 11)} Твои кубки: ${state.arena.trophies}</div>
+          </header>
+          <div class="bt-rank-list">
+            ${ARENA_LEAGUES.map(l => {
+              const isCur = l.id === curLg.id;
+              const claimed = !!state.arena.claimedLeagues[l.id];
+              const isReached = state.arena.peakTrophies >= l.min || state.arena.trophies >= l.min || claimed;
+              const rewards = [];
+              if (l.reward.coins) rewards.push(`+${formatNum(l.reward.coins)} монет`);
+              if (l.reward.pack) rewards.push(`Пак ${l.reward.pack}`);
+              if (l.reward.item && ITEMS_DB[l.reward.item]) rewards.push(ITEMS_DB[l.reward.item].name);
+              const rewardStr = rewards.length ? rewards.join(' • ') : 'Стартовая лига';
+              const hasChest = !!(l.reward.coins || l.reward.pack || l.reward.item);
+              const stateCls = isCur ? 'cur' : isReached ? 'done' : 'lock';
+              const stateTxt = isCur ? 'Текущая' : isReached ? 'Пройдено' : 'Закрыто';
+              return `
+              <article class="bt-rank ${isCur ? 'is-current' : ''} ${isReached ? '' : 'is-locked'}" style="--lg:${l.color};">
+                <div class="bt-rank-crest">${renderRankBadgeImg(l.id, 54, l.color)}</div>
+                <div class="bt-rank-body">
+                  <div class="bt-rank-name">${l.name}</div>
+                  <div class="bt-rank-threshold">${ico('trophy', 10)} от ${l.min} кубков</div>
+                  <div class="bt-rank-reward">${rewardStr}</div>
+                  <div class="bt-rank-rules">Победа +${l.winCup} · ${l.loseCup ? `Поражение −${l.loseCup}` : 'Кубки защищены'}</div>
                 </div>
-                <div class="award">${l.reward.coins||l.reward.pack||l.reward.item?relic("chest"):""}${badge}</div>
-              </div>`;
-          }).join('')}
+                <div class="bt-rank-side">
+                  ${hasChest ? `<span class="bt-chest ${claimed ? 'is-claimed' : isReached ? 'is-open' : 'is-locked'}" aria-label="${claimed ? 'Награда получена' : isReached ? 'Награда открыта' : 'Награда закрыта'}">${relic('chest')}</span>` : ''}
+                  <span class="bt-rank-state ${stateCls}">${stateTxt}</span>
+                </div>
+              </article>`;
+            }).join('')}
+          </div>
         </div>`;
     }
+
     let battleClockInt = null;
     let battleAuto = true;
     let battlePaused = false;
@@ -265,32 +335,52 @@
       if (!cfg) return;
       const pickedIds = (state.squadOrder || []).filter(id => (state.owned[id] || 0) > 0).slice(0, 3);
       const pickedCards = pickedIds.map(id => CARDS_DB.find(c => c.id === id)).filter(Boolean);
-      const myPow = pickedCards.reduce((s, c) => s + Math.round(getCardPower(c)*towerBonus(cfg)), 0);
-      const panel=byId('prepModalContent'),y=byId('choices')?.scrollTop||0
-      const bonus=towerBonus(cfg)
-      panel.innerHTML=`<header class="duelhead"><strong>${cfg.enemyName}</strong>${stat('swords',formatCompact(cfg.enemySquad.reduce((s,x)=>s+x.power,0)))}</header>
-      <div class="lineup enemy">${cfg.enemySquad.map(u=>`<div>${renderEnemyUnitCard(u)}<small>${ico((ELEMENTS[u.element||u.card?.element]||ELEMENTS.light).icon,13,(ELEMENTS[u.element||u.card?.element]||ELEMENTS.light).color)} ${formatCompact(u.power)}</small></div>`).join('')}</div>
-      <div class="duelhead"><b>Отряд ${pickedCards.length}/3 ${stat('swords',formatCompact(myPow))}</b><button onclick="autoFillBestSquad()">Топ-3</button><button onclick="clearPrepSquad()">Сброс</button></div>
-      <div class="lineup own">${[0,1,2].map(i=>{
-       const c=pickedCards[i]
-       return `<div>${c?renderFramedCard(c,{onclick:`removePrepSlot(${i})`}):`<div class="vacant">＋</div>`}<small>${i+1} · ${c?formatCompact(Math.round(getCardPower(c)*bonus)):'Слот'}</small></div>`
+      const bonus = towerBonus(cfg);
+      const myPow = pickedCards.reduce((s, c) => s + Math.round(getCardPower(c) * bonus), 0);
+      const enemyPow = cfg.enemySquad.reduce((s, x) => s + x.power, 0);
+      const panel = byId('prepModalContent');
+      const y = byId('choices')?.scrollTop || 0;
+      const elementOf = u => ELEMENTS[u.element || u.card?.element] || ELEMENTS.light;
+      panel.innerHTML = `<header class="bt-prep-head">
+        <div class="bt-prep-vs"><span class="bt-kicker">${cfg.mode === 'arena' ? 'Вызов на арену' : 'Башня'}</span><strong title="${cfg.enemyName}">${cfg.enemyName}</strong></div>
+        <div class="bt-prep-enemy-pow">${ico('swords', 14)} ${formatCompact(enemyPow)}</div>
+      </header>
+      <div class="bt-prep-enemy ${cfg.enemySquad.length === 1 ? 'is-boss' : ''}">${cfg.enemySquad.map(u => {
+        const el = elementOf(u);
+        return `<div class="bt-prep-enemy-card">${renderEnemyUnitCard(u)}<div class="bt-prep-card-meta">${ico(el.icon, 11, el.color)} ${u.isBoss ? el.name : formatCompact(u.power)}</div></div>`;
       }).join('')}</div>
-      <div class="affinity">${bonus>1?'Бонус башни +'+Math.round((bonus-1)*100)+'% · ':''}Урон +25%　${['fire','nature','water','fire'].map(k=>ico(ELEMENTS[k].icon,16,ELEMENTS[k].color)).join(' › ')}　${ico('el_light',16,'gold')} ↔ ${ico('el_dark',16,'plum')}</div>
-      <div class="finder"><input id="prepFind" aria-label="Поиск по имени" placeholder="Поиск…" oninput="prepQuery=this.value;prepList()">
-      <select aria-label="Стихия" onchange="prepElement=this.value;prepList()"><option value="">Стихии</option>${ELEMENT_KEYS.map(k=>`<option value="${k}" ${prepElement===k?'selected':''}>${ELEMENTS[k].name}</option>`).join('')}</select>
-      <select aria-label="Сортировка" onchange="prepSort=this.value;prepList()"><option value="power">Сила</option><option value="name" ${prepSort==='name'?'selected':''}>Имя</option></select></div>
-      <div id="choices" class="shelf"></div>
-      <div class="actions"><button class="btn" onclick="hideModal('prepModal')">Отмена</button><button class="btn-challenge" ${pickedCards.length?'':'disabled'} onclick="launchEliminationBattle()">В бой · ${pickedCards.length}</button></div>`
-      byId('prepFind').value=prepQuery
-      prepList()
-      byId('choices').scrollTop=y
+      <div class="bt-prep-bar">
+        <div class="bt-prep-squad-info"><b>Отряд ${pickedCards.length}/3</b><span>${ico('swords', 12)} ${formatCompact(myPow)}</span></div>
+        <div class="bt-prep-tools"><button class="bt-mini" onclick="autoFillBestSquad()">Топ-3</button><button class="bt-mini" onclick="clearPrepSquad()">Сброс</button></div>
+      </div>
+      <div class="bt-prep-slots">${[0, 1, 2].map(i => {
+        const c = pickedCards[i];
+        if (!c) return `<div class="bt-slot empty"><span class="bt-slot-index">${i + 1}</span><span class="bt-slot-plus">＋</span><span>Пусто</span></div>`;
+        return `<div class="bt-slot filled">${renderFramedCard(c, { onclick: `removePrepSlot(${i})` })}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-power">${ico('swords', 10)} ${formatCompact(Math.round(getCardPower(c) * bonus))}</span></div>`;
+      }).join('')}</div>
+      <div class="bt-affinity">${bonus > 1 ? `<b>Бонус башни +${Math.round((bonus - 1) * 100)}%</b> · ` : ''}<b>Урон +25%</b> ${['fire', 'nature', 'water', 'fire'].map(k => ico(ELEMENTS[k].icon, 14, ELEMENTS[k].color)).join(' › ')} ${ico('el_light', 14, ELEMENTS.light.color)} ↔ ${ico('el_dark', 14, ELEMENTS.dark.color)}</div>
+      <div class="bt-finder">
+        <input id="prepFind" aria-label="Поиск по имени" placeholder="Поиск…" oninput="prepQuery=this.value;prepList()">
+        <select aria-label="Стихия" onchange="prepElement=this.value;prepList()"><option value="">Стихии</option>${ELEMENT_KEYS.map(k => `<option value="${k}" ${prepElement === k ? 'selected' : ''}>${ELEMENTS[k].name}</option>`).join('')}</select>
+        <select aria-label="Сортировка" onchange="prepSort=this.value;prepList()"><option value="power">Сила</option><option value="name" ${prepSort === 'name' ? 'selected' : ''}>Имя</option></select>
+      </div>
+      <div id="choices" class="bt-shelf"></div>
+      <div class="bt-prep-actions"><button class="btn" onclick="hideModal('prepModal')">Отмена</button><button class="btn-challenge" ${pickedCards.length ? '' : 'disabled'} onclick="launchEliminationBattle()">${pickedCards.length?'В бой · '+pickedCards.length:'Выбери карту'}</button></div>`;
+      byId('prepFind').value = prepQuery;
+      prepList();
+      byId('choices').scrollTop = y;
     }
-    let prepQuery='',prepElement='',prepSort='power'
-    function prepList(){
-      const list=CARDS_DB.filter(c=>state.owned[c.id]&&(!prepElement||c.element===prepElement)&&c.name.toLowerCase().includes(prepQuery.trim().toLowerCase()))
-      list.sort((a,b)=>prepSort==='name'?a.name.localeCompare(b.name,'ru'):getCardPower(b)-getCardPower(a))
-      byId('choices').innerHTML=list.map(c=>{
-        const i=state.squadOrder.indexOf(c.id)
-        return `<div class="${i>=0?'inTeam':''}">${renderFramedCard(c,{onclick:`togglePickPrepCard('${c.id}')`})}<small>${i>=0?'✓ '+(i+1)+' · ':''}${formatCompact(getCardPower(c))}</small></div>`
-      }).join('')||'<span>Нет карт</span>'
+    let prepQuery = '', prepElement = '', prepSort = 'power';
+    function resetPrepFilters(){
+      prepElement=prepQuery=byId('prepFind').value='';
+      document.querySelector('.bt-finder select').value='';
+      prepList();
+    }
+    function prepList() {
+      const list = CARDS_DB.filter(c => state.owned[c.id] && (!prepElement || c.element === prepElement) && c.name.toLowerCase().includes(prepQuery.trim().toLowerCase()));
+      list.sort((a, b) => prepSort === 'name' ? a.name.localeCompare(b.name, 'ru') : getCardPower(b) - getCardPower(a));
+      byId('choices').innerHTML = list.map(c => {
+        const i = state.squadOrder.indexOf(c.id);
+        return `<div class="bt-shelf-item ${i >= 0 ? 'is-picked' : ''}">${i >= 0 ? `<span class="bt-pick-mark" aria-hidden="true">✓</span>` : ''}${renderFramedCard(c, { onclick: `togglePickPrepCard('${c.id}')` })}<span class="bt-shelf-power">${i >= 0 ? `<b>${i + 1}</b>` : ''}${ico('swords', 9)} ${formatCompact(getCardPower(c))}</span></div>`;
+      }).join('') || '<button class="bt-shelf-empty" onclick="resetPrepFilters()">Нет карт · Сбросить фильтры</button>';
     }

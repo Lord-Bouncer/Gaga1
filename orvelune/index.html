@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=46940b089f71">
+<link rel="stylesheet" href="css/game.min.css?v=a20394741377">
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
@@ -79,7 +79,7 @@
           <span id="dockTitleRow" style="display:inline-flex;align-items:center;gap:6px;">Твои паки</span>
           <span style="color:var(--text-dim);font-size:11px;" id="totalPacksOwnedLabel">Всего: 5</span>
         </div>
-        <div class="pack-strip" id="packStrip"></div>
+        <div class="pack-track"><button aria-label="Предыдущие паки" onclick="moveStrip(-1)">‹</button><div class="pack-strip" id="packStrip"></div><button aria-label="Следующие паки" onclick="moveStrip(1)">›</button></div>
       </div>
     </section>
 
@@ -95,17 +95,23 @@
       <div id="album"></div><div class="controls-box">
         <div class="search-row">
           <input type="search" aria-label="Поиск героини" class="input-field" id="searchInput" placeholder="Поиск героини..." oninput="renderInventory()" />
-          <select aria-label="Сортировка" class="select-field" id="sortSelect" onchange="renderInventory()">
+          <button class="btn" id="openFilters" aria-haspopup="dialog" onclick="showAlbumFilters()">Фильтры</button>
+        </div>
+      </div>
+      <dialog id="albumDialog" aria-labelledby="filterTitle">
+        <header class="folio-head"><strong id="filterTitle">Фильтры</strong><button class="dismiss" onclick="byId('albumDialog').close()" aria-label="Закрыть">×</button></header>
+        <label>Коллекция<select id="ownership"><option value="all">Все карты</option><option value="owned">Получены</option><option value="missing">Не собраны</option></select></label>
+        <label>Сортировка          <select aria-label="Сортировка" class="select-field" id="sortSelect" >
             <option value="rankDesc">Ранг (UR → F)</option>
             <option value="powerDesc">Сила (макс)</option>
             <option value="countDesc">Дубли (макс)</option>
             <option value="ownedFirst">Сначала открытые</option>
           </select>
-        </div>
-        <div class="chips-scroll" id="rankFilterChips"></div>
-        <div class="chips-scroll" id="elemFilterChips"></div>
-      </div>
-
+</label>
+        <label>Ранг<span id="rankFilterChips"></span></label>
+        <label>Стихия<span id="elemFilterChips"></span></label>
+        <div class="actions"><button class="btn" onclick="resetAlbumFilters()">Сбросить</button><button class="btn btn-primary" onclick="applyAlbumFilters()">Применить</button></div>
+      </dialog>
       <div class="cards-grid" id="inventoryGrid"></div>
     </section>
 
@@ -206,6 +212,6 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=99a6262c457a"></script>
+<script defer src="js/game.min.js?v=ae359ced15a7"></script>
 
 </body></html>

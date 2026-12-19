@@ -41,7 +41,7 @@
       battleAuto = !battleAuto;
       SoundFX.click();
       const btn = document.getElementById('bAutoBtn');
-      if (btn) btn.classList.toggle('is-on', battleAuto);
+      if (btn) {btn.classList.toggle('is-on', battleAuto);btn.setAttribute('aria-pressed',String(battleAuto))}
       if (battleAuto && battle.waitingManual && !battlePaused) {
         battle.waitingManual = false;
         scheduleNextTurn(200);
@@ -49,12 +49,18 @@
       updateBattleUI();
     }
 
+    function focusBattlePanel(panel,open){
+      if(!panel)return;
+      for(const sibling of panel.parentElement.children) sibling.inert=open && sibling!==panel;
+      panel.classList.toggle('show',open);
+      (open?panel.querySelector('button'):document.getElementById('bPauseBtn'))?.focus({preventScroll:true});
+    }
     function toggleBattlePause() {
       if (!battle || battle.finished) return;
       battlePaused = !battlePaused;
       SoundFX.click();
       const ov = document.getElementById('bPauseOverlay');
-      if (ov) ov.classList.toggle('show', battlePaused);
+      focusBattlePanel(ov,battlePaused);
       if (!battlePaused && !battle.waitingManual) {
         scheduleNextTurn(450);
       }
@@ -95,9 +101,6 @@
       const firstEnemy = b.enemySquad[0];
       const enAvSvg = firstEnemy.card ? renderCharacterArt(enLeadCard) : beastArt(firstEnemy.boss || firstEnemy.mob);
 
-
-
-
       const myTotalPow = b.mySquad.reduce((s, f) => s + f.power, 0);
       const enTotalPow = b.enemySquad.reduce((s, f) => s + f.power, 0);
       const vsImg = isTower ? 'tower_vs.webp' : 'arena_vs.webp';
@@ -106,8 +109,7 @@
         <div class="arena-fs-stage ${isTower ? 'mode-tower' : 'mode-arena'}" id="bStageEl">
           <div class="arena-top-ribbon" id="bTopRibbon">${formatBattleRibbon()}</div>
 
-          <div class="duelist">${duelist(enAvSvg,b.cfg.enemyName,enTotalPow,isTower?null:enLg)}
-          <div class="arena-enemy-pots" id="bEnemyPots"></div></div>
+          ${battleParticipant(enAvSvg, b.cfg.enemyName, enTotalPow, isTower ? null : enLg, 'is-enemy', '<div class="arena-enemy-pots" id="bEnemyPots"></div>')}
           <div class="arena-cards-row ${b.enemySquad.length === 2 ? 'cols-2' : ''} ${b.enemySquad.length === 1 && b.enemySquad[0].isBoss ? 'boss-solo' : ''}" id="bEnemyRow"></div>
 
           <div class="arena-center-zone">
@@ -115,25 +117,22 @@
               <img src="${vsImg}" alt="VS" onerror="if(!this.dataset.fb && this.src.indexOf('tower_vs')!==-1){this.dataset.fb=1;this.src='arena_vs.webp';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
               <div class="arena-vs-fb">VS</div>
             </div>
-            <div class="arena-turn-banner" id="bTurnBanner">ВАШ ХОД • ХОД ИГРОКА</div>
+            <div class="arena-turn-banner" id="bTurnBanner">Твой ход</div>
             <div class="arena-action-log" id="bActionLog">${b.actionText}</div>
           </div>
 
           <div class="arena-cards-row ${b.mySquad.length === 2 ? 'cols-2' : ''}" id="bMyRow"></div>
 
-          <div class="duelist ally">${duelist(myAvSvg,getMyDisplayName(),myTotalPow,isTower?null:myLg)}
-            <div class="arena-potions-dock" id="bPotionBar"></div>
-          </div>
-          <div class="actions controls">
-            <button class="arena-ctrl-btn" onclick="if(confirm('Сдаться и засчитать поражение?'))surrenderBattle()">Сдаться</button>
-            ${isTower?'<button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()">Пауза</button>':''}
-            <button class="arena-ctrl-btn ${state.battleSpeed===2?'is-on':''}" id="bSpeedBtn" onclick="toggleBattleSpeed()">x${state.battleSpeed}</button>
-            <button class="arena-ctrl-btn ${battleAuto?'is-on':''}" id="bAutoBtn" onclick="toggleBattleAuto()">Авто</button>
+          ${battleParticipant(myAvSvg, getMyDisplayName(), myTotalPow, isTower ? null : myLg, 'is-ally', '<div class="arena-potions-dock" id="bPotionBar"></div>')}
+          <div class="actions controls bt-controls">
+            <button class="arena-ctrl-btn danger" onclick="if(confirm('Сдаться и засчитать поражение?'))surrenderBattle()" aria-label="Сдаться">Сдаться</button>
+            ${isTower ? '<button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Пауза</button>' : ''}
+            <button class="arena-ctrl-btn ${state.battleSpeed === 2 ? 'is-on' : ''}" id="bSpeedBtn" onclick="toggleBattleSpeed()" aria-label="Скорость боя">x${state.battleSpeed}</button>
+            <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" aria-pressed="${battleAuto}" onclick="toggleBattleAuto()" aria-label="Автобой">Авто</button>
           </div>
           <!-- Pause Overlay -->
-          <div class="arena-sub-overlay" id="bPauseOverlay">
-            <div class="arena-overlay-box ornate-md">
-              ${ornCornersHTML()}
+          <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Пауза" id="bPauseOverlay">
+            <div class="arena-overlay-box">
               <div style="font-size:17px;font-weight:900;color:var(--gold-bright);">ПАУЗА</div>
               <div style="font-size:11.5px;color:var(--text-dim);">Бой поставлен на паузу</div>
               <button class="btn btn-primary" style="width:100%;" onclick="toggleBattlePause()">Продолжить бой</button>
@@ -142,8 +141,8 @@
           </div>
 
           <!-- End Result Overlay -->
-          <div class="arena-sub-overlay" id="bEndOverlay">
-            <div class="arena-overlay-box ornate-md" id="bEndPanel"></div>
+          <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Итог боя" id="bEndOverlay">
+            <div class="arena-overlay-box" id="bEndPanel"></div>
           </div>
         </div>`;
 
@@ -163,7 +162,7 @@
       if (epEl) {
         if (epEl.children.length !== 3) {
           epEl.innerHTML = ['heal', 'shield', 'fury'].map(k => `
-            <div class="arena-mini-pot" data-potion="${k}">
+            <div class="arena-mini-pot" data-potion="${k}" aria-label="${ITEMS_DB[k].name}">
               ${renderPotionIconImg(k, 24)}
               <span class="arena-mini-pot-cnt">x0</span>
             </div>`).join('');
@@ -187,26 +186,25 @@
           enRow.innerHTML = b.enemySquad.map((f, i) => {
             const el = ELEMENTS[f.element] || ELEMENTS.dark;
             return `
-              <div class="arena-slot" id="bEnSlot_${i}">
-                <div class="arena-hp-wrap">
-                  <span class="arena-el-dot" style="--el-c:${el.color};">${ico(el.icon, 10, el.color)}</span>
-                  ${ico("heart",12)}<div class="arena-hp-track"><div class="arena-hp-fill enemy" style="width:100%;"></div></div>
-                </div>
-                <div class="arena-card-box" id="bEnCard_${i}" onclick="manualAttackEnemy(${i})">
-                  ${renderEnemyUnitCard(f, 'sm')}
-                </div>
-              </div>`;
+            <div class="arena-slot" id="bEnSlot_${i}">
+              <div class="arena-card-box" id="bEnCard_${i}" onclick="manualAttackEnemy(${i})">
+                ${renderEnemyUnitCard(f, 'sm')}
+              </div>
+              <div class="arena-hp-wrap">
+                <span class="bt-el-dot" style="--el-c:${el.color}" title="${el.name}"></span>${ico('heart', 9)}<div class="arena-hp-track" data-hp=""><i class="arena-hp-lag"></i><i class="arena-hp-fill enemy"></i></div>
+              </div>
+              <span class="bt-dead-mark">ПОВЕРЖЕНА</span>
+            </div>`;
           }).join('');
         }
         b.enemySquad.forEach((f, i) => {
           const card = document.getElementById(`bEnCard_${i}`);
           const slot = document.getElementById(`bEnSlot_${i}`);
           if (!card || !slot) return;
-          const hpFill = slot.querySelector('.arena-hp-fill');
-          if(hpFill)hpFill.parentElement.dataset.hp=formatCompact(f.hp)+' / '+formatCompact(f.maxHp);
-          if (hpFill) hpFill.style.width = `${Math.max(0, Math.round((f.hp / f.maxHp) * 100))}%`;
+          setBattleHpBar(slot, f);
           const targetable = b.waitingManual && b.turn === 'my' && !f.dead;
           card.className = `arena-card-box ${f.dead ? 'is-dead' : ''} ${targetable ? 'is-targetable' : ''} ${f.ult >= 100 && !f.dead ? 'ult-ready' : ''}`;
+          slot.classList.toggle('is-dead', f.dead);
         });
       }
 
@@ -216,28 +214,33 @@
         const needsBuild = myRow.children.length !== b.mySquad.length ||
           (b.mySquad.length && !document.getElementById('bMyCard_0'));
         if (needsBuild) {
-          myRow.innerHTML = b.mySquad.map((f, i) => `
+          myRow.innerHTML = b.mySquad.map((f, i) => {
+            const el = ELEMENTS[f.element] || ELEMENTS.light;
+            return `
             <div class="arena-slot" id="bMySlot_${i}">
               <div class="arena-card-box" id="bMyCard_${i}" onclick="selectAllyCard(${i})">
                 ${renderFramedCard(f.card, { size: 'sm', forceUnlocked: true })}
               </div>
               <div class="arena-hp-wrap">
-                ${ico("heart",12)}<div class="arena-hp-track"><div class="arena-hp-fill ally" style="width:100%;"></div></div>
+                <span class="bt-el-dot" style="--el-c:${el.color}" title="${el.name}"></span>${ico('heart', 9)}<div class="arena-hp-track" data-hp=""><i class="arena-hp-lag"></i><i class="arena-hp-fill ally"></i></div>
               </div>
-              <div class="arena-ult-mini"><div class="arena-ult-mini-fill" style="width:0%;"></div></div>
-            </div>`).join('');
+              <div class="arena-ult-mini" title="Шкала ульты">${ico('bolt', 8, '#fde047')}<div class="arena-ult-track"><i class="arena-ult-mini-fill" style="width:0%"></i></div></div>
+              <span class="bt-turn-marker">ХОД</span>
+              <span class="bt-dead-mark">ПОВЕРЖЕНА</span>
+            </div>`;
+          }).join('');
         }
         b.mySquad.forEach((f, i) => {
           const card = document.getElementById(`bMyCard_${i}`);
           const slot = document.getElementById(`bMySlot_${i}`);
           if (!card || !slot) return;
-          const hpFill = slot.querySelector('.arena-hp-fill');
+          setBattleHpBar(slot, f);
           const ultFill = slot.querySelector('.arena-ult-mini-fill');
-          if(hpFill)hpFill.parentElement.dataset.hp=formatCompact(f.hp)+' / '+formatCompact(f.maxHp);
-          if (hpFill) hpFill.style.width = `${Math.max(0, Math.round((f.hp / f.maxHp) * 100))}%`;
           if (ultFill) ultFill.style.width = `${Math.min(100, f.ult)}%`;
-          const isSel = i === b.selectedAllyIdx && !f.dead;
+          const isSel = i === b.selectedAllyIdx && !f.dead && b.turn === 'my';
           card.className = `arena-card-box ${f.dead ? 'is-dead' : ''} ${isSel ? 'is-selected' : ''} ${f.shield ? 'shield-active' : ''} ${f.furyHits > 0 ? 'fury-active' : ''} ${f.ult >= 100 && !f.dead ? 'ult-ready' : ''}`;
+          slot.classList.toggle('is-active', isSel);
+          slot.classList.toggle('is-dead', f.dead);
         });
       }
 
@@ -246,14 +249,14 @@
       if (tb) {
         if (b.turn === 'my') {
           tb.className = 'arena-turn-banner';
-          tb.textContent = b.waitingManual ? 'ВАШ ХОД • ВЫБЕРИ ЦЕЛЬ' : 'ВАШ ХОД • ХОД ИГРОКА';
+          tb.textContent = b.waitingManual ? 'Выбери цель' : 'Твой ход';
         } else {
           tb.className = 'arena-turn-banner enemy-turn';
-          tb.textContent = 'ХОД СОПЕРНИКА';
+          tb.textContent = 'Ход соперника';
         }
       }
       const logEl = document.getElementById('bActionLog');
-      if (logEl) logEl.textContent = b.actionText;
+      if (logEl) logEl.innerHTML = `<span class="bt-log-label">${b.actionSide === 'ally' ? 'Вы' : b.actionSide === 'enemy' ? 'Враг' : ''}</span><span class="bt-log-text">${b.actionText}</span>`;
 
       // Potion buttons: preserve image nodes and update only counters/availability.
       const potBar = document.getElementById('bPotionBar');
@@ -264,8 +267,8 @@
           potBar.innerHTML = ITEM_KEYS.map(k => {
             const it = ITEMS_DB[k];
             return `
-              <button class="arena-pot-btn" data-potion="${k}" style="--p-col:${it.color};" onclick="useBattlePotion('${k}')" title="${it.name}">
-                ${renderPotionIconImg(k, 18)}
+              <button class="arena-pot-btn" data-potion="${k}" style="--p-col:${it.color};" onclick="useBattlePotion('${k}')" title="${it.name}" aria-label="${it.name}">
+                ${renderPotionIconImg(k, 28)}
                 <span class="arena-pot-cnt">x0</span>
               </button>`;
           }).join('');
@@ -281,10 +284,38 @@
           if (k === 'heal' && targetAlly && targetAlly.hp >= targetAlly.maxHp) canUse = false;
           if (k === 'ult' && targetAlly && targetAlly.ult >= 100) canUse = false;
           btn.disabled = !canUse;
+          const reason=canUse?'':b.finished?'Бой окончен':!inv?'Нет в запасе':left<=0?'Лимит в бою':k==='revive'?'Нет поверженных':!targetAlly||targetAlly.dead?'Выбери героиню':k==='heal'?'Полное здоровье':'Ульта готова';
+          btn.title=reason?it.name+' · '+reason:it.name;
+          btn.setAttribute('aria-label',btn.title+' × '+inv);
           const counter = btn.querySelector('.arena-pot-cnt');
           if (counter) counter.textContent = `x${inv}`;
         });
       }
+    }
+
+    function setBattleHpBar(slot, f) {
+      const track = slot.querySelector('.arena-hp-track');
+      const fill = slot.querySelector('.arena-hp-fill');
+      const lag = slot.querySelector('.arena-hp-lag');
+      if (!track || !fill) return;
+      const pct = Math.max(0, Math.min(100, Math.round((f.hp / f.maxHp) * 100)));
+      const prev = Number(track.dataset.pct ?? 100);
+      track.dataset.hp = `${formatCompact(f.hp)} / ${formatCompact(f.maxHp)}`;
+      track.classList.toggle('is-low', pct <= 25);
+      if (lag) {
+        if (pct < prev) {
+          lag.style.transition = 'none';
+          lag.style.width = `${prev}%`;
+          requestAnimationFrame(() => {
+            lag.style.transition = 'width .35s ease .08s';
+            lag.style.width = `${pct}%`;
+          });
+        } else {
+          lag.style.width = `${pct}%`;
+        }
+      }
+      fill.style.width = `${pct}%`;
+      track.dataset.pct = pct;
     }
 
     function spawnArenaFloat(slotId, text, color) {
@@ -292,17 +323,55 @@
       if (!slot) return;
       const el = document.createElement('div');
       el.className = 'arena-dmg-float';
+      if (/CRIT/i.test(String(text))) el.classList.add('is-crit');
       el.style.color = color;
       el.innerHTML = text;
       slot.appendChild(el);
       setTimeout(() => el.remove(), 860);
     }
 
+    const IMPACT_CLASS = { fire: 'fx-fire', water: 'fx-water', nature: 'fx-nature', light: 'fx-light', dark: 'fx-dark' };
+    function spawnElementImpact(slotId, element, crit = false) {
+      const slot = document.getElementById(slotId);
+      if (!slot) return;
+      const fx = document.createElement('span');
+      fx.className = `bt-impact ${IMPACT_CLASS[element] || 'fx-light'}${crit ? ' is-crit' : ''}`;
+      fx.setAttribute('aria-hidden', 'true');
+      const count = crit ? 9 : 6;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('i');
+        p.style.setProperty('--a', `${i * (360 / count) + Math.random() * 14}deg`);
+        p.style.setProperty('--d', `${16 + Math.random() * 18}px`);
+        fx.appendChild(p);
+      }
+      slot.appendChild(fx);
+      setTimeout(() => fx.remove(), 620);
+    }
+
+    function spawnPotionFX(slotId, key) {
+      const slot = document.getElementById(slotId);
+      if (!slot) return;
+      const fx = document.createElement('span');
+      fx.className = `bt-impact ${key === 'heal' ? 'fx-nature' : key === 'shield' ? 'fx-water' : key === 'fury' ? 'fx-fire' : key === 'ult' ? 'fx-light' : 'fx-dark'}`;
+      fx.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement('i');
+        p.style.setProperty('--a', `${i * 45 + Math.random() * 10}deg`);
+        p.style.setProperty('--d', `${12 + Math.random() * 16}px`);
+        fx.appendChild(p);
+      }
+      slot.appendChild(fx);
+      setTimeout(() => fx.remove(), 620);
+    }
+
     function useBattlePotion(key) {
-      if (!battle || battle.finished) return;
+      if (!battle || battle.finished || battlePaused) return;
+      if (battle.lastPotion===key && performance.now()-battle.lastPotionAt<300) return;
       const it = ITEMS_DB[key];
       if ((state.items[key] || 0) <= 0 || battle.usedItems[key] >= it.limit) return;
 
+      battle.actionSide = 'ally';
+      let fxIdx = battle.selectedAllyIdx;
       if (key === 'revive') {
         const deadIdx = battle.mySquad.findIndex(f => f.dead);
         if (deadIdx === -1) return;
@@ -311,6 +380,7 @@
         deadF.hp = Math.round(deadF.maxHp * 0.65);
         deadF.ult = 35;
         battle.selectedAllyIdx = deadIdx;
+        fxIdx = deadIdx;
         battle.actionText = `${deadF.name} возвращается в бой!`;
         spawnArenaFloat(`bMySlot_${deadIdx}`, 'ВОСКРЕШЕНИЕ!', '#e879f9');
       } else {
@@ -318,7 +388,7 @@
         const myF = battle.mySquad[idx];
         if (!myF || myF.dead) return;
         if (key === 'heal') {
-          const amt = Math.round(myF.maxHp * 0.42);
+          const amt = Math.min(myF.maxHp - myF.hp, Math.round(myF.maxHp * 0.42));
           myF.hp = Math.min(myF.maxHp, myF.hp + amt);
           battle.actionText = `${myF.name} восстанавливает +${formatCompact(amt)} HP!`;
           spawnArenaFloat(`bMySlot_${idx}`, `+${formatCompact(amt)} HP`, '#34d399');
@@ -337,6 +407,8 @@
         }
       }
 
+      spawnPotionFX(`bMySlot_${fxIdx}`, key);
+      battle.lastPotion=key; battle.lastPotionAt=performance.now();
       state.items[key] -= 1;
       battle.usedItems[key] += 1;
       SoundFX.heal(); haptic('medium');
@@ -354,6 +426,7 @@
           const actorIdx = getNextAliveIdx(battle.mySquad, battle.myActorCursor);
           if (actorIdx !== -1) {
             battle.selectedAllyIdx = actorIdx;
+            battle.actionSide = 'ally';
             battle.actionText = `${battle.mySquad[actorIdx].name} готова! Тапни по врагу.`;
           }
           updateBattleUI();
@@ -408,6 +481,7 @@
         const healAmt = Math.round(atkF.maxHp * 0.3);
         atkF.hp = Math.min(atkF.maxHp, atkF.hp + healAmt);
         spawnArenaFloat(`bEnSlot_${atkIdx}`, `+${formatCompact(healAmt)}`, '#34d399');
+        spawnPotionFX(`bEnSlot_${atkIdx}`, 'heal');
       }
 
       const atkCardEl = document.getElementById(isMyTurn ? `bMyCard_${atkIdx}` : `bEnCard_${atkIdx}`);
@@ -423,8 +497,10 @@
         if (defF.shield) {
           defF.shield = false;
           SoundFX.click();
+          b.actionSide = isMyTurn ? 'enemy' : 'ally';
           b.actionText = `${defF.name} полностью блокирует удар щитом!`;
           spawnArenaFloat(defSlotId, 'БЛОК!', '#38bdf8');
+          spawnPotionFX(defSlotId, 'shield');
           advanceBattleTurn();
           return;
         }
@@ -435,19 +511,19 @@
         const isCrit = Math.random() < critChance;
         let dmg = atkF.atk * (0.90 + Math.random() * 0.20) * elMult;
         if (atkF.furyHits > 0) { dmg *= 1.35; atkF.furyHits -= 1; }
+        b.actionSide = isMyTurn ? 'ally' : 'enemy';
         if (isUlt) {
           dmg *= 1.75;
           atkF.ult = 0;
           SoundFX.ult();
-          b.actionText = `${atkF.name} применяет ульту по ${defF.name}!`;
         } else {
           atkF.ult = Math.min(100, atkF.ult + 34);
           SoundFX.hit();
-          b.actionText = `${atkF.name} атакует ${defF.name}${elMult > 1 ? ' (Стихия +25%)' : ''}!`;
         }
         if (isCrit) dmg *= 1.45;
         dmg = Math.max(12, Math.round(dmg));
 
+        const lost = Math.min(defF.hp, dmg)
         defF.hp = Math.max(0, defF.hp - dmg);
         defF.ult = Math.min(100, defF.ult + 22);
 
@@ -461,18 +537,20 @@
           haptic('medium');
         }
 
-        let tag = `-${formatNum(dmg)}`;
+        let tag = `-${formatCompact(lost)}`;
         let col = '#ffffff';
-        if (isUlt && isCrit) { tag = `-${formatNum(dmg)}<br><span style="font-size:11px;color:#fde047;">УЛЬТА +CRIT!</span>`; col = '#fb7185'; }
-        else if (isUlt) { tag = `-${formatNum(dmg)}<br><span style="font-size:11px;">УЛЬТА!</span>`; col = '#fde047'; }
-        else if (isCrit) { tag = `-${formatNum(dmg)}<br><span style="font-size:11px;color:#fde047;">+CRIT!</span>`; col = '#fb7185'; }
-        else if (elMult > 1) { tag = `-${formatNum(dmg)}<br><span style="font-size:10px;">+25%</span>`; col = ELEMENTS[atkF.element].color; }
+        if (isUlt && isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">УЛЬТА КРИТ!</span>`; col = '#fb7185'; }
+        else if (isUlt) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;">УЛЬТА!</span>`; col = '#fde047'; }
+        else if (isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">КРИТ!</span>`; col = '#fb7185'; }
+        else if (elMult > 1) { tag = `-${formatCompact(lost)}<br><span style="font-size:10px;">+25%</span>`; col = ELEMENTS[atkF.element].color; }
 
         spawnArenaFloat(defSlotId, tag, col);
+        spawnElementImpact(defSlotId, atkF.element, isCrit || isUlt);
 
         if (defF.hp <= 0) {
           defF.dead = true;
-          b.actionText = `${defF.name} повержена!`;
+          b.actionSide = isMyTurn ? 'enemy' : 'ally';
+          b.actionText += " · Нокаут";
           if (defSquad.every(f => f.dead)) {
             updateBattleUI();
             setTimeout(()=>{if(battle===b)finishBattle()}, Math.round(580 / state.battleSpeed));
@@ -495,6 +573,18 @@
       battle.turn = battle.turn === 'my' ? 'en' : 'my';
       updateBattleUI();
       scheduleNextTurn(720);
+    }
+
+    function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
+      return `<div class="bt-result ${win ? 'is-win' : 'is-lose'}">
+        <div class="bt-result-emblem">${relic(win ? 'crown' : 'star')}</div>
+        <span class="bt-result-kicker">${kicker}</span>
+        <h3>${title}</h3>
+        <div class="bt-result-rewards">${rewards.map(r => `<span>${r}</span>`).join('')}</div>
+        ${bonus ? `<div class="bt-result-bonus">${bonus}</div>` : ''}
+        <p class="bt-result-note">${note}</p>
+        <button class="btn btn-primary bt-result-btn" onclick="closeBattleModal()">Продолжить</button>
+      </div>`;
     }
 
     function finishBattle() {
@@ -522,26 +612,21 @@
             if (newLg.reward.coins) state.coins += newLg.reward.coins;
             if (newLg.reward.pack) state.packInventory[newLg.reward.pack] = (state.packInventory[newLg.reward.pack] || 0) + 1;
             if (newLg.reward.item) state.items[newLg.reward.item] = (state.items[newLg.reward.item] || 0) + 1;
-            leagueBonus = `<div style="color:var(--gold-bright);font-size:12px;font-weight:800;margin-top:4px;">НОВАЯ ЛИГА: ${newLg.name}! Награда зачислена!</div>`;
+            leagueBonus = `НОВАЯ ЛИГА: ${newLg.name}! Награда зачислена!`;
           }
           SoundFX.win(); haptic('success');
-          summaryHtml = `
-            ${ornCornersHTML()}
-            <div style="font-size:20px;font-weight:900;color:#34d399;text-shadow:0 0 14px rgba(52,211,153,0.5);">ПОБЕДА НА АРЕНЕ!</div>
-            <div style="font-size:12.5px;color:#fbe08b;font-weight:800;">${stat('trophy','+'+oldLg.winCup)} · ${stat('coin','+'+formatNum(cfg.opp.rewardCoins))} · ${stat('xp','+'+cfg.opp.rewardXp+' XP')}</div>
-            ${leagueBonus}
-            <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
+          summaryHtml = battleResultHTML(true, 'Арена · победа', 'Победа на арене',
+            [`${ico('trophy', 12)} +${oldLg.winCup}`, `${ico('coin', 12)} +${formatNum(cfg.opp.rewardCoins)}`, `${ico('xp', 12)} +${cfg.opp.rewardXp} XP`],
+            `Соперник ${cfg.enemyName} повержен.`, leagueBonus);
           currentArenaOpps = PvPAdapter.getOpponents(getSquadPower(), getLeagueByTrophies());
         } else {
           state.arena.losses += 1;
           state.arena.trophies = Math.max(0, state.arena.trophies - oldLg.loseCup);
           addXP(12);
           SoundFX.lose(); haptic('error');
-          summaryHtml = `
-            ${ornCornersHTML()}
-            <div style="font-size:20px;font-weight:900;color:#fb7185;">ПОРАЖЕНИЕ</div>
-            <div style="font-size:12px;color:#cbd5e1;">${oldLg.loseCup?'−'+oldLg.loseCup+' кубков':'Кубки защищены'} • +12 XP. Попробуй сменить отряд или прожать зелья!</div>
-            <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
+          summaryHtml = battleResultHTML(false, 'Арена · поражение', 'Поражение',
+            [`${ico('trophy', 12)} ${oldLg.loseCup ? '−' + oldLg.loseCup : '0'}`, `${ico('xp', 12)} +12 XP`],
+            oldLg.loseCup ? 'Кубки частично потеряны. Смени отряд или используй зелья.' : 'Кубки защищены. Смени отряд или используй зелья.');
         }
       } else {
         const td = cfg.td;
@@ -553,26 +638,24 @@
           if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
           if (td.rewardItem) state.items[td.rewardItem] = (state.items[td.rewardItem] || 0) + 1;
           SoundFX.win(); haptic('success');
-          summaryHtml = `
-            ${ornCornersHTML()}
-            <div style="font-size:20px;font-weight:900;color:#34d399;">ЭТАЖ ${td.floor} ПРОЙДЕН!</div>
-            <div style="font-size:12.5px;color:#fbe08b;font-weight:800;">${stat('coin','+'+formatNum(td.rewardCoins))} · ${stat('xp','+'+formatNum(td.rewardXp)+' XP')}${td.rewardPack ? ` • Пак ${td.rewardPack}` : ''}${td.rewardItem ? ` • ${ITEMS_DB[td.rewardItem].name}` : ''}</div>
-            <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
+          summaryHtml = battleResultHTML(true, 'Башня · победа', `Этаж ${td.floor} пройден`,
+            [`${ico('coin', 12)} +${formatNum(td.rewardCoins)}`, `${ico('xp', 12)} +${formatNum(td.rewardXp)} XP`,
+             ...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
+             ...(td.rewardItem ? [`${ico('potion', 12)} ${ITEMS_DB[td.rewardItem].name}`] : [])],
+            'Следующий этаж уже открыт.');
         } else {
           if (!battle.surrendered) addXP(15);
           SoundFX.lose(); haptic('error');
-          summaryHtml = `
-            ${ornCornersHTML()}
-            <div style="font-size:20px;font-weight:900;color:#fb7185;">ЭТАЖ ${td.floor} НЕ ПРОЙДЕН</div>
-            <div style="font-size:12px;color:#cbd5e1;">${battle.surrendered ? 'Без награды.' : '+15 XP.'} Подбери стихии против врагов или возьми зелья!</div>
-            <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="closeBattleModal()">Продолжить</button>`;
+          summaryHtml = battleResultHTML(false, 'Башня · поражение', `Этаж ${td.floor} не пройден`,
+            battle.surrendered ? [] : [`${ico('xp', 12)} +15 XP`],
+            'Подбери стихии против врагов или возьми зелья.');
         }
       }
 
       const endP = document.getElementById('bEndPanel');
       const endOv = document.getElementById('bEndOverlay');
       if (endP) endP.innerHTML = summaryHtml;
-      if (endOv) endOv.classList.add('show');
+      focusBattlePanel(endOv,true);
       saveState();
     }
 
@@ -642,7 +725,8 @@
         turnCount: 0,
         elapsedSec: 0,
         waitingManual: false,
-        actionText: 'Бой начался! Выбери зелье или смотри сражение.',
+        actionText: 'Бой начался',
+        actionSide: null,
         usedItems: { heal: 0, shield: 0, fury: 0, ult: 0, revive: 0 },
         enemyPots: { heal: cfg.mode === 'arena' ? 1 : 0, shield: 0, fury: cfg.mode === 'arena' ? 1 : 0 },
         finished: false
@@ -661,7 +745,10 @@ document.addEventListener('visibilitychange',()=>{
    suspendedFight=null
  }
 })
-function duelist(art,name,pow,lg){
- return `<div class="crest"><div class="arena-av-circle">${art}</div>${lg?renderRankBadgeImg(lg.id,25,lg.color):''}</div>
- <div class="fighter"><strong>${name}</strong>${stat('swords',formatCompact(pow))}${lg?`<small style="color:${lg.color}">${lg.name}</small>`:''}</div>`
+function battleParticipant(art,name,pow,lg,side,extra=''){
+ return `<div class="bt-participant ${side}">
+   <div class="bt-avatar">${art}${lg?`<span class="bt-avatar-rank">${renderRankBadgeImg(lg.id,22,lg.color)}</span>`:''}</div>
+   <div class="bt-pinfo"><strong title="${name}">${name}</strong><span class="bt-pmeta">${ico('swords',11)} ${formatCompact(pow)}${lg?` · <span style="color:${lg.color}">${lg.name}</span>`:''}</span></div>
+   ${extra}
+ </div>`
 }

@@ -1,6 +1,6 @@
     function openHallOfFameQuick() { state.profileTab = 'hof'; switchTab('profile'); }
-    function switchProfileTab(tab) { SoundFX.click(); state.profileTab = tab; renderProfileView(); }
-    function setHofCategory(cat) { SoundFX.click(); state.hofCategory = cat; renderProfileView(); }
+    function switchProfileTab(tab) { SoundFX.click(); state.profileTab = tab; renderProfileView(); saveState(); }
+    function setHofCategory(cat) { SoundFX.click(); state.hofCategory = cat; renderProfileView(); saveState(); }
     function getMyDisplayName() { const u = tg?.initDataUnsafe?.user; return u ? String([u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Игрок').replace(/[<>]/g,'') : 'Ты (Игрок)'; }
     function getAchProgress(a) {
       switch(a.type){
@@ -22,15 +22,25 @@
       if (a.pack) state.packInventory[a.pack] = (state.packInventory[a.pack] || 0) + 1;
       SoundFX.win(); haptic('success'); showToast(`+${formatNum(a.coins)} монет${a.pack ? ` + Пак ${a.pack}` : ''}`);
       saveState(); renderActiveView();
+      const confirmation=byId('awardNotice')
+      if(confirmation)confirmation.textContent='Получено · '+a.title
     }
     function renderProfileView() {
       ['Main', 'Hof', 'Ach', 'Stars'].forEach(k => document.getElementById('profTab' + k).classList.toggle('active', k.toLowerCase() === state.profileTab));
       const box = document.getElementById('profileSubContent');
 
-      if (state.profileTab === 'main') {
+      const main=state.profileTab==='main',banner=byId('profileArt')
+      const screen=[state.profileTab,state.hofCategory,achievementGroup].join('/')
+      const offset=box.dataset.screen===screen?box.scrollTop:0
+      box.dataset.screen=screen
+      banner.hidden=!main
+      if(main&&!banner.firstChild)banner.innerHTML=heroScene(CARDS_DB.find(c=>c.art===24))+'<strong>ORVELUNE</strong>'
+      if (main) {
+        const maxed=state.level>=100,cap=getXpForNextLevel(state.level)
         const lg=getLeagueByTrophies(),count=getUniqueCount()
         box.innerHTML=`<section class="passport"><div class="medal">${renderCharacterArt(favorite())}</div><div><strong>${getMyDisplayName()}</strong>
-        <div class="duelhead">Ур. ${state.level} ${stat('xp',formatNum(state.xp)+' / '+formatNum(getXpForNextLevel(state.level)))}</div><progress value="${state.xp}" max="${getXpForNextLevel(state.level)}"></progress></div></section>
+        <div class="duelhead"><span>Ур. ${state.level}</span>${stat('xp',maxed?'MAX':formatNum(state.xp)+' / '+formatNum(cap)+' XP')}</div>
+        <progress aria-label="Опыт уровня" value="${maxed?1:state.xp}" max="${maxed?1:cap}"></progress></div></section>
         <div class="records"><button onclick="switchTab('inventory')">${ico('cards',25)} Коллекция <b>${count} / ${CARDS_DB.length}</b></button>
         <button onclick="switchTab('battle');switchBattleTab('arena')">${ico('trophy',25)} Победы <b>${state.arena.wins}</b></button>
         <button onclick="switchTab('battle');switchBattleTab('tower')">${ico('tower',25)} Этаж <b>${state.tower.floor}</b></button></div>
@@ -59,10 +69,19 @@
         box.innerHTML=`<h2>Зал славы</h2>
           <div class="hof-filters">${Object.entries(tabs).map(([id,t])=>`<button class="btn ${id===cat?'btn-primary':''}" onclick="setHofCategory('${id}')">${t[0]}</button>`).join('')}</div>
           <div class="scorebox">${tabs[cat][1]}<small>Твоё место #${myPlace} · Тестовый рейтинг</small></div>
-          <div class="podium">${[1,0,2].map(i=>`<div><div class="medal">${renderCharacterArt(list[i].isMe?favorite():CARDS_DB[(i*7+3)%27])}<b>${i+1}</b></div>${list[i].name}<br>${fmt(list[i])}</div>`).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${renderCharacterArt(p.isMe ? favorite() : CARDS_DB[(i*7+3)%27])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
+          <div class="podium">${[1,0,2].filter(i=>list[i]).map(i=>{
+            const player=list[i]
+            return `<div class="place-${i+1} ${player.isMe?'mine':''}">
+              ${i===0?relic('crown'):''}
+              <div class="medal">${renderCharacterArt(player.isMe?favorite():CARDS_DB[(i*7+3)%CARDS_DB.length])}<b>${i+1}</b></div>
+              <strong>${player.isMe&&player.name!=='Ты (Игрок)'?'Вы · ':''}${player.name}</strong>${fmt(player)}</div>`
+          }).join('')}</div><div class="hof-list">${list.map((p, i) => i<3?"":`<div class="hof-row ${p.isMe ? 'is-me' : ''} ${i === 0 ? 'top1' : ''}"><div class="hof-rank">#${i+1}</div><div class="hof-avatar">${renderCharacterArt(p.isMe ? favorite() : CARDS_DB[(i*7+3)%CARDS_DB.length])}</div><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${p.isMe?'<span style="color:var(--gold-bright);font-size:10px;">(ВЫ)</span>':''}</div><div style="font-size:10px;color:var(--text-dim);">Ур. ${p.level}</div></div><div style="font-size:12px;font-weight:900;color:var(--gold);display:inline-flex;align-items:center;gap:4px;">${fmt(p)}</div></div>`).join('')}</div>`;
       } else if (state.profileTab === 'ach') {
         renderHonours(box)
       }
+      box.scrollTop=offset
+      box.querySelectorAll('.hof-filters button').forEach(btn=>btn.setAttribute('aria-pressed',btn.classList.contains('btn-primary')))
+      document.querySelectorAll('#profileSubTabs button').forEach(btn=>btn.setAttribute('aria-pressed',btn.classList.contains('active')))
     }
 let achievementGroup=''
 function renderHonours(box){
@@ -73,11 +92,11 @@ function renderHonours(box){
  const total=records.filter(r=>r.done||r.ready).length
  const entries=records.filter(r=>!achievementGroup||r.a.type===achievementGroup)
  entries.sort((a,b)=>b.ready-a.ready||a.done-b.done||a.a.target-b.a.target)
- box.innerHTML=`<h2>Достижения</h2><div class="goals">${relic('crown')}<progress max="${records.length}" value="${total}"></progress>${total} / ${records.length}</div>
- <select class="groupChoice" aria-label="Категория достижений" onchange="achievementGroup=this.value;renderProfileView()"><option value="">Все достижения</option>${Object.entries(journeys).map(([k,[name]])=>`<option value="${k}" ${achievementGroup===k?'selected':''}>${name}</option>`).join('')}</select>
+ box.innerHTML=`<h2>Достижения</h2><div class="goals">${relic('crown')}<span>Выполнено</span><progress aria-label="Выполнено достижений" max="${records.length}" value="${total}"></progress>${total} / ${records.length}</div>
+ <span role="status" id="awardNotice"></span><select class="groupChoice" aria-label="Категория достижений" onchange="achievementGroup=this.value;renderProfileView()"><option value="">Все достижения</option>${Object.entries(journeys).map(([k,[name]])=>`<option value="${k}" ${achievementGroup===k?'selected':''}>${name}</option>`).join('')}</select>
  <div class="ach-list">${entries.map(({a,i,cur,done,ready})=>`<article class="honour ${done?'complete':ready?'earned':''}">
  <i class="insignia" style="background-image:url(art/medals${Math.floor(i/25)}.webp);background-position:${i%5*25}% ${Math.floor(i%25/5)*25}%"></i>
  <section><strong>${a.title}</strong><small>${a.desc}</small><div class="track"><progress max="${a.target}" value="${cur}"></progress>${cur}/${a.target}</div>
  <div class="loot">${stat('coin','+'+formatNum(a.coins))} ${a.pack?`<span class="rewardPack">${renderPackVisual({id:a.pack})}</span> Пак ${a.pack}`:''}</div></section>
- ${done?'<span class="seal" aria-label="Получено">✓</span>':ready?`<button class="btn btn-primary" onclick="claimAch('${a.id}')">Забрать</button>`:`<span>${Math.floor(cur/a.target*100)}%</span>`}</article>`).join('')}</div>`
+ ${done?'<span class="seal" aria-label="Получено">✓ <small>Получено</small></span>':ready?`<button class="btn btn-primary" onclick="claimAch('${a.id}')">Забрать</button>`:`<span>${Math.floor(cur/a.target*100)}%</span>`}</article>`).join('')}</div>`
 }

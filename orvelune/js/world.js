@@ -21,19 +21,60 @@ function beastArt(m){
 function renderTowerMobCard(m,power){
  return `<div class="monster tier${m.k}">${beastArt(m)}<b>${m.name}</b><small>${ico(ELEMENTS[m.element].icon,12)} ${formatCompact(power)}</small></div>`
 }
-function renderBossVisual(m,floor,power){return renderTowerMobCard(m,power)}
+function renderBossVisual(m,floor,power){
+ return `<div class="bt-boss-card" role="img" aria-label="${m.name}, этаж ${floor}">
+   <span class="bt-boss-card-art">${beastArt(m)}</span>
+   <span class="bt-boss-card-crown">${ico('crown',12,'#f5cf70')}</span>
+   <span class="bt-boss-card-name">${m.name}</span>
+   <span class="bt-boss-card-floor">Этаж ${floor}</span>
+   <span class="bt-boss-card-pow">${ico('swords',9)} ${formatCompact(power)}</span>
+ </div>`;
+}
 function towerBonus(cfg){
  return cfg.mode==='tower'?1+Math.max(0,cfg.td.floor-100)*0.018:1
 }
+const TOWER_NODE_POS=[[50,88],[30,71],[52,55],[72,37],[57,19]]
+const TOWER_PATH='M50 105.6 C40 101 24 94 30 85.2 C36 76 46 74 52 66 C58 58 68 52 72 44.4 C76 37 63 29 57 22.8'
 function renderTowerSub(box){
- const f=state.tower.floor,t=getTowerFloorData(f),i=t.biomeIdx,boss=BOSSES_DB[i], last=Math.ceil(f/10)*10
- const nodes=Array.from({length:5},(_,k)=>Math.max(last-9,Math.min(f-2,last-4))+4-k)
- box.innerHTML=`<div class="path"><div class="land" style="background-position:${i%5*25}% ${i<5?0:100}%"></div>
- <header>${regions[i][0]}<small>Цикл ${Math.ceil(f/100)} · Рекорд ${state.tower.maxFloor}</small></header>
- <div class="guardian">${beastArt(boss)}<b>${boss.name} · ${last}</b></div>
- <div class="trail"><svg viewBox="0 0 300 300" preserveAspectRatio="none"><path d="M150 30 C250 30 277 83 220 90 S10 102 80 150 S295 170 215 210 S30 220 105 270" stroke="#f6daff" stroke-width="3" fill="none"/></svg>
- ${nodes.map((n,k)=>`<span class="${n===f?'here':n<f?'done':''}" style="left:${[50,73,27,72,35][k]}%;top:${10+k*20}%">${n}</span>`).join('')}</div>
- <footer><strong>${t.isBoss?'Босс · ':f%5===0?'Элита · ':''}Этаж ${f}</strong>
- <small>${stat('swords',formatNum(t.totalPow))} · ${stat('coin','+'+formatNum(t.rewardCoins))} · ${stat('xp','+'+t.rewardXp+' XP')}${t.rewardPack?' · Пак '+t.rewardPack:''}${t.rewardItem?renderPotionIconImg(t.rewardItem,22):''}</small>
- <button class="btn btn-primary" onclick="openBattlePrep('tower',${f})">В бой</button></footer></div>`
+ const f=state.tower.floor,t=getTowerFloorData(f),i=t.biomeIdx,boss=BOSSES_DB[i],last=Math.ceil(f/10)*10
+ const zoneStart=last-9,zoneEnd=last
+ const anchor=Math.min(zoneEnd-4,Math.max(zoneStart,f-2))
+ const nodes=Array.from({length:5},(_,k)=>anchor+k).filter(n=>n>=zoneStart&&n<=zoneEnd)
+ box.innerHTML=`<div class="bt-tower">
+  <header class="bt-tower-head">
+    <div class="bt-tower-title"><span class="bt-kicker">Локация</span><h3>${regions[i][0]}</h3></div>
+    <div class="bt-tower-cycle"><span>Цикл ${Math.ceil(f/100)}</span><span>Рекорд ${state.tower.maxFloor}</span></div>
+  </header>
+  <div class="bt-map">
+    <div class="bt-map-art" style="background-position:${i%5*25}% ${i<5?0:100}%"></div>
+    <div class="bt-map-veil"></div>
+    <svg class="bt-map-path" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="bt-path-line" d="${TOWER_PATH}"/>
+      <path class="bt-path-spark" d="${TOWER_PATH}"/>
+    </svg>
+    <div class="bt-nodes">${nodes.map((n,k)=>{
+      const pos=TOWER_NODE_POS[k]||[50,50]
+      const cls=n===f?'is-current':n<f?'is-done':'is-future'
+      return `<span class="bt-node ${cls}" style="--x:${pos[0]}%;--y:${pos[1]}%" aria-label="Этаж ${n}${n===f?', текущий':''}"><b>${n}</b></span>`
+    }).join('')}</div>
+    <div class="bt-boss-preview">
+      <span class="bt-boss-label">Босс зоны</span>
+      <div class="bt-boss-portrait">${beastArt(boss)}</div>
+      <div class="bt-boss-caption"><b>${boss.name}</b><span>Этаж ${last}</span></div>
+    </div>
+  </div>
+  <footer class="bt-tower-foot">
+    <div class="bt-floor-info">
+      <div class="bt-floor-line"><span class="bt-floor-tag">${t.isBoss?'Босс':f%5===0?'Элита':'Этаж'}</span><strong>${f}</strong></div>
+      <div class="bt-floor-stats">
+        <span>${ico('swords',11)} ${formatNum(t.totalPow)}</span>
+        <span>${ico('coin',11)} +${formatNum(t.rewardCoins)}</span>
+        <span>${ico('xp',11)} +${t.rewardXp}</span>
+        ${t.rewardPack?`<span class="bt-floor-pack">Пак ${t.rewardPack}</span>`:''}
+        ${t.rewardItem?`<span class="bt-floor-item">${renderPotionIconImg(t.rewardItem,18)}</span>`:''}
+      </div>
+    </div>
+    <button class="bt-cta bt-cta-lg" onclick="openBattlePrep('tower',${f})">В бой</button>
+  </footer>
+ </div>`
 }
