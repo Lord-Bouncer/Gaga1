@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 148">
+<defs>
+<linearGradient id="l" x1="0" x2=".82" y2="1"><stop stop-color="#ffe8aa"/><stop offset=".23" stop-color="#fff5c3"/><stop offset=".43" stop-color="#ac6423"/><stop offset=".62" stop-color="#f8cc6f"/><stop offset=".82" stop-color="#fff4b1"/><stop offset="1" stop-color="#ad6520"/></linearGradient>
+<g id="pair" fill="url(#l)" stroke="#ffedb3" stroke-width=".34">
+<path d="M1 0Q-11-6-12-24Q-2-18 1 0M2 0Q-1-12 9-21Q10-6 2 0"/><path fill="#7f491d" stroke="none" d="M1 0L-10-19L-2-6ZM2 0L8-17L3-6Z"/></g>
+<g id="side">
+<path d="M87 141Q3 129 19 51Q22 38 29 28" fill="none" stroke="url(#l)" stroke-width="2"/>
+<use href="#pair" transform="translate(68 137) rotate(-63)"/><use href="#pair" transform="translate(54 132) rotate(-53)"/><use href="#pair" transform="translate(39 122) rotate(-39)"/><use href="#pair" transform="translate(28 108) rotate(-27)"/><use href="#pair" transform="translate(21 91) rotate(-11)"/><use href="#pair" transform="translate(18 74) rotate(5) scale(.93)"/><use href="#pair" transform="translate(19 58) rotate(19) scale(.8)"/><use href="#pair" transform="translate(24 43) rotate(27) scale(.69)"/>
+<path d="M26 34Q28 22 42 17Q35 29 26 34" fill="url(#l)"/>
+</g></defs>
+<use href="#side"/><use href="#side" transform="translate(160) scale(-1 1)"/>
+<path d="M80 127L83 135L95 137L83 139L80 147L77 139L65 137L77 135Z" fill="url(#l)" stroke="#ffeda4"/></svg>

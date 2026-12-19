@@ -19,7 +19,7 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
  const panel=byId('cardModalContent'),y=panel.querySelector('.folio-scroll')?.scrollTop||0
  panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <div class="sample">${heroScene(c)}<b>${c.name} · ${c.rank}</b></div>
- <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button aria-pressed="${id===x.id}" class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'♥ ':''}${x.name} · ${x.rank}</b></button>`).join('')}</div></div>
+ <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button aria-pressed="${id===x.id}" class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'<i class="favoriteSeal" aria-label="В лобби">'+ico('heart',14)+'</i>':''}${x.name} · ${x.rank}</b></button>`).join('')}</div></div>
  <div class="actions"><button class="btn" onclick="openCardModal('${id}')">Карта 3D</button>
  ${state.owned[id]?`<button class="btn btn-primary" onclick="chooseHero('${id}')">Выбрать</button>`:`<button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs')">К призыву</button>`}</div>`
  byId('cardModal').classList.add('open')
