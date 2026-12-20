@@ -5674,15 +5674,12 @@ html[data-tone] body #view-weapons{
 body #view-weapons>h2{display:flex;align-items:center;justify-content:center;gap:12px;background:none;margin:0 auto;padding:10px 0;text-shadow:0 2px 6px #03031c}
 #view-weapons>h2:before,#view-weapons>h2:after{content:"✦";color:#ffdc91;font-size:.55em}
 #armory,.atelierRoom{container-type:inline-size;color:#ffefcf;font:600 16px/1.12 var(--royal)}
-#armory{padding:10px 0 calc(82px + var(--safe,0px))}
+#armory{padding:0}
 #armory button,.atelierRoom button,.stockTabs button{color:inherit;font:inherit;cursor:pointer}
-.relicTools{display:grid;grid-template-columns:auto 1fr 1.28fr 1.04fr;align-items:center;gap:2%;margin:0 1% 10px;font-size:clamp(14px,4.6cqw,20px)}
+.relicTools{display:grid;grid-template-columns:auto 1fr 1.28fr;align-items:center;gap:2%;margin:0 1% 10px;font-size:clamp(14px,4.6cqw,20px)}
 .relicTools select,.relicTools button,.stockTabs button,.changeGear button{border:1px solid #d5af75;background:linear-gradient(#182040,#090f26);border-radius:8px;min-width:0;height:40px;color:inherit;font:inherit;padding:0 5px}
-.relicTools button{display:flex;align-items:center;justify-content:center;gap:3px;color:#ffe1a0;box-shadow:inset 0 0 0 2px #151931,inset 0 0 0 3px #ab865978}
 .relicTools select option{background:#121730}
-#showcase{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
-#showcase::-webkit-scrollbar{display:none}
-#armory .ownedRelic{scroll-snap-align:start;flex:0 0 100%;min-width:0;display:grid;grid-template-columns:42% 58%;align-items:center;padding:0;min-height:36cqw;border:2px solid #edc786;border-radius:14px;background:radial-gradient(ellipse at 18% 70%,#6027627d,transparent 55%),linear-gradient(110deg,#090f25ba,#100d29ee),url(../art/hall/sky.webp) center/cover;box-shadow:inset 0 0 0 2px #30213b,inset 0 0 0 3px #bf9769,inset 0 0 22px #9951df6b}
+#armory .ownedRelic{width:100%;min-width:0;display:grid;grid-template-columns:42% 58%;align-items:center;padding:0;min-height:36cqw;border:2px solid #edc786;border-radius:14px;background:radial-gradient(ellipse at 18% 70%,#6027627d,transparent 55%),linear-gradient(110deg,#090f25ba,#100d29ee),url(../art/hall/sky.webp) center/cover;box-shadow:inset 0 0 0 2px #30213b,inset 0 0 0 3px #bf9769,inset 0 0 22px #9951df6b}
 .showArt,.orbitBlade,.relicArt,.stockArt{mix-blend-mode:screen;display:block;margin:auto}
 .showArt{height:34cqw;width:100%;mask-image:radial-gradient(ellipse,#000 50%,transparent 74%)}
 .showCopy{display:grid;text-align:left;padding:2.5cqw 4cqw;border-left:1px solid #d2a86491;gap:1.6cqw}
@@ -5695,12 +5692,10 @@ body #view-weapons>h2{display:flex;align-items:center;justify-content:center;gap
 .relicInfo b{border:1px solid #c5b6ab;box-shadow:inset 0 0 5px #fff3;border-radius:4px 4px 9px 9px;padding:.18em .42em;color:#ffefce;background:#182035}
 .facetGem{width:1.38em;aspect-ratio:1;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid #ffe2a5;background:radial-gradient(#242044,#070919 70%);box-shadow:0 1px 3px #000b,inset 0 0 3px #edc786}
 .facetGem svg{display:block;width:75%;height:75%;filter:drop-shadow(0 0 3px var(--shineGem))}
-.showPages{display:flex;align-items:center;justify-content:center;gap:6px;color:#fadca9}
-.showPages button{min-width:44px;height:36px;border:0;background:none;font-size:24px!important}
 .goldRule,#armory h3.goldRule{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin:10px 3%;font:600 clamp(18px,5.5cqw,26px)/1.1 var(--royal);color:#ffe6b7}
 .goldRule:before,.goldRule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#edc385)}
 .goldRule:after{transform:rotate(180deg)}
-.relicGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw}
+.relicGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw}
 #armory .relicCard{--ore:#b7cde1;position:relative;isolation:isolate;aspect-ratio: .83;padding:0;border:1px solid var(--ore);border-radius:10px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ore) 21%,#080d27),#080920 80%);box-shadow:inset 0 0 0 2px #100f25,inset 0 0 0 3px color-mix(in srgb,var(--ore) 55%,#11122a);font-size:clamp(13px,4.4cqw,20px)}
 #armory .ore2{--ore:#74bfff}
 #armory .ore3{--ore:#ffbe61}
@@ -5782,10 +5777,8 @@ body.tab-weapons .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);h
 .tab-weapons #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
 #view-weapons.active{min-width:0;min-height:0;gap:4px;padding-top:0}
 #view-weapons.active>:not(#armory){flex:none}
-#view-weapons #armory{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:18px}
-#armory #showcase{overflow-y:hidden;touch-action:pan-x pan-y pinch-zoom}
+#view-weapons #armory{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#bca16b #10172c;padding-bottom:18px}
 #armory .weaponView,#armory .wearer img{pointer-events:none;-webkit-user-drag:none}
-#armory .showPages button{font-size:28px!important;line-height:1;height:44px}
 @media(max-height:700px){body.tab-weapons #view-weapons>h2{display:none}}
 #cheatModalContent{max-height:calc(var(--screen) - var(--top) - var(--safe) - 24px);overscroll-behavior:contain}
 #cheatModalContent>*{flex:none}
@@ -5798,7 +5791,7 @@ body.tab-weapons .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);h
 .testProgress select{flex:3;width:0}
 .testProgress button:hover,.testProgress button:active{color:#21132c;background:var(--metalwash)}
 .testRow button:nth-child(2){flex:1.55}
-#armory .gearEntry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:10px;min-height:44px;background:linear-gradient(95deg,#0d1127,#30234c,#0d1127);border:1px solid #d4ae76;border-radius:8px;color:#ffe4af;font:600 clamp(18px,5.6cqw,24px) var(--royal)}
+#armory .gearEntry{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:10px;min-height:44px;background:linear-gradient(95deg,#0d1127,#30234c,#0d1127);border:1px solid #d4ae76;border-radius:8px;color:#ffe4af;font:600 clamp(18px,5.6cqw,24px) var(--royal)}
 .gearEntry .nav-gold,.armSlot .nav-gold{width:24px;height:24px}
 .gearEntry span{font-size:25px;line-height:1}
 .armSlot small{display:block;color:#ffdd9e;font:500 13px var(--ledger)}
@@ -5817,3 +5810,40 @@ html[data-tone] body #battleSubContent .bt-shop-hero .bt-shop-scene{
 #battleSubContent .bt-shop-hero .weaponShopScene{background-image:url(../art/armory-shop.webp)}
 #view-battle .bt-shop .bt-shop-copy{top:auto;bottom:6%;left:2%;width:48%;transform:none}
 #view-battle .bt-shop .bt-shop-copy h2{margin:0;padding:2cqw 0;font:600 clamp(15px,5.1cqw,26px)/1.2 var(--royal);white-space:nowrap}
+
+/* Arena previews use one level label across the base of each portrait. */
+#battleSubContent .bt-arena .bt-opp{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center}
+#battleSubContent .bt-opp .bt-opp-card{width:clamp(46px,15vw,66px);text-align:center}
+.bt-opp-card .rivalName{display:block;font:600 clamp(11px,3vw,13px)/1.2 var(--royal);color:#fff1cd;overflow-wrap:anywhere;margin-top:3px}
+#battleSubContent .bt-opp-card :is(.arcStars,.elementSeal,.cardTitle){display:none}
+#battleSubContent .bt-opp-card .lvSeal{inset:50% 0 auto;width:100%;height:16px;aspect-ratio:auto;background:#0d1026;border:1px solid #c7a466;border-radius:6px;box-shadow:none}
+#battleSubContent .bt-opp-card .lvText{font:600 11px/1 system-ui;letter-spacing:normal}
+#battleSubContent .bt-opp .bt-rewards{grid-column:1;grid-row:2;min-width:0}
+#battleSubContent .bt-opp .bt-reward-row{flex-wrap:wrap}
+#battleSubContent .bt-arena .bt-opp button.bt-cta{grid-column:2;grid-row:2;min-height:44px;width:100%;border-radius:0}
+html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:enabled{background:url(../art/royal/action.svg) center/100% 100% no-repeat,linear-gradient(105deg,#d5a354,#fff2ba,#dfaf65)!important;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)!important;color:#301907!important;box-shadow:none!important}
+html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{opacity:.6;border-radius:8px}
+#battleSubContent :is(.bt-shop-list,.stockRow) button.bt-buy :is(small,span){
+ font:500 14px/1.25 system-ui,sans-serif;font-synthesis:none;text-decoration:none;text-shadow:none;-webkit-text-stroke:0;letter-spacing:normal;font-variant-numeric:tabular-nums
+}
+#battleSubContent :is(.bt-shop-list,.stockRow) button.bt-buy small{font-size:12px}
+
+.armFocus{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#0e132b,#121832);box-shadow:0 4px 8px #06091b66}
+.armTabs{display:grid;grid-template-columns:.7fr 1fr 1.2fr 1.45fr;padding:5px 0;border-bottom:1px solid #bf986799}
+#armory .armTabs button{background:none;border:none;padding:0;min-height:40px;color:#d9d4e4;font-size:clamp(12px,4cqw,18px)}
+#armory .armTabs button[aria-pressed=true]{color:#ffdc91;box-shadow:inset 0 -2px #ffd784;background:linear-gradient(transparent,#ae78343d)}
+.relicGrid{padding:10px 3px}
+#armory .relicCard{font-size:clamp(12px,3.55cqw,16px);aspect-ratio:.77}
+#armory .relicCard:before,#armory .relicCard:after{display:none}
+#armory .relicCard[aria-pressed=true]{border-color:#fff1b7;box-shadow:inset 0 0 0 2px #e6ac50,inset 0 0 15px #fbaa2d69,0 0 8px #ffbf4a92}
+.relicCard small{inset:auto 5% 5%;padding:1px 0;white-space:nowrap;font-size:clamp(10px,3.3cqw,14px)}
+.relicCard[data-arm] small{font:normal 3cqw/1.3 system-ui;color:#ffdc83;background:none;border:0}
+.relicCard .facetGem{height:1.38em}
+#armory .relicInfo>span:last-child{font-size:3.8cqw;white-space:nowrap}
+@media(max-height:700px){
+ #armory .ownedRelic{min-height:0;grid-template-columns:32% 68%}
+ #armory .showCopy{padding:5px 3cqw;gap:3px}
+ #armory .showArt{height:25cqw}
+ #armory .wearer img.portrait{width:7cqw;height:7cqw}
+}
+@media(max-height:480px){.armFocus{position:relative}}

@@ -83,12 +83,10 @@
       if(all)for(const w of arsenal){grantArm(w);bag(w).duplicates+=11}
       else grantArm(pick)
       armRank=armEl=''
+      armState='all'
+      selectedArm=pick.id
       hideModal('cheatModal')
       switchTab('weapons')
-      const rail=byId('showcase')
-      const index=Array.from(rail.children).findIndex(item=>item.dataset.weapon===pick.id)
-      rail.scrollLeft=Math.max(0,index)*rail.clientWidth
-      syncShowcase()
       byId('armory').scrollTop=0
       showToast(all?'Выдан весь арсенал и дубли':pick.name+(duplicate?' · +1 дубль':' · получено'))
     }
