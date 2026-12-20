@@ -15,7 +15,7 @@ body #view-weapons>h2{display:flex;align-items:center;justify-content:center;gap
 #showcase::-webkit-scrollbar{display:none}
 #armory .ownedRelic{scroll-snap-align:start;flex:0 0 100%;min-width:0;display:grid;grid-template-columns:42% 58%;align-items:center;padding:0;min-height:36cqw;border:2px solid #edc786;border-radius:14px;background:radial-gradient(ellipse at 18% 70%,#6027627d,transparent 55%),linear-gradient(110deg,#090f25ba,#100d29ee),url(../art/hall/sky.webp) center/cover;box-shadow:inset 0 0 0 2px #30213b,inset 0 0 0 3px #bf9769,inset 0 0 22px #9951df6b}
 .showArt,.orbitBlade,.relicArt,.stockArt{mix-blend-mode:screen;display:block;margin:auto}
-.showArt{height:34cqw;width:100%}
+.showArt{height:34cqw;width:100%;mask-image:radial-gradient(ellipse,#000 50%,transparent 74%)}
 .showCopy{display:grid;text-align:left;padding:2.5cqw 4cqw;border-left:1px solid #d2a86491;gap:1.6cqw}
 .showCopy strong{font:600 clamp(17px,5.4cqw,26px)/1 var(--royal);text-wrap:balance}
 .wearer,.relicInfo{display:flex;align-items:center;gap:2cqw;font-size:clamp(14px,4.6cqw,22px)}
@@ -38,7 +38,7 @@ body #view-weapons>h2{display:flex;align-items:center;justify-content:center;gap
 #armory .ore4{--ore:#cf91ff}
 .relicCard:before,.relicCard:after{content:"";position:absolute;bottom:5%;left:3%;width:1.65cqw;height:1.65cqw;transform:rotate(45deg);background:linear-gradient(135deg,#fff,var(--ore) 46%,#230c41);border:1px solid #ffe4aa}
 .relicCard:after{right:3%;left:auto}
-.relicArt{position:absolute;inset:9% 5% 15%;width:90%;height:76%}
+.relicArt{position:absolute;inset:14% 5% 15%;width:90%;height:71%;mask-image:radial-gradient(ellipse,#000 55%,transparent 77%)}
 .relicCard b,.relicCard .facetGem,.relicCard small{position:absolute;z-index:1;top:5%;right:5%}
 .relicCard b,.relicCard small{background:#0b0b20eb;border:1px solid var(--ore);padding:1px 4px;left:5%;right:auto;border-radius:4px 4px 8px 4px;font-weight:600}
 .relicCard small{inset:auto 13% 4%;font:600 .83em/1.15 var(--ledger);color:#ffebbe;border-radius:12px;border-color:color-mix(in srgb,var(--ore) 60%,transparent)}
@@ -46,7 +46,7 @@ body #view-weapons>h2{display:flex;align-items:center;justify-content:center;gap
 #ledgerBox:has(.atelierRoom){background:#080d23;padding:0 10px 6px;width:min(98vw,470px);border-radius:14px}
 #ledgerBox:has(.atelierRoom) header{margin:0 -10px;padding:5px 8px 5px 48px;background:linear-gradient(90deg,#090f26,#191c39,#090f26);font-size:clamp(22px,6.6vw,32px)}
 .atelierScene{position:relative;isolation:isolate;margin:0 -10px;overflow:hidden;height:79cqw;background:url(../art/palace.webp) center 20%/cover}
-.atelierScene img.illustration{position:absolute;top:36%;left:var(--art-left);width:var(--art-size);height:auto;max-width:none;transform:translateY(var(--eye));mask-image:linear-gradient(90deg,transparent,#000 24%);z-index:0}
+.atelierScene img.illustration{position:absolute;top:36%;left:var(--art-left);width:var(--art-size);height:auto;max-width:none;transform:translateY(var(--eye));mask-image:linear-gradient(90deg,transparent,#000 32%);z-index:0}
 .atelierScene:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 74%,#080d23),linear-gradient(90deg,#080821e0,#100d36a6 30%,transparent 58%);pointer-events:none}
 .atelierRoom .orbitArm{position:absolute;z-index:1;bottom:2%;left:2%;width:43%;padding:0;display:grid;justify-items:center;border:0;background:none;font-size:clamp(13px,4.35cqw,20px)}
 .orbitRing{position:relative;display:grid;place-items:center;width:93%;aspect-ratio:1;border:1px solid #ffdc91;box-shadow:0 0 14px #f7a03769,inset 0 0 12px #fb995232;border-radius:50%;outline:1px solid #ecb66382;outline-offset:4px;background:radial-gradient(#382452bb,#07091dcc)}
@@ -74,6 +74,9 @@ body #view-weapons>h2{display:flex;align-items:center;justify-content:center;gap
  .atelierStats .nav-gold{height:24px}
  .atelierRoom .changeGear{margin-top:5px}
  .atelierRoom .detach{height:38px}
+ .atelierScene{height:71cqw}
+ .atelierStats{padding:6px 1%}
+ .atelierStats .bond{margin-top:4px;padding-top:4px}
 }
 /* Two shop sections share one battle tab and its existing purchase rules. */
 .stockTabs{margin:8px 3%;color:#ffeac4}
