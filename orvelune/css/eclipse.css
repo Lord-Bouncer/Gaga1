@@ -10,9 +10,6 @@ body .fcard.collectible[class*="r-"] .print{border-radius:0;clip-path:none;mask:
 .r-SS{--opening:url(../art/frames/SS.png)}
 .r-SSS{--opening:url(../art/frames/SSS.png)}
 .r-UR{--opening:url(../art/frames/UR.png)}
-body .fcard.collectible .cardPlinth{inset-inline:4%;bottom:4%}
-body .cardPlinth .lvSeal{font-size:6.7cqw}
-body .cardPlinth .cardTitle{font-size:min(var(--label),11.4cqw)}
 /* Player and awards */
 .hallHead{flex:none;position:relative;z-index:2;text-align:center;background:linear-gradient(90deg,#0b102b,#22274a,#0b102b);box-shadow:0 1px #b9925575;isolation:isolate}
 .personalHead{margin-inline:-12px;color:#edce8f}
@@ -208,13 +205,6 @@ html[data-tone] body #rouletteModal .roulette-wheel,#rouletteModal .roulette-hub
 #muster footer{border-top:1px solid #e3c18a88;padding:5px 4px 0}
 @media(max-height:660px){#muster .raidSquad{width:51dvh}#muster{gap:2px}#muster .scout{line-height:1.1}}
 
-body .cardPlinth .lvSeal .lvText{inset:0;display:grid;place-items:center;font:650 8.7cqw/1 var(--ledger);letter-spacing:-.4cqw;font-variant-numeric:lining-nums;color:#fff4cc}
-body .cardPlinth .lvSeal:not(.expanded) .arcStars{top:0;left:50%;transform:translate(-50%,-34%);font:700 6.7cqw/1.1 Georgia,serif;background:#180e24;border:.5cqw solid #ecc888;border-radius:4cqw;padding:0 1.4cqw}
-body .cardPlinth .elementSeal svg{filter:drop-shadow(0 .55cqw .4cqw #090612) drop-shadow(0 0 1.1cqw var(--element))}
-body .collectible .cardPlinth .cardTitle{font-family:Royal,Georgia,serif;font-weight:600;line-height:1.28;letter-spacing:.08cqw;padding:0 .45cqw;color:#ffefbf;text-shadow:none;filter:drop-shadow(0 .52cqw .38cqw #080313)}
-@supports (background-clip:text){
- body .collectible .cardPlinth .cardTitle{background:linear-gradient(#fff9ce 18%,#fffdf3 40%,var(--metal) 75%,#ffe8ae);background-clip:text;color:transparent}
-}
 
 #guildScroll[data-page=top] .hallActions button{min-height:37px;font-size:16px}
 .leagueHead{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:linear-gradient(100deg,#322447ee,#141831db);border-block:1px solid #e6ba7766;text-align:right;font-size:12px}
