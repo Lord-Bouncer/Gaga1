@@ -138,3 +138,13 @@ body.tab-weapons .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);h
 .heroSwitch button{width:40px;height:42px;border:1px solid #c2976866;border-radius:50%;font-size:29px!important;line-height:1!important}
 .emptyOrbit{font-size:2.4em;color:#ffdc91}
 .emptyOrbit:before,.emptyOrbit:after{font-size:16px}
+
+/* The title ribbon supplies its own contrast. Keep both illustrations unobscured. */
+#battleSubContent .bt-shop .bt-shop-hero{height:auto;aspect-ratio:5/2;container-type:inline-size}
+html[data-tone] body #battleSubContent .bt-shop-hero .bt-shop-scene{
+ background-position:center;
+ filter:brightness(clamp(.65,calc(var(--brightness, .8) * 1.25),1.12)) saturate(calc(var(--saturation, .87) * 1.15))
+}
+#battleSubContent .bt-shop-hero .weaponShopScene{background-image:url(../art/armory-shop.webp)}
+#view-battle .bt-shop .bt-shop-copy{top:auto;bottom:6%;left:2%;width:48%;transform:none}
+#view-battle .bt-shop .bt-shop-copy h2{margin:0;padding:2cqw 0;font:600 clamp(15px,5.1cqw,26px)/1.2 var(--royal);white-space:nowrap}
