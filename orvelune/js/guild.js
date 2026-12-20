@@ -431,7 +431,7 @@ function raidPage(g,i,damage){
  <p>Твой урон <b>${formatNum(g.members[0].today)}</b></p>
  <p>Урон гильдии <b>${formatNum(damage)} · №${rankings(g).findIndex(x=>x.mine)+1}</b></p>
  <p>Осталось попыток <b>${2-s.attempts} / 2</b></p>
- ${act(ico('swords',18)+' Собрать отряд','raidPick()',canFight,true)}</div>
+ ${act(navigationEmblem('battle')+' Собрать отряд','raidPick()',canFight,true)}</div>
  <small>${canFight?'Бонус рейда +'+g.lvl+'%':s.attempts===2?'Попытки восстановятся в 00:00 UTC':'Нужны три героини'} · ${['Обычный','Героический','Астральный'][g.category]}</small>
  <div class="hallActions">${hallLink('top','Топ гильдий')+hallLink('personal','Личный топ')}</div>`
 }
