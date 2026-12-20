@@ -14,6 +14,7 @@
 <path d="M52 84Q75 81 94 60Q86 78 65 86L45 104Z M170 84Q147 81 128 60Q136 78 157 86L177 104Z" fill="url(#metal)"/>
 <use xlink:href="#j" transform="translate(111 54) scale(.8)"/>
 <path d="M111 45L116 54 111 62 106 54Z" fill="#1254bd"/><path d="M111 45L111 54 106 54Z" fill="#fff5c9"/></g></defs>
+<g transform="translate(1 0)"><g filter="url(#sh)" transform="translate(0 6)" fill="#090413"><use xlink:href="#bar"/><circle cx="111" cy="123" r="73"/></g>
 <use xlink:href="#bar" fill="url(#ink)" stroke="url(#gold)" stroke-width="3"/>
 <use xlink:href="#fin" fill="url(#gold)"/><use xlink:href="#fin" transform="translate(0 246) scale(1 -1)" fill="url(#gold)"/>
 <path d="M165 78H559Q574 98 588 101L609 123 588 145Q574 148 559 168H165" fill="none" stroke="#bd9156" opacity=".72"/>
