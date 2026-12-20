@@ -182,7 +182,7 @@
                     <span class="bt-chip" title="Сила ${formatNum(o.totalPow)}">${ico('swords', 11)} ${formatCompact(o.totalPow)}</span>
                   </div>
                 </div>
-                <div class="bt-opp-squad" aria-label="Отряд соперника">${o.squad.map(u => `<div class="bt-opp-card">${renderEnemyUnitCard(u)}</div>`).join('')}</div>
+                <div class="bt-opp-squad" aria-label="Отряд соперника">${o.squad.map(u => `<div class="bt-opp-card">${renderEnemyUnitCard(u)}<span class="rivalName">${u.card.name}</span></div>`).join('')}</div>
               </div>
               <div class="bt-opp-bottom">
                 <div class="bt-rewards">
