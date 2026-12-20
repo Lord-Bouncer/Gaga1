@@ -66,13 +66,12 @@
         { id: 'inventory', icon: 'cards', label: 'Карты' },
         { id:'packs', icon:'spark', label:'Призыв' },
         { id: 'battle', icon: 'swords', label: 'Бой' },
-        { id: 'guild', icon: 'shield', label: 'Гильдия', dot: true }
+        { id: 'guild', icon: 'shield', label: 'Гильдия' }
       ];
       document.getElementById('bottomNav').innerHTML = navItems.map(n => `
         <button class="nav-btn ${n.id === 'packs' ? 'active' : ''}" data-tab="${n.id}" onclick="navTo('${n.id}')">
           ${navigationEmblem(n.id)}
           <span>${n.label}</span>
-          ${n.dot ? '<span class="dot-badge" id="guildNavDot" style="top:5px;right:14px;"></span>' : ''}
         </button>`).join('');
 
       document.getElementById('profileSubTabs').innerHTML = `

@@ -15,7 +15,7 @@ function levelSeal(lvl,stars,large){
    const angle=(i-2)*32*Math.PI/180
    return `<i class="${i<stars?'lit':''}" style="left:${50+37*Math.sin(angle)}%;top:${50-37*Math.cos(angle)}%">${i<stars?'★':'☆'}</i>`
  }).join(''):'★'+stars
- return `<span class="lvSeal ${large?'expanded':''}" aria-label="${stars} из 5 звёзд, уровень ${lvl}"><span class="arcStars">${progress}</span><span class="lvText">Ур. ${lvl}</span></span>`
+ return `<span class="lvSeal ${large?'expanded':''}" aria-label="${stars} из 5 звёзд, уровень ${lvl}"><span class="arcStars">${progress}</span><span class="lvText">${lvl}</span></span>`
 }
 function renderFramedCard(card,opts={}){
  const rank=card.rank,el=ELEMENTS[card.element],count=state.owned[card.id]||0
@@ -27,7 +27,7 @@ function renderFramedCard(card,opts={}){
  <span class="print" style="--lift:${[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,6,8,6][card.art]}%;--bleed:url(${new URL(".",document.baseURI).href}art/dawn/${opts.size==="lg"?"":"s"}${card.art}.webp)">${renderCharacterArt(card,opts.size==='lg')}</span>
  <img class="rankFrame" alt="" src="art/frames/${rank}.webp">
  <span class="cardPlinth">
-  <span class="elementSeal" title="${el.name}">${ico(el.icon,16,el.color)}</span>
+  <span class="elementSeal" title="${el.name}">${cardGem(el)}</span>
   <span class="cardTitle" style="--label:${Math.min(12.4,88/card.name.length)}cqw">${card.name}</span>
   ${levelSeal(lvl,stars,opts.size==='lg')}
  </span>
@@ -99,3 +99,16 @@ function stat(icon,value){
 }
 
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${editions.map(([rank,,metal,jewel])=>`<linearGradient id="forge-${rank}" x1="0" x2="1" y1=".1" y2=".75">${[metal,'#fff9ce',jewel,metal,'#fffce2',jewel,metal].map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</defs></svg>`)
+
+// Facets and highlights share the same silhouette in every card size.
+const gemCut={
+ fire:['M15 1C25 7 19 13 24 15L26 10Q36 25 17 31Q0 30 4 15L8 19Q7 11 15 1Z','M16 12Q18 19 22 22Q23 27 16 30Q8 26 13 20Z'],
+ water:['M16 1C14 8 4 15 5 21A11 10 0 0 0 27 21C27 15 19 8 16 1Z','M16 6L9 21L16 28L13 20Z'],
+ nature:['M29 3C28 25 19 31 7 25C-1 9 15 8 29 3Z','M27 6L7 25L20 17L14 18Z'],
+ light:['M16 1L19 10L27 5L22 13L31 16L22 19L27 27L19 22L16 31L13 22L5 27L10 19L1 16L10 13L5 5L13 10Z','M16 6L21 16L16 26L11 16Z'],
+ dark:['M20 2C-4 0 -3 32 17 30Q27 29 30 19C18 27 7 10 20 2Z','M23 4L25 10L31 12L25 14L23 20L21 14L15 12L21 10Z']
+}
+function cardGem(el){
+ const [body,shine]=gemCut[el.id]
+ return `<svg viewBox="0 0 32 32" role="img" aria-label="${el.name}"><path fill="${el.color}" stroke="#fff1bc" stroke-width=".8" d="${body}"/><path fill="#fff9cd" d="${shine}"/></svg>`
+}

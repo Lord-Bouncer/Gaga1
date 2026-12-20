@@ -47,7 +47,7 @@
         starsSpent: 0,
         xp: 0,
         level: 1,
-        settings: { tone:0, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true, music:true, musicVolume:48 },
+        settings: { tone:0, vibration:true, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true, music:true, musicVolume:48 },
         owned: {},
         cardLevels: {},
         squadOrder: [],
@@ -106,6 +106,7 @@
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     function haptic(type = 'light') {
+      if (state.settings.vibration === false) return;
       try {
         if (!tg?.HapticFeedback) return;
         if (['success','warning','error'].includes(type)) tg.HapticFeedback.notificationOccurred(type);

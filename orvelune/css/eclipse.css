@@ -207,3 +207,39 @@ html[data-tone] body #rouletteModal .roulette-wheel,#rouletteModal .roulette-hub
 #ledgerBox #muster footer .btn.btn-primary{width:61%;margin:0;height:44px}
 #muster footer{border-top:1px solid #e3c18a88;padding:5px 4px 0}
 @media(max-height:660px){#muster .raidSquad{width:51dvh}#muster{gap:2px}#muster .scout{line-height:1.1}}
+
+body .cardPlinth .lvSeal .lvText{inset:0;display:grid;place-items:center;font:650 8.7cqw/1 var(--ledger);letter-spacing:-.4cqw;font-variant-numeric:lining-nums;color:#fff4cc}
+body .cardPlinth .lvSeal:not(.expanded) .arcStars{top:0;left:50%;transform:translate(-50%,-34%);font:700 6.7cqw/1.1 Georgia,serif;background:#180e24;border:.5cqw solid #ecc888;border-radius:4cqw;padding:0 1.4cqw}
+body .cardPlinth .elementSeal svg{filter:drop-shadow(0 .55cqw .4cqw #090612) drop-shadow(0 0 1.1cqw var(--element))}
+body .collectible .cardPlinth .cardTitle{font-family:Royal,Georgia,serif;font-weight:600;line-height:1.28;letter-spacing:.08cqw;padding:0 .45cqw;color:#ffefbf;text-shadow:none;filter:drop-shadow(0 .52cqw .38cqw #080313)}
+@supports (background-clip:text){
+ body .collectible .cardPlinth .cardTitle{background:linear-gradient(#fff9ce 18%,#fffdf3 40%,var(--metal) 75%,#ffe8ae);background-clip:text;color:transparent}
+}
+
+#guildScroll[data-page=top] .hallActions button{min-height:37px;font-size:16px}
+.leagueHead{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:linear-gradient(100deg,#322447ee,#141831db);border-block:1px solid #e6ba7766;text-align:right;font-size:12px}
+.leagueHead button{border:0;background:none;color:#fff4d9;text-align:left;font:inherit;padding:0}
+.leagueHead strong,.leagueHead time{display:block;color:#ffde9a;font-size:14px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:end;margin:10px auto}
+.podium article,.treasury,.leagueBody,.qualify{border:1px solid #cba57266;border-radius:6px 15px;background:linear-gradient(120deg,#1d2645f7,#0b1029f7)}
+.podium article{padding:7px 1px;color:#fff2cf;font:600 clamp(10px,2.95vw,14px) var(--ledger);background:radial-gradient(ellipse at top,#704927,#131a37 72%)}
+.podium .orderSeal{display:grid;margin:auto;width:min(14vw,68px)}
+.podium article:first-child{grid-column:2;grid-row:1;padding-top:12px;border-color:#ffc568}
+.podium article:first-child .orderSeal{width:min(17vw,80px)}
+.podium article:nth-child(2){grid-column:1;grid-row:1;background:radial-gradient(ellipse at top,#4d6482,#121832 72%)}
+.podium strong,.podium b{display:block;font:600 clamp(14px,4vw,18px)/1.07 var(--royal);overflow-wrap:anywhere}
+.podium strong{min-height:2.2em;margin:4px auto;color:#fff9ed}
+#guildScroll .leagueMine{box-shadow:inset 0 0 0 1px #ffda87,inset 0 0 22px #ffc14e44;background-color:#50362f}
+.leagueBody .hallRow{padding:5px;grid-template-columns:22px 33px minmax(0,1fr) auto}
+.leagueBody .orderSeal{width:33px}
+.treasury>*,.qualify{padding:9px 3px}
+.treasury>*{display:grid;grid-template-columns:19% 33% 26% 22%;align-items:center;font-size:clamp(12px,3.55vw,16px);border-bottom:1px solid #dfbf7744}
+.treasury span{display:flex;gap:4px;align-items:center;justify-content:center}
+.treasury header,.qualify strong,.treasury b{color:#ffdc91}
+.treasury .insignia{width:23px;margin:0}
+.treasury .wrapper{width:22px;height:34px}
+.qualify{margin-top:12px;font-size:14px}
+.qualify progress{width:28%;accent-color:#e8bc78}
+html,body{overscroll-behavior-y:none}
+#guildScroll #hallRows{overflow:visible;max-height:none}
+#guildScroll{overscroll-behavior-y:none}

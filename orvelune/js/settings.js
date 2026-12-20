@@ -12,6 +12,7 @@
         <label class="switch"><input type="checkbox" aria-label="Музыка" ${state.settings.music?'checked':''} onchange="toggleSetting('music',this.checked)"><span class="slider"></span></label></div>
         ${comfortPanel()}
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+          <div class="setting-row">Вибрация<label class="switch"><input aria-label="Вибрация" type="checkbox" ${state.settings.vibration!==false?'checked':''} onchange="toggleSetting('vibration',this.checked)"><span class="slider"></span></label></div>
           <div class="setting-row">Лёгкая графика<label class="switch"><input type="checkbox" ${state.settings.light?'checked':''} onchange="toggleSetting('light',this.checked)"><span class="slider"></span></label></div>
           <div class="setting-row">
             <div><div style="font-size:12.5px;font-weight:800;">Анимация открытия паков</div><div style="font-size:10.5px;color:var(--text-dim);">Отключи для мгновенного дропа</div></div>

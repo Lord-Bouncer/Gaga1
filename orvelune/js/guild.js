@@ -67,11 +67,12 @@ function settleHouse(g,day,weekly){
  const rank=rankings(g,weekly,day).findIndex(m=>m.mine)+1,me=g.members[0]
  if(weekly?me.days<3:!me.today)return
  const group=rank===1?0:rank<=3?1:rank<=10?2:3
- if(!weekly)mailReward('day'+day,[2000,1500,1000,500][group],[3,2,1,0][group])
+ const {coins,shards,pack}=guildPrize(group,weekly)
+ if(!weekly)mailReward('day'+day,coins,shards)
  else{
   const mine=g.members.filter(m=>m.week>me.week||m.week===me.week&&m.id<me.id).length+1
   const p=mine===1?0:mine<=3?1:mine<=10?2:3
-  mailReward('week'+weekOf(day),[10000,6000,3000,1500][group],[20,15,10,5][group],['S','A','C',null][group])
+  mailReward('week'+weekOf(day),coins,shards,pack)
   mailReward('personal'+weekOf(day),0,(rank<=3?[0,50,10,5]:[25,15,5,3])[p],null,'w4_astral',rank<=3&&!p)
   if(rank===1)order().badges.champion=1
  }
@@ -354,9 +355,6 @@ function growth(g,s,me){
  }).join('')}</div>`
 }
 
-function guildBadge(){
- return order().mail.length||guild()&&(order().attempts<2||!order().tasks.donate)
-}
 // Guild navigation is transient. Earnings, attempts and roster belong to GuildService.
 let guildPage='home',guildPeriod=false,memberSort='score',guildRewards=false
 const guildTitles={home:'Гильдия',members:'Состав',manage:'Совет',quests:'Развитие',raid:'Рейд гильдии',top:'Топ гильдий',personal:'Личный топ и награда'}
@@ -402,8 +400,8 @@ function raidGauge(dmg,compact=false){
 function hallRow(row,k,personal=false,home=false){
  const m=row.m
  const portrait=m?(m.id?renderCharacterArt(CARDS_DB[m.art]):accountPortrait()):crest(row.mine?guild().crest:row.i%6,row.mine?guild().lvl:row.i+1)
- const note=m?titlesG[m.role]:row.mine?'Твоя гильдия':'Урон гильдии'
- return `<div class="hallRow ${home&&!row.value?"void":""} ${row.mine?'ourRow':''}"><b class="placeNum">${home&&!row.value?'–':k+1}</b>${portrait}<div><strong>${safeText(row.name)}</strong><small>${note}</small></div><b>${home?ico('swords',14):''}${formatNum(row.value)}${home?'':'<small>урон</small>'}</b>${personal?armArt(armBy('w4_astral')):''}</div>`
+ const note=m?titlesG[m.role]:row.mine?'Твоя гильдия':''
+ return `<div class="hallRow ${home&&!row.value?"void":""} ${row.mine?'ourRow leagueMine':''}"><b class="placeNum">${home&&!row.value?'–':k+1}</b>${portrait}<div><strong>${safeText(row.name)}</strong>${note?'<small>'+note+'</small>':''}</div><b>${home?ico('swords',14):''}${formatNum(row.value)}${personal?'<small>урон</small>':''}</b>${personal?armArt(armBy('w4_astral')):''}</div>`
 }
 function hallMembers(g,key){
  return [...g.members].sort((a,b)=>b[key]-a[key]||a.id-b.id).map(m=>({m,name:memberName(m),mine:!m.id,value:m[key]}))
@@ -438,9 +436,24 @@ function raidPage(g,i,damage){
  <div class="hallActions">${hallLink('top','Топ гильдий')+hallLink('personal','Личный топ')}</div>`
 }
 const guildRanges=['1','2–3','4–10','11+']
-function prizeText(k,weekly){
- const pack=weekly?['S','A','C',null][k]:null
- return formatNum((weekly?[10000,6000,3000,1500]:[2000,1500,1000,500])[k])+' мон. · '+(weekly?[20,15,10,5]:[3,2,1,0])[k]+' оск.'+(pack?' · Пак '+pack:'')
+function guildPrize(k,week){
+ return {coins:(week?[10000,6000,3000,1500]:[2000,1500,1000,500])[k],shards:(week?[20,15,10,5]:[3,2,1,0])[k],pack:week?['S','A','C',null][k]:null}
+}
+function guildBoard(list,place,week,me){
+ const tier=place===1?0:place<=3?1:place<=10?2:3
+ const ready=week?me.days>=3:me.today>0
+ const banner=`<section class="leagueHead"><button onclick="byId('guildScroll').querySelector('.leagueMine')?.scrollIntoView({block:'center'})"><strong>Твоя гильдия · №${place} ↓</strong>${formatNum(list[place-1].value)} урона</button><div>До итогов<time id="${week?'weekClock':'guildClock'}"></time></div></section>
+ <div class="hallActions">${['Рейтинг','Награды'].map((t,j)=>`<button aria-pressed="${guildRewards===!!j}" onclick="guildRewards=${!!j};paintGuild()">${t}</button>`).join('')}</div>`
+ if(guildRewards)return banner+`<section class="treasury"><header><span>Место</span><span>Монеты</span><span>Осколки</span><span>Пак</span></header>
+ ${guildRanges.map((range,k)=>{
+  const {coins,shards,pack}=guildPrize(k,week)
+  return `<div class="${k===tier?'leagueMine':''}"><b>${range}</b><span>${ico('coin',17)} ${formatNum(coins)}</span><span>${shards?achievementMedal(47)+' '+shards:'—'}</span><span>${pack?renderPackVisual({id:pack})+' '+pack:'—'}</span></div>`
+ }).join('')}</section>
+ <div class="qualify"><strong>${ready?'✓ Условия выполнены':week?'Участвуй в рейде в 3 разных дня':'Нанеси урон боссу сегодня'}</strong>
+ ${week?`<div>Дней участия <progress max="3" value="${Math.min(me.days,3)}"></progress> ${Math.min(me.days,3)}/3</div>`:''}
+ <small>Награда за итоговое место придёт в почту ${week?'в понедельник':'завтра'} в 00:00 UTC при выполнении условий.</small></div>`
+ return banner+`<div class="podium">${list.slice(0,3).map((r,k)=>`<article class="${r.mine?'leagueMine':''}">${crest(r.mine?guild().crest:r.i%6,r.mine?guild().lvl:r.i+1)}<b>№${k+1}</b><strong>${safeText(r.name)}</strong>${formatNum(r.value)}</article>`).join('')}</div>
+ <div class="leagueBody">${list.slice(3).map((r,k)=>hallRow(r,k+3)).join('')}</div>`
 }
 function personalRules(){
  sheet('Недельная награда',`<p>Наноси урон в три разных дня недели. Итоги в понедельник в 00:00 UTC. Место определяется по недельному урону внутри гильдии.</p>
@@ -451,15 +464,9 @@ function standingsPage(g,i,personal){
  const list=personal?hallMembers(g,week?'week':'today'):rankings(g,week)
  const place=list.findIndex(r=>r.mine)+1
  const period=`<div class="hallActions">${['День','Неделя'].map((t,j)=>`<button aria-pressed="${week===!!j}" onclick="guildUI(guildPage,${!!j})">${t}</button>`).join('')}</div>`
- const hero=personal?`<section class="prizeBlade">${armArt(w,'armLarge')}<div><h3>${w.name}</h3><small>IV · Любая героиня</small>Сила +${w.power} · Крит +${w.crit}%<small>Первое место недели в гильдии из топ-3</small></div></section><small>${bag(w).shards} / 100 осколков · Активность ${me.days} / 3 дн.</small>`:
- `<div class="bossStrip" style="${raidFocus(i)};--boss:url(${new URL(".",document.baseURI).href}art/raid/${i}.webp?v=38)">${week?'Недельный урон':raidNames[i]+' · Мировой босс'}</div>
- <div class="hallActions"><button aria-pressed="${!guildRewards}" onclick="guildRewards=false;paintGuild()">Рейтинг урона</button><button aria-pressed="${guildRewards}" onclick="guildRewards=true;paintGuild()">Награды</button></div>`
- const rewards=guildRewards&&!personal
- return period+hero+(rewards?`<div class="hallPanel">${guildRanges.map((r,k)=>`<p>Место ${r} · ${prizeText(k,week)}</p>`).join('')}<small>${week?'Участие в рейде в три разных дня недели':'Нанеси урон за сегодня'} · Выдача в почту</small></div>`:
- `<button class="myPlace" onclick="byId('hallRows').querySelector('.ourRow')?.scrollIntoView({block:'nearest'})">${personal?'Твоё место':'Твоя гильдия'} · №${place}　↓</button>
- <div id="hallRows">${list.map((r,k)=>hallRow(r,k,personal)).join('')}</div>`)+
- (personal?`<small>До итогов недели <time id="weekClock"></time></small>${order().mail.length?act('Забрать награды','mailView()',true,true):act('Условия награды','personalRules()',true,true)}`:
- `<div class="hallPanel"><strong>Награда за 1-е место</strong><small>${prizeText(0,week)}</small><time id="${week?'weekClock':'guildClock'}"></time></div>`)
+ if(!personal)return period+guildBoard(list,place,week,me)
+ const hero=`<section class="prizeBlade">${armArt(w,'armLarge')}<div><h3>${w.name}</h3><small>IV · Любая героиня</small>Сила +${w.power} · Крит +${w.crit}%<small>Первое место недели в гильдии из топ-3</small></div></section><small>${bag(w).shards} / 100 осколков · Активность ${me.days} / 3 дн.</small>`
+ return period+hero+`<button class="myPlace" onclick="byId('hallRows').querySelector('.ourRow')?.scrollIntoView({block:'nearest'})">Твоё место · №${place} ↓</button><div id="hallRows">${list.map((r,k)=>hallRow(r,k,true)).join('')}</div>`+`<small>До итогов недели <time id="weekClock"></time></small>${order().mail.length?act('Забрать награды','mailView()',true,true):act('Условия награды','personalRules()',true,true)}`
 }
 function paintGuild(){
  const root=byId('view-guild'),g=guild(),s=order(),i=s.day%5

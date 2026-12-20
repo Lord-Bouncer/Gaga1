@@ -59,7 +59,8 @@ body.tab-guild .app-shell{height:var(--screen);min-height:0;padding-bottom:var(-
 .raidScore time{display:inline-block;transform:translateY(-50%);background:#35245c;border:1px solid #d7bd85;border-radius:20px;padding:2px 18px;font-variant-numeric:tabular-nums}
 .raidScore p{margin:0 0 4px}
 .raidScore b{color:#ffdc95}
-#guildScroll .raidScore .btn{margin-bottom:-18px}
+#guildScroll .raidScore .btn{display:flex;position:relative;inset:auto;width:min(100%,290px);margin:10px auto 0;height:46px;font-size:clamp(16px,4.7vw,20px);padding:0 12px;justify-content:center;align-items:center}
+#guildScroll .raidScore{padding-bottom:12px;margin-bottom:10px}
 .bossStrip{height:clamp(70px,12dvh,111px);background:linear-gradient(transparent 55%,#080d28),var(--boss) center var(--strip)/cover;display:grid;align-items:end;font:600 18px var(--royal);text-shadow:0 1px 3px #000}
 .prizeBlade{text-align:left;justify-content:center;gap:14px;background:radial-gradient(at left,#524279,#11152d 66%)}
 .prizeBlade img{width:28%;height:clamp(98px,17dvh,149px);object-fit:contain}
