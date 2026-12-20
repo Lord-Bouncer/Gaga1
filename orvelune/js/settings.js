@@ -132,7 +132,8 @@ function comfortValue(key){
 function applyComfort(){
  const root=document.documentElement
  const night=!!state.settings.night
- root.dataset.tone=[1,2].includes(state.settings.tone)?state.settings.tone:0
+ const tone=String([1,2].includes(state.settings.tone)?state.settings.tone:0)
+ if(root.dataset.tone!==tone)root.dataset.tone=tone
  const brightness=comfortValue('brightness')/100*(night?.75:1)
  const saturation=comfortValue('saturation')/100*(night?.87:1)
  const shine=comfortValue('shine')/100*(night?.55:1)

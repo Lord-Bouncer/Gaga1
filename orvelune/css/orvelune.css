@@ -73,7 +73,6 @@ h2:before,h2:after{content:" ✦ ";font-size:17px;color:var(--gold);vertical-ali
 .favorite{padding:6px 16px}
 .idle-card,#stagePackName,.mini-pack-letter{display:none!important}
 #stageBox{padding:6px;gap:8px;background:transparent;border:0;box-shadow:none;backdrop-filter:none}
-#stageBox>.orn-c{display:none}
 #stageBox .pack-3d-wrap{height:clamp(155px,32dvh,350px);width:auto;aspect-ratio:.6;margin:4px auto;filter:drop-shadow(0 0 19px #b175ecaa)}
 .pack-foil,.wrapper{position:relative;width:100%;height:100%;display:block}
 .wrapper{background:url(../art/packs.webp) no-repeat;background-size:385% 342%;isolation:isolate;container-type:inline-size}

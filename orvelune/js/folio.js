@@ -72,7 +72,7 @@ function mountViewer(){
  wrap.querySelector('[data-flip]').onclick=()=>{angle+=180;draw()}
 }
 function openCardModal(id){
- const c=CARDS_DB.find(x=>x.id===id)
+ const c=heroBy(id)
  if(!c)return
  const qty=state.owned[id]||0, lvl=getCardLevel(id),r=RANKS[c.rank],el=ELEMENTS[c.element]
  const cost=trainingCost(c),{copiesNeeded,maxed}=getCardUpgradeCost(c)

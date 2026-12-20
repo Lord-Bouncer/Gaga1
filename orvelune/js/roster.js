@@ -30,6 +30,8 @@ const CARDS_DB = `Фрея|Капитан прилива|Человек|25
  const element='water light nature nature fire light water fire water fire dark light fire light nature fire water dark light nature light water fire nature light dark fire'.split(' ')[i]
  return {id:rank.toLowerCase()+(i%3+1),rank,name,role,age,race,element,title:role+' · '+race+' · '+age+' г.',art:i}
 })
+const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
+const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){
  if(!c)return relic("star")
  const focus=[64,55,54,34,81,63,59,48,65,56,60,55,46,55,57,38,51,46,60,54,51,52,68,56][c.art]??50
