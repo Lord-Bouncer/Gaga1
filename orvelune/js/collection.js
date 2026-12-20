@@ -169,6 +169,7 @@
           showToast(`[${d.card.rank}] ${d.card.name} ${d.isNew ? '(НОВАЯ)' : '(Дубль)'}`);
         } else showMultiOpenModal(pack, drops);
         renderActiveView();
+        if(toOpen===1&&drops[0].isNew)offerSouls([drops[0].card.id]);
         return;
       }
       playSingleOpenAnimation(pack, drops[0]);
@@ -212,7 +213,7 @@
         stage.innerHTML = `
           ${renderFramedCard(drop.card, { size: 'lg', forceUnlocked: true, holo: true })}
           <div style="font-size:12px;font-weight:900;color:${drop.isNew ? 'var(--emerald)' : 'var(--gold-bright)'};text-align:center;">
-            ${drop.isNew ? 'Новая героиня' : 'Дубль для улучшения'} • +${pack.xp} XP
+            ${drop.isNew ? 'Новая карта' : 'Дубль для улучшения'} • +${pack.xp} XP
           </div>`;
         stage.classList.add('show');
       }, 1020);
@@ -221,10 +222,14 @@
         ov.classList.remove('active', 'screen-shake');
         rays.className = 'opening-rays'; parts.innerHTML = '';
         isBusy = false; renderActiveView();
+        if(drop.isNew)offerSouls([drop.card.id]);
       }, tier === 'ur' ? 2850 : 2450);
     }
 
+    const pendingSoulDrops=[]
     function showMultiOpenModal(pack, drops) {
+      pendingSoulDrops.length=0
+      for(const d of drops)if(d.isNew&&soulForms.has(d.card.id))pendingSoulDrops.push(d.card.id)
       const grouped=new Map()
       for(const d of drops){
         if(!grouped.has(d.card.id))grouped.set(d.card.id,{...d,n:0})
@@ -306,7 +311,7 @@
           const cnt = state.owned[c.id] || 0;
           if (cnt <= 0 || (dupsOnly && cnt <= 1)) return false;
           if (drawerRankFilter !== 'ALL' && c.rank !== drawerRankFilter) return false;
-          if (q && !`${c.name} ${c.title}`.toLowerCase().includes(q)) return false;
+          if (q && !soulSearch(c).toLowerCase().includes(q)) return false;
           return true;
         }).sort((a, b) => RANKS[b.rank].order - RANKS[a.rank].order);
 
@@ -325,7 +330,7 @@
             </div>`;
         }).join('');
       } else {
-        const list = CARDS_DB.filter(c => RANKS[c.rank].order >= 2 && (drawerRankFilter === 'ALL' || c.rank === drawerRankFilter) && (!q || `${c.name} ${c.title}`.toLowerCase().includes(q)))
+        const list = CARDS_DB.filter(c => RANKS[c.rank].order >= 2 && (drawerRankFilter === 'ALL' || c.rank === drawerRankFilter) && (!q || soulSearch(c).toLowerCase().includes(q)))
           .sort((a, b) => RANKS[b.rank].order - RANKS[a.rank].order);
         grid.innerHTML = list.map(c => `
           <div class="drawer-card ${upgTargetId === c.id ? 'target-selected' : ''}" onclick="selectUpgTarget('${c.id}')">
@@ -428,6 +433,7 @@
 
       setTimeout(() => {
         clearInterval(tickInt);
+        const firstWin=isWin&&!state.owned[targetCard.id]
         if (isWin) {
           state.owned[targetCard.id] = (state.owned[targetCard.id] || 0) + 1;
           state.stats.upgWins += 1;
@@ -442,6 +448,7 @@
         }
         upgSelectedInputs = []; document.getElementById('upgCoinSlider').value = 0;
         isBusy = false; saveState(); updateUpgraderUI(); renderTopbarAndIdle();
+        if(firstWin)offerSouls([targetCard.id]);
       }, 3550);
     }
 
@@ -547,7 +554,7 @@
         (albumFilter==='all'||(albumFilter==='owned')===!!state.owned[c.id]) &&
         (state.filterRank === 'ALL' || c.rank === state.filterRank) &&
         (state.filterElem === 'ALL' || c.element === state.filterElem) &&
-        (!q || `${c.name} ${c.title}`.toLowerCase().includes(q))
+        (!q || soulSearch(c).toLowerCase().includes(q))
       );
       list.sort((a, b) => {
         const ca = state.owned[a.id] || 0, cb = state.owned[b.id] || 0;
@@ -558,7 +565,7 @@
       });
       document.getElementById('invOwnedCount').textContent = getUniqueCount();
       document.getElementById('invTotalCount').textContent = CARDS_DB.length;
-      if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все героини собраны!':'Нет карт по этим фильтрам')+'</p>';return}
+      if(!list.length){albumObserver?.disconnect();byId('inventoryGrid').innerHTML='<p style="grid-column:1/-1;text-align:center">'+(have===total&&albumFilter==='missing'?'Все карты собраны!':'Нет карт по этим фильтрам')+'</p>';return}
       mountAlbum(list)
       grid.scrollTop=previous
     }

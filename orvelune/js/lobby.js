@@ -9,6 +9,7 @@ function chooseHero(id){
  switchTab('home')
 }
 function heroScene(c=favorite()){
+ if(c?.male)return `<img class="illustration soulArt" src="art/souls/${c.id}-home.webp" fetchpriority="high" alt="${c.name}">`
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
  return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
 }
@@ -16,7 +17,7 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
  const c=heroBy(id)
  if(!c){switchTab("packs");return}
  const panel=byId('cardModalContent'),y=panel.querySelector('.folio-scroll')?.scrollTop||0
- panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><strong>Персонаж лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <div class="sample">${heroScene(c)}<b>${c.name} · ${c.rank}</b></div>
  <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button aria-pressed="${id===x.id}" class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'<i class="favoriteSeal" aria-label="В лобби">'+ico('heart',14)+'</i>':''}${x.name} · ${x.rank}</b></button>`).join('')}</div></div>
  <div class="actions"><button class="btn" onclick="openCardModal('${id}')">Карта 3D</button>
@@ -29,6 +30,7 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
 const portraitFocus=[.48,.58,.495,.46,.54,.60,.36,.495,.68,.54,.53,.63,.48,.49,.59,.50,.59,.64,.48,.45,.54,.56,.52,.45,.5,.5,.51]
 function portraitPosition(card){
  // The new scenes are already composed for the full phone width.
+ if(card?.male)return '--shift:'+((.5-soulForms.get(card.id).focus)*100)+'%;--home:url(art/souls/'+card.id+'-home.webp)'
  if(card && heroArtVersion(card.art))return "--portrait-width:100%;--portrait-left:0%"
  const focus=portraitFocus[card?.art]??.5
  const width=50/Math.min(focus,1-focus)
@@ -37,12 +39,12 @@ function portraitPosition(card){
 }
 function renderLobby(rate){
  const c=favorite()
- byId('lobby').innerHTML=`<div class="scene" style="${portraitPosition(c)}">${heroScene()}</div>
- <button class="touchHero" aria-label="Выбрать любимую героиню" onclick="pickFavorite()"></button>
+ byId('lobby').innerHTML=`<div class="scene${c?.male?' soulHome':''}" style="${portraitPosition(c)}">${heroScene()}</div>
+ <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
- <div class="shortcuts" style="${[4,5,6,8,17,19,22].includes(c?.art)?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
+ <div class="shortcuts" style="${(c?.male?c.id==='a2':[4,5,6,8,17,19,22].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
  <div class="lobby-bottom">
- ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="art/nameplates/${c.art}.svg?v=2" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить героиню">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать героиню':'Призови свою первую героиню'}</button>`}
+ ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
  updateIncome(rate)
 }
@@ -62,7 +64,7 @@ function renderTopbarAndIdle(){
  document.body.className='tab-'+state.activeTab+(state.activeTab==='battle'?' btab-'+state.battleTab:'')
  document.documentElement.classList.toggle('light',!!state.settings.light)
  const lg=getLeagueByTrophies(),next=getXpForNextLevel(state.level)
- const stamp=[state.settings.heroAvatar,favorite()?.id,state.level,state.xp,lg.id].join('/')
+ const stamp=[state.settings.heroAvatar,favorite()?.id,favorite()?.male,state.level,state.xp,lg.id].join('/')
  if(byId('player').dataset.key!==stamp){byId('player').dataset.key=stamp;byId('player').innerHTML=`<span class="avatar">${accountPortrait()}</span><span class="${next>99999?'large-xp':''}">Ур. ${state.level}<small>${state.level>=100?'MAX':state.xp+' / '+next+' XP'}</small><i style="--pct:${state.level>=100?100:Math.min(100,state.xp/next*100)}%"></i></span>`
  byId('leagueShortcut').innerHTML=renderRankBadgeImg(lg.id,44,lg.color)
  byId('leagueShortcut').ariaLabel='Ранги · '+lg.name
@@ -82,7 +84,7 @@ function renderTopbarAndIdle(){
    const hasSquad=getUniqueCount()>0
    byId('meter').textContent=state.arena.energy+'/'+state.arena.maxEnergy
    if(byId('arenaRecoveryTime')) byId('arenaRecoveryTime').textContent=arenaRecovery()
-   if(byId('arenaNotice')) byId('arenaNotice').textContent=!hasSquad?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''
+   if(byId('arenaNotice')) byId('arenaNotice').textContent=!hasSquad?'Нужна карта в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''
    document.querySelectorAll('.bt-opp .bt-cta').forEach(b=>b.disabled=state.arena.energy<=0||!hasSquad)
  }
  return rate

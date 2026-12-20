@@ -432,7 +432,7 @@ function raidPage(g,i,damage){
  <p>Урон гильдии <b>${formatNum(damage)} · №${rankings(g).findIndex(x=>x.mine)+1}</b></p>
  <p>Осталось попыток <b>${2-s.attempts} / 2</b></p>
  ${act(navigationEmblem('battle')+' Собрать отряд','raidPick()',canFight,true)}</div>
- <small>${canFight?'Бонус рейда +'+g.lvl+'%':s.attempts===2?'Попытки восстановятся в 00:00 UTC':'Нужны три героини'} · ${['Обычный','Героический','Астральный'][g.category]}</small>
+ <small>${canFight?'Бонус рейда +'+g.lvl+'%':s.attempts===2?'Попытки восстановятся в 00:00 UTC':'Нужны три карты'} · ${['Обычный','Героический','Астральный'][g.category]}</small>
  <div class="hallActions">${hallLink('top','Топ гильдий')+hallLink('personal','Личный топ')}</div>`
 }
 const guildRanges=['1','2–3','4–10','11+']
@@ -465,7 +465,7 @@ function standingsPage(g,i,personal){
  const place=list.findIndex(r=>r.mine)+1
  const period=`<div class="hallActions">${['День','Неделя'].map((t,j)=>`<button aria-pressed="${week===!!j}" onclick="guildUI(guildPage,${!!j})">${t}</button>`).join('')}</div>`
  if(!personal)return period+guildBoard(list,place,week,me)
- const hero=`<section class="prizeBlade">${armArt(w,'armLarge')}<div><h3>${w.name}</h3><small>IV · Любая героиня</small>Сила +${w.power} · Крит +${w.crit}%<small>Первое место недели в гильдии из топ-3</small></div></section><small>${bag(w).shards} / 100 осколков · Активность ${me.days} / 3 дн.</small>`
+ const hero=`<section class="prizeBlade">${armArt(w,'armLarge')}<div><h3>${w.name}</h3><small>IV · Любой персонаж</small>Сила +${w.power} · Крит +${w.crit}%<small>Первое место недели в гильдии из топ-3</small></div></section><small>${bag(w).shards} / 100 осколков · Активность ${me.days} / 3 дн.</small>`
  return period+hero+`<button class="myPlace" onclick="byId('hallRows').querySelector('.ourRow')?.scrollIntoView({block:'nearest'})">Твоё место · №${place} ↓</button><div id="hallRows">${list.map((r,k)=>hallRow(r,k,true)).join('')}</div>`+`<small>До итогов недели <time id="weekClock"></time></small>${order().mail.length?act('Забрать награды','mailView()',true,true):act('Условия награды','personalRules()',true,true)}`
 }
 function paintGuild(){

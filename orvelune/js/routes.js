@@ -55,6 +55,7 @@ function routeBack(){
  const layer=overlayTop()
  if(layer){
   if(layer.id==='battleModal')return
+  if(layer.id==='soulBox'){backSoul();return}
   if(layer.tagName==='DIALOG')layer.close()
   else hideModal(layer.id)
  }else if(leagueReturn){

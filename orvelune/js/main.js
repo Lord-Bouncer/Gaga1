@@ -1,3 +1,4 @@
+applySouls()
 initArms(state)
 try { state.order=restoreOrder(state.order) }
 catch { try{localStorage.setItem(STORAGE_KEY+'_order_backup',JSON.stringify(state.order))}catch{} state.order=newOrder() }
