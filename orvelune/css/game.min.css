@@ -5847,3 +5847,13 @@ html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{
  #armory .wearer img.portrait{width:7cqw;height:7cqw}
 }
 @media(max-height:480px){.armFocus{position:relative}}
+
+/* Lobby nameplate. Reserve room for the independent favorite selector. */
+#lobby .heroLine button.heroPlate:first-child{
+ width:min(68vw,258px,calc(100% - 60px));min-width:0;min-height:44px;
+ padding:0;background:none!important;clip-path:none;opacity:1;overflow:visible
+}
+#lobby .heroLine button.heroPlate:first-child::before,
+#lobby .heroLine button.heroPlate:first-child::after{content:none}
+#lobby .heroPlate img{display:block;width:100%;height:auto;pointer-events:none}
+#lobby .heroLine .heroPlate+button{flex:0 0 46px}
