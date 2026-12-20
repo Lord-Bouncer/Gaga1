@@ -64,22 +64,16 @@
     }
     function renderItemShopSub(box) {
       const tabs=['potions','weapons'].map((key,i)=>`<button aria-pressed="${shopSection===key}" onclick="chooseStock('${key}')">${i?'Оружие':'Зелья'}</button>`).join('')
-      if(shopSection==='weapons'){
-        box.innerHTML=`<div class="bt-shop"><div class="stockTabs">${tabs}</div><div class="bt-shop-list">${armOffers()}</div></div>`
-        return
-      }
+      const weapons=shopSection==='weapons'
       box.innerHTML = `
         <div class="bt-shop">
-          <div class="stockTabs">${tabs}</div><header class="bt-shop-hero">
-            <div class="bt-shop-scene" aria-hidden="true"></div>
-            <div class="bt-shop-veil" aria-hidden="true"></div>
-            <div class="bt-shop-copy">
-              <h2>Лавка зелий</h2>
-
-            </div>
+          <div class="stockTabs">${tabs}</div>
+          <header class="bt-shop-hero">
+            <div class="bt-shop-scene ${weapons?'weaponShopScene':''}" aria-hidden="true"></div>
+            <div class="bt-shop-copy"><h2>${weapons?'Лавка оружия':'Лавка зелий'}</h2></div>
           </header>
           <div class="bt-shop-list">
-            ${ITEM_KEYS.map(k => {
+            ${weapons?armOffers():ITEM_KEYS.map(k => {
               const it = ITEMS_DB[k], qty = state.items[k] || 0;
               return `
                 <article class="bt-shop-item ${it.rare ? 'is-rare' : ''}" style="--pc:${it.color};">
