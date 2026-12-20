@@ -55,17 +55,29 @@
       renderBattleHub();
     }
 
+    let shopSection='potions'
+    function chooseStock(section){
+      shopSection=section
+      const box=byId('battleSubContent')
+      renderItemShopSub(box)
+      box.scrollTop=0
+    }
     function renderItemShopSub(box) {
+      const tabs=['potions','weapons'].map((key,i)=>`<button aria-pressed="${shopSection===key}" onclick="chooseStock('${key}')">${i?'Оружие':'Зелья'}</button>`).join('')
+      if(shopSection==='weapons'){
+        box.innerHTML=`<div class="bt-shop"><div class="stockTabs">${tabs}</div><div class="bt-shop-list">${armOffers()}</div></div>`
+        return
+      }
       box.innerHTML = `
         <div class="bt-shop">
-          <header class="bt-shop-hero">
+          <div class="stockTabs">${tabs}</div><header class="bt-shop-hero">
             <div class="bt-shop-scene" aria-hidden="true"></div>
             <div class="bt-shop-veil" aria-hidden="true"></div>
             <div class="bt-shop-copy">
               <h2>Лавка зелий</h2>
 
             </div>
-          <button class="armShopLink" onclick="armShop()">Оружие ›</button></header>
+          </header>
           <div class="bt-shop-list">
             ${ITEM_KEYS.map(k => {
               const it = ITEMS_DB[k], qty = state.items[k] || 0;
@@ -161,7 +173,7 @@
           </section>
           <div class="bt-list-head">
             <div class="bt-list-title"><strong>Соперники</strong><span>· боты</span></div>
-            <button class="bt-refresh" onclick="refreshArenaOpponents()" aria-label="Обновить соперников">${ico('wheel', 13)} <span>Обновить<small>Бесплатно</small></span></button>
+            <button class="bt-refresh" onclick="refreshArenaOpponents()" aria-label="Обновить соперников"><span>Обновить<small>Бесплатно</small></span></button>
           </div>
           <div id="arenaNotice" role="status">${!squad.length?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''}</div>
           <div class="bt-opp-list">${!currentArenaOpps.length?'Нет соперников · обнови список':''}
