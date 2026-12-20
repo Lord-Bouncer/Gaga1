@@ -1,3 +1,4 @@
+function heroArtVersion(i){return [0,13,24,25].includes(i)?"":"?v=dawn23"}
 const CARDS_DB = `Фрея|Капитан прилива|Человек|25
 Ида|Хранительница рукописей|Человек|32
 Мио|Ловец жемчуга|Нэкомата|23
@@ -32,7 +33,7 @@ const CARDS_DB = `Фрея|Капитан прилива|Человек|25
 function renderCharacterArt(c,hq=false){
  if(!c)return relic("star")
  const focus=[64,55,54,34,81,63,59,48,65,56,60,55,46,55,57,38,51,46,60,54,51,52,68,56][c.art]??50
- return `<img loading="${hq?"eager":"lazy"}" decoding="async" class="portrait" style="--focus:${focus}%" src="art/dawn/${hq?"":"s"}${c.art}.webp${!hq&&[0,13,25].includes(c.art)?"?v=37":""}" alt="${c.name}">`
+ return `<img loading="${hq?"eager":"lazy"}" decoding="async" class="portrait" style="--focus:${focus}%" src="art/dawn/${hq?"":"s"}${c.art}.webp${!hq&&[0,13,25].includes(c.art)?"?v=37":heroArtVersion(c.art)}" alt="${c.name}">`
 }
 function renderPackVisual(p){
  const i=RANK_KEYS.indexOf(p.id)
