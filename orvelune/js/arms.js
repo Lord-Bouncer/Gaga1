@@ -19,7 +19,9 @@ const arsenal=[{"id": "w1_fire", "name": "Клинок Угля", "power": 140, 
 {"id": "w4_eternity", "name": "Меч Вечной Луны", "power": 2400, "crit": 15, "defense": 640, "effect": "+15% урона, лечение 10% HP каждый второй собственный ход", "rank": 4, "element": "all"},
 {"id": "w4_chronos", "name": "Песочница Хроноса", "power": 2550, "crit": 16, "defense": 500, "effect": "+10 п.п. крита команды первые три раунда", "rank": 4, "element": "all"}]
 const gradeW=['','I','II','III','IV'],needW=[0,0,50,80,100],wpct=[[3,4,5,6,8],[6,8,10,12,15],[10,13,16,20,25],[15,20,25,30,40]]
-const utcDay=()=>Math.floor(Date.now()/86400000),heroBy=id=>CARDS_DB.find(c=>c.id===id),armBy=id=>arsenal.find(w=>w.id===id)
+const utcDay=()=>Math.floor(Date.now()/86400000)
+const weaponsById=new Map(arsenal.map(w=>[w.id,w]))
+const armBy=id=>weaponsById.get(id)
 const bag=w=>{if(!state.weapons)initArms(state);return state.weapons[w.id]},gear=c=>arsenal.find(w=>bag(w)?.equippedBy===c.id)
 function initArms(s,p=s){
  const owners=new Set(),book={}

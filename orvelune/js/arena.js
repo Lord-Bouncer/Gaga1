@@ -339,7 +339,7 @@
       const cfg = pendingBattleConfig;
       if (!cfg) return;
       const pickedIds = (state.squadOrder || []).filter(id => (state.owned[id] || 0) > 0).slice(0, 3);
-      const pickedCards = pickedIds.map(id => CARDS_DB.find(c => c.id === id)).filter(Boolean);
+      const pickedCards = pickedIds.map(id => heroBy(id)).filter(Boolean);
       const bonus = towerBonus(cfg);
       const myPow = pickedCards.reduce((s, c) => s + Math.round(getCardPower(c) * bonus), 0);
       const enemyPow = cfg.enemySquad.reduce((s, x) => s + x.power, 0);

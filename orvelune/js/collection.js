@@ -256,7 +256,7 @@
       return {total:coinsNeeded+extra,spent,extra}
     }
     function upgradeCardLevel(cardId) {
-      const card = CARDS_DB.find(c => c.id === cardId);
+      const card = heroBy(cardId);
       const dups = (state.owned[cardId] || 0) - 1;
       const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
       const cost=trainingCost(card);
@@ -352,7 +352,7 @@
 
     function autoPickDuplicates(targetPct) {
       if (isBusy) return;
-      const tCard = CARDS_DB.find(c => c.id === upgTargetId);
+      const tCard = heroBy(upgTargetId);
       if (!tCard) { showToast('Сначала выбери желаемую карту'); openUpgraderDrawer('target'); return; }
       const neededVal = (targetPct / 85) * RANKS[tCard.rank].value;
       const spares = [];
@@ -373,11 +373,11 @@
     function clearUpgrader() { if (isBusy) return; upgSelectedInputs = []; upgTargetId = null; document.getElementById('upgCoinSlider').value = 0; updateUpgraderUI(); }
     function getUpgraderCalc(withCoins=true) {
       let inputVal = 0;
-      for (const id of upgSelectedInputs) { const c = CARDS_DB.find(x => x.id === id); if (c) inputVal += RANKS[c.rank].value; }
+      for (const id of upgSelectedInputs) { const c = heroBy(id); if (c) inputVal += RANKS[c.rank].value; }
       const sliderPct = withCoins ? Number(document.getElementById('upgCoinSlider')?.value || 0) : 0;
       const maxBoost = Math.min(state.coins, Math.max(500, Math.round(inputVal * 1.5)));
       const coinBoost = Math.round((sliderPct / 100) * maxBoost);
-      const targetCard = CARDS_DB.find(x => x.id === upgTargetId);
+      const targetCard = heroBy(upgTargetId);
       if (!targetCard || !upgSelectedInputs.length) return { chance: 0, coinBoost, inputVal };
       const chance = Math.max(1, Math.min(75, Math.round(((inputVal + coinBoost * 0.75) / RANKS[targetCard.rank].value) * 85 * 10) / 10));
       return { chance, coinBoost, inputVal };
@@ -391,9 +391,9 @@
 
       const inSlot = document.getElementById('upgInputSlot');
       inSlot.classList.toggle('filled', upgSelectedInputs.length > 0);
-      const target=CARDS_DB.find(c=>c.id===upgTargetId)
+      const target=heroBy(upgTargetId)
       for(const [slot,label,items,hint] of [
-        [inSlot,'Ставка · '+upgSelectedInputs.length+'/5',upgSelectedInputs.map(id=>CARDS_DB.find(c=>c.id===id)),'Выбрать дубли'],
+        [inSlot,'Ставка · '+upgSelectedInputs.length+'/5',upgSelectedInputs.map(id=>heroBy(id)),'Выбрать дубли'],
         [byId('upgTargetSlot'),'Желаемая карта',target?[target]:[],'Выбрать цель']
       ]){
         slot.classList.toggle('filled',!!items.length)
@@ -409,7 +409,7 @@
     function spinUpgrader() {
       if (isBusy) return;
       const { chance, coinBoost, inputVal } = getUpgraderCalc();
-      const targetCard = CARDS_DB.find(x => x.id === upgTargetId);
+      const targetCard = heroBy(upgTargetId);
       if (!targetCard || !upgSelectedInputs.length) return;
       if(upgSelectedInputs.some(id=>upgSelectedInputs.filter(x=>x===id).length>=(state.owned[id]||0))){clearUpgrader();showToast('Состав коллекции изменился');return}
 

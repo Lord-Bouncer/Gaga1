@@ -82,34 +82,6 @@
       `;
     }
 
-    function ensureOrnateCorners(el, sizeCls = 'ornate-md') {
-      if (!el) return;
-      el.classList.add(sizeCls);
-      if (el.querySelector(':scope > .orn-c')) return;
-      ['c-tl', 'c-tr', 'c-bl', 'c-br'].forEach(pos => {
-        const s = document.createElement('span');
-        s.className = `orn-c ${pos}`;
-        s.setAttribute('aria-hidden', 'true');
-        el.appendChild(s);
-      });
-    }
-
-    function initOrnateCorners() {
-      ensureOrnateCorners(document.querySelector('.topbar'), 'ornate-md');
-      ensureOrnateCorners(document.querySelector('.idle-card'), 'ornate-md');
-      ensureOrnateCorners(document.getElementById('stageBox'), 'ornate-lg');
-      ensureOrnateCorners(document.querySelector('.pack-dock'), 'ornate-md');
-      ensureOrnateCorners(document.getElementById('stageOpenBtn'), 'ornate-btn');
-      ensureOrnateCorners(document.getElementById('stageBuyBtn'), 'ornate-btn');
-      ensureOrnateCorners(document.getElementById('claimBtn'), 'ornate-btn-sm');
-      ensureOrnateCorners(document.getElementById('openX5Btn'), 'ornate-btn-sm');
-      ensureOrnateCorners(document.getElementById('openX10Btn'), 'ornate-btn-sm');
-      ensureOrnateCorners(document.getElementById('buyX5Btn'), 'ornate-btn-sm');
-    }
-    function ornCornersHTML() {
-      return '<span class="orn-c c-tl"></span><span class="orn-c c-tr"></span><span class="orn-c c-bl"></span><span class="orn-c c-br"></span>';
-    }
-
     function renderRankBadgeImg(leagueId, size = 64, color = '#e5b94c') {
       const num = leagueId + 1;
       return `

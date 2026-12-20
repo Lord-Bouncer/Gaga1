@@ -1,8 +1,8 @@
     function startBattleClock() {
       clearInterval(battleClockInt);
       battleClockInt = setInterval(() => {
-        if (!battle || battle.finished || battlePaused) return;
-        if(!document.hidden)battle.elapsedSec += 1;
+        if (!battle || battle.finished || battlePaused || document.hidden) return;
+        battle.elapsedSec += 1;
         const rb = document.getElementById('bTopRibbon');
         if (rb) rb.textContent = formatBattleRibbon();
       }, 1000);
@@ -671,7 +671,7 @@
       const chosenSquad = (state.squadOrder || [])
         .filter(id => (state.owned[id] || 0) > 0)
         .slice(0, 3)
-        .map(id => CARDS_DB.find(c => c.id === id))
+        .map(id => heroBy(id))
         .filter(Boolean);
       if (!chosenSquad.length) { showToast('Выбери хотя бы 1 героиню!'); return; }
 

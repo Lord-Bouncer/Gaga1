@@ -1,6 +1,6 @@
 const byId=id=>document.getElementById(id)
 function favorite(){
- return CARDS_DB.find(c=>c.id===state.favorite && state.owned[c.id])||null
+ return state.owned[state.favorite] ? heroBy(state.favorite)||null : null
 }
 function chooseHero(id){
  if(!state.owned[id])return
@@ -8,13 +8,12 @@ function chooseHero(id){
  hideModal('cardModal')
  switchTab('home')
 }
-function previewCard(c){openCardModal(c.id)}
 function heroScene(c=favorite()){
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
  return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
 }
 function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id){
- const c=CARDS_DB.find(x=>x.id===id)
+ const c=heroBy(id)
  if(!c){switchTab("packs");return}
  const panel=byId('cardModalContent'),y=panel.querySelector('.folio-scroll')?.scrollTop||0
  panel.innerHTML=`<header class="folio-head"><strong>Героиня лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
@@ -36,7 +35,7 @@ function portraitPosition(card){
  const left=focus>.5?100-width:0
  return `--portrait-width:${width.toFixed(2)}%;--portrait-left:${left.toFixed(2)}%`
 }
-function renderLobby(){
+function renderLobby(rate){
  const c=favorite()
  byId('lobby').innerHTML=`<div class="scene" style="${portraitPosition(c)}">${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать любимую героиню" onclick="pickFavorite()"></button>
@@ -45,19 +44,21 @@ function renderLobby(){
  <div class="lobby-bottom">
  ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="art/nameplates/${c.art}.svg?v=2" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить героиню">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать героиню':'Призови свою первую героиню'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
- updateIncome()
+ updateIncome(rate)
 }
-function updateIncome(){
- if(!byId('earn'))return
- const earn=byId('earn'),key=[Math.floor(state.accumulatedCoins),getIncomePerHour()].join('/')
+function updateIncome(rate=getIncomePerHour()){
+ const earn=byId('earn')
+ if(!earn)return
+ const hasHeroes=getUniqueCount()>0
+ const key=hasHeroes?Math.floor(state.accumulatedCoins)+'/'+rate:'packs/'+state.packInventory.F
  if(earn.dataset.key===key)return
- byId('collect').classList.toggle('saving',getUniqueCount()>0&&state.accumulatedCoins<1)
+ byId('collect').classList.toggle('saving',hasHeroes&&state.accumulatedCoins<1)
  earn.dataset.key=key
- earn.innerHTML=getUniqueCount()?`${ico('coin',18)} ${coinLabel(state.accumulatedCoins)}<small>+${coinLabel(getIncomePerHour())} / ч · до 6 ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
+ earn.innerHTML=hasHeroes?`${ico('coin',18)} ${coinLabel(state.accumulatedCoins)}<small>+${coinLabel(rate)} / ч · до 6 ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
 }
 function renderTopbarAndIdle(){
  applyComfort()
- processPassiveIncome()
+ const rate=processPassiveIncome()
  document.body.className='tab-'+state.activeTab+(state.activeTab==='battle'?' btab-'+state.battleTab:'')
  document.documentElement.classList.toggle('light',!!state.settings.light)
  const lg=getLeagueByTrophies(),next=getXpForNextLevel(state.level)
@@ -73,18 +74,19 @@ function renderTopbarAndIdle(){
  player.setAttribute('aria-label','Мой профиль, уровень '+state.level+', '+state.xp+' XP'+(ready?', есть награды':''))
  byId('profTabAch').classList.toggle('unclaimed',ready)
  if(state.activeTab==='home'){
-   updateIncome()
+   updateIncome(rate)
    const badge=byId('dailyBadge')
    if(badge)badge.hidden=!canSpinRoulette()
  }
- if(byId('meter')){
+ if(state.activeTab==='battle' && state.battleTab==='arena' && byId('meter')){
+   const hasSquad=getUniqueCount()>0
    byId('meter').textContent=state.arena.energy+'/'+state.arena.maxEnergy
    if(byId('arenaRecoveryTime')) byId('arenaRecoveryTime').textContent=arenaRecovery()
-   if(byId('arenaNotice')) byId('arenaNotice').textContent=!getUniqueCount()?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''
-   document.querySelectorAll('.bt-opp .bt-cta').forEach(b=>b.disabled=state.arena.energy<=0||!getUniqueCount())
+   if(byId('arenaNotice')) byId('arenaNotice').textContent=!hasSquad?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''
+   document.querySelectorAll('.bt-opp .bt-cta').forEach(b=>b.disabled=state.arena.energy<=0||!hasSquad)
  }
+ return rate
 }
-
 
 function coinLabel(n){
  if(n<1000000)return formatNum(n)

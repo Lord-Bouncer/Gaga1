@@ -1,6 +1,6 @@
     function renderActiveView() {
-      renderTopbarAndIdle();
-      if(state.activeTab==='home') renderLobby(); else if (state.activeTab === 'packs') renderPacksView();
+      const rate = renderTopbarAndIdle();
+      if(state.activeTab==='home') renderLobby(rate); else if (state.activeTab === 'packs') renderPacksView();
       else if (state.activeTab === 'inventory') { renderFilterChips(); renderInventory(); }
       else if(state.activeTab==='weapons')renderArsenal();else if (state.activeTab === 'upgrader') updateUpgraderUI();
       else if (state.activeTab === 'battle') renderBattleHub();

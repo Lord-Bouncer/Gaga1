@@ -125,7 +125,7 @@
     }
 
     function getCardLevel(cardId) {
-      const card = CARDS_DB.find(c => c.id === cardId);
+      const card = heroBy(cardId);
       const maxL = card ? RANKS[card.rank].maxLvl : 10;
       return Math.min(maxL, state.cardLevels[cardId] || 1);
     }
@@ -152,13 +152,17 @@
       };
     }
 
-    function getUniqueCount() { return CARDS_DB.filter(c => state.owned[c.id] > 0).length; }
+    function getUniqueCount() { return CARDS_DB.reduce((n,c)=>n+(state.owned[c.id]>0?1:0),0); }
 
     function getIncomePerHour() {
-      let sum = 0;
-      for (const card of CARDS_DB) if ((state.owned[card.id] || 0) > 0) sum += getCardIncomeHr(card);
+      let sum = 0, owned = 0;
+      for (const card of CARDS_DB) {
+        if (!(state.owned[card.id] > 0)) continue;
+        owned++;
+        sum += getCardIncomeHr(card);
+      }
       if (sum === 0) return 0;
-      return Math.round(sum * (1 + Math.floor(getUniqueCount() / 4) * 0.05 + (state.level - 1) * 0.01));
+      return Math.round(sum * (1 + Math.floor(owned / 4) * 0.05 + (state.level - 1) * 0.01));
     }
 
     function processPassiveIncome() {
@@ -172,6 +176,7 @@
       } else if (state.arena.energy >= state.arena.maxEnergy) state.arena.lastEnergyAt = now;
       const rateHr = getIncomePerHour();
       if (rateHr > 0) state.accumulatedCoins = Math.min(rateHr * 6, (state.accumulatedCoins || 0) + elapsedHrs * rateHr);
+      return rateHr;
     }
 
     function getTopSquad() {
@@ -182,7 +187,7 @@
         .slice(0, 3);
       if (validCustom.length > 0) {
         state.squadOrder = validCustom;
-        return validCustom.map(id => CARDS_DB.find(c => c.id === id)).filter(Boolean);
+        return validCustom.map(id => heroBy(id)).filter(Boolean);
       }
       const best3 = [...ownedCards].sort((a, b) => getCardPower(b) - getCardPower(a)).slice(0, 3);
       state.squadOrder = best3.map(c => c.id);

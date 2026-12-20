@@ -502,7 +502,7 @@ function guildClockTick(){
 }
 setInterval(()=>{
  if(document.hidden)return
- guildClockTick()
+ if(state.activeTab==='guild')guildClockTick()
  if(order().day<utcDay()){
   GuildService.tick()
   if(!isBusy){renderTopbarAndIdle();if(state.activeTab==='guild')paintGuild()}

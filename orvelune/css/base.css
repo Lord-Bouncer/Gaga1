@@ -1214,26 +1214,6 @@
       overflow: visible !important;
     }
 
-    .ornate-md { --orn-sz: 28px; --orn-off: -4px; }
-    .ornate-lg { --orn-sz: 42px; --orn-off: -6px; }
-    .ornate-btn { --orn-sz: 17px; --orn-off: -3px; }
-    .ornate-btn-sm { --orn-sz: 14px; --orn-off: -2px; }
-
-    .orn-c {
-      position: absolute;
-      width: var(--orn-sz, 28px);
-      height: var(--orn-sz, 28px);
-      background: url('../corner_gold.webp') center / contain no-repeat;
-      pointer-events: none;
-      z-index: 8;
-      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.78));
-    }
-    .orn-c.c-tl { top: var(--orn-off, -4px); left: var(--orn-off, -4px); }
-    .orn-c.c-tr { top: var(--orn-off, -4px); right: var(--orn-off, -4px); transform: scaleX(-1); }
-    .orn-c.c-bl { bottom: var(--orn-off, -4px); left: var(--orn-off, -4px); transform: scaleY(-1); }
-    .orn-c.c-br { bottom: var(--orn-off, -4px); right: var(--orn-off, -4px); transform: scale(-1, -1); }
-
-
     /* =====================================================================
        BATTLE HUB LUXURY REDESIGN + SUB-TAB BACKGROUNDS + 16 RANKS (PATCH v3)
        ===================================================================== */

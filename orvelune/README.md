@@ -15,6 +15,8 @@
 
 В лобби коснитесь иллюстрации для выбора героини из своей коллекции. Имя открывает объёмную карту. Проведите по ней пальцем или нажмите «Перевернуть». В настройках есть режим лёгкой графики.
 
-Исходный интерфейс доступен через template.html. Рамки и просмотр карт находятся в js/folio.js, оформление в css/jewel.css, css/atelier.css и css/dawn.css. Портреты 3.4 и миниатюры находятся в art/dawn, иллюстрации лобби в art/portraits, рубашки в art/reverse. Для Селены используется art/queen.webp.
+Исходный интерфейс доступен через template.html. Рамки и просмотр карт находятся в js/folio.js, оформление в css/jewel.css, css/atelier.css и css/dawn.css. Портреты 3.4 и миниатюры находятся в art/dawn, иллюстрации лобби в art/portraits, рубашки в art/backs. Для Селены используется art/queen.webp.
 
 Для обновления готового index.html после изменения исходников запустите в каталоге orvelune команду `npm exec --yes --package=esbuild@0.28.2 -- node build.mjs`. Сохраните index.html, css/game.min.css и js/game.min.js вместе с исходниками. Для запуска готовой версии достаточно GitHub Pages.
+
+После изменения значков стихий в art/nameplates выполните `node card-emblems.mjs` для пересборки art/card-emblems.svg. Стили нижней панели карт находятся в css/regalia.css.
