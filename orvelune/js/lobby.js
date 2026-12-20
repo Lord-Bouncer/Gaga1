@@ -40,7 +40,6 @@ function portraitPosition(card){
 function renderLobby(rate){
  const c=favorite()
  byId('lobby').innerHTML=`<div class="scene${c?.male?' soulHome':''}" style="${portraitPosition(c)}">
- ${c?.male?`<img class="soulBackdrop" src="art/souls/${c.id}-home.webp" alt="" aria-hidden="true">`:''}
  ${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
