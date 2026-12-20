@@ -1,6 +1,10 @@
 # ORVELUNE · 3.8
 
-[Игра 3.8](https://lord-bouncer.github.io/Gaga1/orvelune/?build=2ca877ac958b2b3129298c6095ba000427ce4e69) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/f51229d8327ddbbcdb5683179f1bd0cc5c8a128f/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/commit/2ca877ac958b2b3129298c6095ba000427ce4e69)
+[Игра](https://lord-bouncer.github.io/Gaga1/orvelune/) · [Исходники](https://github.com/Lord-Bouncer/Gaga1/tree/main/orvelune) · [Публикация](https://github.com/Lord-Bouncer/Gaga1/tree/orvelune/orvelune)
+
+### 21.12.2026 · Двойственность души
+
+В тестовой версии у трёх карт доступны два облика. Фрея и Фрей, Мэй и Мэйдзин, Никта и Нект. Для проверки откройте «Тест» → «Получить три карты пилота», затем «Карты» → нужная карта → «Облик». Кнопка выдаёт только недостающие карты. Зеркало души многоразовое, смена бесплатна без лимита. Подробности в § 12.6 паспорта.
 
 ## Изменения 3.8
 

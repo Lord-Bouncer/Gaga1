@@ -5843,3 +5843,55 @@ html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{
 #lobby .heroLine .heroPlate+button{flex:0 0 46px}
 #battleSubContent .bt-opp-card .lvSeal::before,#battleSubContent .bt-opp-card .lvSeal::after{content:none}
 #battleSubContent .bt-opp-card .lvText{top:50%;transform:translateY(-50%)}
+
+/* Each lobby uses the whole illustration on short screens, extending the edges
+   with a muted copy. Keep noses on axis and controls clear of the faces. */
+#lobby .scene.soulHome{container-type:size;background:#10142d;isolation:isolate}
+#lobby .scene.soulHome::before{content:"";position:absolute;inset:-6%;background:var(--home) center/cover;filter:blur(14px) brightness(.66)}
+#lobby .scene.soulHome .soulArt{left:50%;top:0;width:min(100%,61cqh);height:100%;transform:translateX(calc(-50% + var(--shift,0%)));object-fit:cover;object-position:50% 30%;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+#lobby:has(.soulHome) .shortcuts{top:29%}
+#lobby:has(.soulHome) .heroLine .heroPlate:first-child{width:min(61vw,27dvh,250px)}
+#lobby:has(.soulHome) .lobby-bottom{bottom:1.5%}
+#lobby:has(.soulHome) .treasury{margin-top:3px}
+#cardModalContent .inspect:has(.soulEntry){display:flex;justify-content:center;max-width:354px;gap:6px}
+#cardModalContent .inspect:has(.soulEntry) button{padding:3px;flex:1;min-width:0;min-height:44px;font-size:clamp(14px,4.2vw,17px)}
+.soulEntry i{color:#ffd078;font:12px var(--ledger)}
+#soulBox{position:fixed;inset:0;margin:auto;padding:12px;width:min(95vw,435px);max-width:96vw;height:fit-content;max-height:calc(var(--visible-height,100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));box-sizing:border-box;border:1px solid #cfa972;border-radius:20px;box-shadow:inset 0 0 0 4px #12162e,inset 0 0 0 5px #a88a5b66;background:radial-gradient(ellipse at 50% 35%,#33264d,#11142e 62%,#090f26);color:#ffeac4;text-align:center;font:500 14px/1.45 var(--ledger);overflow:hidden}
+#soulBox[open]{display:flex;flex-direction:column}
+#soulBox::backdrop{background:#020619dc}
+#soulBox header{position:relative;padding:4px 35px 9px;border-bottom:1px solid #a68b605c}
+#soulBox header strong{display:block;font:600 clamp(20px,6.3vw,27px)/1.15 var(--royal)}
+#soulBox header button{position:absolute;right:0;top:2px;border-radius:50%;background:#151730;border:1px solid #c9ab7a;width:38px;height:38px;color:inherit;font-size:24px}
+#soulBox section{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 4px}
+#soulBox b{font:600 22px var(--royal)}
+#soulBox p{color:#e1e1f3;margin:10px 0 4px}
+#soulBox small{display:block;font:500 13px/1.45 var(--ledger);color:#e4c898}
+#soulBox footer{display:flex;gap:6px;padding:8px 0 2px}
+#soulBox footer .btn{flex:1;min-width:0;min-height:46px;font-size:clamp(16px,4.7vw,21px);padding:4px}
+#soulBox footer .btn-primary{flex:1.55}
+#soulBox button:disabled{opacity:.5}
+#soulBox .soulPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px auto;width:min(100%,55dvh);background:url(../art/royal/orbit.svg) center/contain no-repeat}
+#soulBox .soulOption{display:block;min-width:0;padding:4px 2px;background:none;border:0;color:#e3def3;font:500 13px/1.35 var(--ledger)}
+#soulBox .soulOption>span{display:block;margin:11px 0 2px}
+#soulBox .soulOption[aria-pressed=true] .fcard{outline:2px solid #ffdc8c;outline-offset:2px;box-shadow:0 0 16px #fbc87866}
+#soulBox .soulOption[aria-pressed=true]>span{color:#ffdc8c}
+#soulBox .soulOption[aria-pressed=true] small:before{content:"◆ ";color:#ffe3a3}
+#soulBox .fcard{width:100%;max-width:none;height:auto;aspect-ratio:2/3;margin:auto;pointer-events:none}
+#soulBox .soulResult{width:min(55vw,32dvh,222px);margin:0 auto 10px}
+#soulBox .soulScene img{width:100%;height:min(62dvh,620px);object-fit:contain}
+#soulBox section>.btn{min-height:44px;font-size:18px}
+@media(max-height:650px){
+ #soulBox section{padding-block:5px}
+ #soulBox .soulPair{margin:5px auto;width:min(100%,48dvh)}
+ #lobby:has(.soulHome) .heroLine .heroPlate:first-child{width:min(54vw,24dvh)}
+}
+#soulBox :is(header,footer){flex-shrink:0}
+#soulBox .soulOption:focus-visible{outline:2px solid #fff3bd}
+#soulBox .soulOption .cardTitle,#cardModalContent img.cardTitle{object-fit:contain}
+@supports not (width:1cqh){#lobby .scene.soulHome .soulArt{width:min(100%,calc(var(--room)*.61))}}
+.soulMirror{object-fit:contain;display:block;width:30px;height:36px;flex:none}
+#cardModalContent .inspect .soulEntry{display:flex;align-items:center;justify-content:center;gap:3px}
+#soulBox .mirrorItem{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 0;color:#ffdfa7;font:600 19px/1.1 var(--royal);background:linear-gradient(90deg,transparent,#342850,transparent);border:0;padding:4px;width:100%}
+#soulBox .mirrorItem .soulMirror{width:44px;height:58px}
+#soulBox .mirrorItem small{font-size:clamp(11px,3.2vw,13px);padding-top:4px;color:#ded7f4}
+@media(max-height:650px){#soulBox .mirrorItem .soulMirror{height:42px;width:32px}}

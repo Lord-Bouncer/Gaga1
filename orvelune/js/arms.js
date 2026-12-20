@@ -131,7 +131,7 @@ function afterArm(id){
 function equipArm(id,cid){
  const c=heroBy(cid),w=armBy(id),old=gear(c)
  if(!state.owned[cid]||w&&!bag(w).owned)return
- if(w&&bag(w).equippedBy&&bag(w).equippedBy!==cid&&!confirm('Передать «'+w.name+'» от '+heroBy(bag(w).equippedBy).name+' героине '+c.name+'?'))return
+ if(w&&bag(w).equippedBy&&bag(w).equippedBy!==cid&&!confirm('Передать «'+w.name+'» от '+heroBy(bag(w).equippedBy).name+' персонажу '+c.name+'?'))return
  if(old)bag(old).equippedBy=null
  if(w)bag(w).equippedBy=cid
  box35.close();afterArm(cid);haptic('success')
@@ -161,7 +161,7 @@ function armDetail(id,cid=''){
  <div class="rune">${stats(a.stars)}${next?'<hr>После улучшения<br>'+stats(a.stars+1):''}</div>
  ${next?act('Улучшить · '+a.duplicates+'/'+d+'　'+formatNum(cost)+' мон.',`raiseArm('${id}','${cid}')`,canRaise(w),true):a.owned?'✦ MAX ✦':''}
  ${n?act('Собрать · '+a.shards+'/'+n,`craftArm('${id}')`,a.shards>=n):''}
- ${a.owned?(cid?act(a.equippedBy===cid?'Снять':'Надеть · '+c.name,`equipArm('${a.equippedBy===cid?'':id}','${cid}')`,true,true):act('Выбрать героиню',`armOwners('${id}')`,true,true)+(owner?act('Снять',`equipArm('','${owner.id}')`):'')):act('Лавка','armShop()')}
+ ${a.owned?(cid?act(a.equippedBy===cid?'Снять':'Надеть · '+c.name,`equipArm('${a.equippedBy===cid?'':id}','${cid}')`,true,true):act('Выбрать персонажа',`armOwners('${id}')`,true,true)+(owner?act('Снять',`equipArm('','${owner.id}')`):'')):act('Лавка','armShop()')}
  </div>`)
 }
 function armOwners(id){
@@ -287,7 +287,7 @@ function openEquipment(){
  const wearer=current&&heroBy(bag(current).equippedBy)
  const c=wearer||favorite()||CARDS_DB.find(card=>state.owned[card.id])
  if(c)fittingRoom(c.id)
- else showToast('Сначала получи героиню из пака')
+ else showToast('Сначала получи карту из пака')
 }
 function fittingRoom(cid){
  const c=heroBy(cid)
@@ -295,7 +295,7 @@ function fittingRoom(cid){
  const w=gear(c)
  const heroes=CARDS_DB.filter(card=>state.owned[card.id])
  const step=delta=>heroes[(heroes.indexOf(c)+delta+heroes.length)%heroes.length].id
- const arrow=delta=>heroes.length<2?'':`<button aria-label="${delta<0?'Предыдущая':'Следующая'} героиня" onclick="fittingRoom('${step(delta)}')">${delta<0?'‹':'›'}</button>`
+ const arrow=delta=>heroes.length<2?'':`<button aria-label="${delta<0?'Предыдущий':'Следующий'} персонаж" onclick="fittingRoom('${step(delta)}')">${delta<0?'‹':'›'}</button>`
  const item=w?`<button class="orbitArm" onclick="armDetail('${w.id}','${cid}')"><span class="orbitRing">${armArt(w,'orbitBlade')}</span>
  <strong>${w.name}</strong>${relicInfo(w)}</button>`:`<button class="orbitArm" onclick="armPicker('${cid}')"><span class="orbitRing emptyOrbit">+</span><strong>Надеть оружие</strong></button>`
  const actions=w?`<div class="changeGear"><button onclick="armPicker('${cid}')">Сменить</button>
@@ -303,8 +303,8 @@ function fittingRoom(cid){
  <button class="goldRule detach" onclick="equipArm('','${cid}')">Снять</button>`:
  `<div class="changeGear"><button onclick="box35.close();hideModal('cardModal');switchTab('weapons')">Арсенал</button><button onclick="armPicker('${cid}')">Надеть оружие</button></div>`
  const base=baseCardPower(c),t=armStats(c,w,base)
- const [size,eye]=fittingFocus[c.art]||[95,24]
- const left=69-size*(portraitFocus[c.art]??.5)
+ const [size,eye]=c.male?[95,soulForms.get(cid).eye]:fittingFocus[c.art]||[95,24]
+ const left=69-size*(c.male ? soulForms.get(cid).focus : portraitFocus[c.art]??.5)
  const statLine=(symbol,label,value)=>`<div>${navigationEmblem(symbol)}<small>${label}</small><strong>${value}</strong></div>`
  sheet('Экипировка',`<div class="atelierRoom"><section class="atelierScene" style="--art-size:${size}%;--art-left:${left}%;--eye:-${eye}%">${heroScene(c)}
  ${item}</section>

@@ -281,7 +281,7 @@
           if (k === 'heal' && targetAlly && targetAlly.hp >= targetAlly.maxHp) canUse = false;
           if (k === 'ult' && targetAlly && targetAlly.ult >= 100) canUse = false;
           btn.disabled = !canUse;
-          const reason=canUse?'':b.finished?'Бой окончен':!inv?'Нет в запасе':left<=0?'Лимит в бою':k==='revive'?'Нет поверженных':!targetAlly||targetAlly.dead?'Выбери героиню':k==='heal'?'Полное здоровье':'Ульта готова';
+          const reason=canUse?'':b.finished?'Бой окончен':!inv?'Нет в запасе':left<=0?'Лимит в бою':k==='revive'?'Нет поверженных':!targetAlly||targetAlly.dead?'Выбери персонажа':k==='heal'?'Полное здоровье':'Ульта готова';
           btn.title=reason?it.name+' · '+reason:it.name;
           btn.setAttribute('aria-label',btn.title+' × '+inv);
           const counter = btn.querySelector('.arena-pot-cnt');
@@ -673,7 +673,7 @@
         .slice(0, 3)
         .map(id => heroBy(id))
         .filter(Boolean);
-      if (!chosenSquad.length) { showToast('Выбери хотя бы 1 героиню!'); return; }
+      if (!chosenSquad.length) { showToast('Выбери хотя бы одну карту!'); return; }
 
       Steel.play('block',0,.82)
       hideModal('prepModal');

@@ -48,7 +48,7 @@
         xp: 0,
         level: 1,
         settings: { tone:0, vibration:true, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true, music:true, musicVolume:48 },
-        owned: {},
+        owned: {}, souls:restoreSouls(),
         cardLevels: {},
         squadOrder: [],
         packInventory: { F: 5, E: 0, D: 0, C: 0, A: 0, S: 0, SS: 0, SSS: 0, UR: 0 },
@@ -85,7 +85,7 @@
         const p = JSON.parse(raw), b = defaultState();
         const migratedTab = p.orvelune ? p.activeTab : 'home';
         return {
-          ...b, ...p,
+          ...b, ...p, souls:restoreSouls(p.souls),
           activeTab: migratedTab,
           settings: { ...b.settings, music:p.settings?.uiSounds??true, battleSounds:p.settings?.uiSounds??true, ...(p.settings || {}) },
           packInventory: { ...b.packInventory, ...(p.packInventory || {}) },
@@ -100,7 +100,7 @@
       } catch { return defaultState(); }
     }
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...state,orvelune:true})); }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...state,orvelune:true})); return true; }
       catch { showToast('Не удалось сохранить игру на устройстве'); }
     }
 

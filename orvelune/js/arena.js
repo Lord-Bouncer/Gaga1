@@ -169,7 +169,7 @@
             <div class="bt-list-title"><strong>Соперники</strong><span>· боты</span></div>
             <button class="bt-refresh" onclick="refreshArenaOpponents()" aria-label="Обновить соперников"><span>Обновить<small>Бесплатно</small></span></button>
           </div>
-          <div id="arenaNotice" role="status">${!squad.length?'Нужна героиня в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''}</div>
+          <div id="arenaNotice" role="status">${!squad.length?'Нужна карта в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''}</div>
           <div class="bt-opp-list">${!currentArenaOpps.length?'Нет соперников · обнови список':''}
             ${currentArenaOpps.map((o, idx) => `
             <article class="bt-opp">

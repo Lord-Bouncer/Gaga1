@@ -21,12 +21,13 @@
 
     function hideModal(id) {
       document.getElementById(id).classList.remove('open')
+      if(id==='multiModal'&&pendingSoulDrops.length)offerSouls(pendingSoulDrops.splice(0))
       if(id==='rouletteModal'){
         clearInterval(wheelCountdown)
         document.querySelector('.shortcuts button')?.focus({preventScroll:true})
       }
     }
-    function resetDemo() { if (!confirm('Точно сбросить весь прогресс?')) return; state = defaultState();Steel.stop();Steel.sync();initArms(state);state.order=newOrder(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];upgSelectedInputs=[];upgTargetId=null;switchTab('home'); }
+    function resetDemo() { if (!confirm('Точно сбросить весь прогресс?')) return; state = defaultState();applySouls();Steel.stop();Steel.sync();initArms(state);state.order=newOrder(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];upgSelectedInputs=[];upgTargetId=null;switchTab('home'); }
     let toastT = null;
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500); }
 

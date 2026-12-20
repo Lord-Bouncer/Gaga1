@@ -21,6 +21,7 @@ async function importGame(file){
   }
   const clean=defaultState()
   copy(clean,p)
+  clean.souls=restoreSouls(p.souls)
   if(p.settings?.music===undefined)clean.settings.music=clean.settings.uiSounds
   clean.settings.musicVolume=Math.min(90,clean.settings.musicVolume)
   for(const [k,,lo,hi] of comfortFields)if(Number.isFinite(p.settings?.[k]))clean.settings[k]=Math.max(lo,Math.min(hi,p.settings[k]))

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=5e3aea14d4b4">
+<link rel="stylesheet" href="css/game.min.css?v=45b52bdbdda9">
 <style>
 /* Keep the helm and the extended hand above the income panel on short phones. */
 @media (max-height: 740px) and (min-aspect-ratio: 1/2) {
@@ -103,7 +103,7 @@
 
       <div id="album"></div><div class="controls-box">
         <div class="search-row">
-          <input type="search" aria-label="Поиск героини" class="input-field" id="searchInput" placeholder="Поиск героини..." oninput="renderInventory()" />
+          <input type="search" aria-label="Поиск персонажа" class="input-field" id="searchInput" placeholder="Поиск персонажа..." oninput="renderInventory()" />
           <button class="btn" id="openFilters" aria-haspopup="dialog" onclick="showAlbumFilters()">Фильтры</button>
         </div>
       </div>
@@ -222,7 +222,9 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=2732299e3358"></script>
+<script defer src="js/game.min.js?v=ce82f20b646f"></script>
+
+<dialog id="soulBox" aria-labelledby="soulTitle" oncancel="event.preventDefault();backSoul()"></dialog>
 
 <dialog id="ledgerBox"></dialog>
 </body></html>

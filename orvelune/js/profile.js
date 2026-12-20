@@ -49,7 +49,7 @@
         </details><div class="actions"><button class="btn" onclick="openSettingsModal()">${ico('gear')} Настройки</button><button class="btn" onclick="switchProfileTab('ach')">Награды ›</button></div>
         <details><summary>Управление прогрессом</summary><button class="btn btn-danger" onclick="resetDemo()">Сбросить прогресс</button></details>`
       } else if (state.profileTab === 'hof') {
-        const tabs={unique:['Карты','Уникальные героини без дублей','cards'],season:['Сезон','Кубки арены в этом сезоне','trophy'],alltime:['Пик','Рекорд кубков арены за всё время','crown'],tower:['Башня','Высший пройденный этаж','tower'],power:['Сила','Сила текущего отряда','swords']}
+        const tabs={unique:['Карты','Уникальные карты без дублей','cards'],season:['Сезон','Кубки арены в этом сезоне','trophy'],alltime:['Пик','Рекорд кубков арены за всё время','crown'],tower:['Башня','Высший пройденный этаж','tower'],power:['Сила','Сила текущего отряда','swords']}
         const cat=Object.hasOwn(tabs,state.hofCategory)?state.hofCategory:'unique'
         const list = [
           ...HOF_RIVALS.map(r => ({ ...r, isMe: false })),

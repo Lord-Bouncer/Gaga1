@@ -34,8 +34,8 @@ const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){
  if(!c)return relic("star")
- const focus=[64,55,54,34,81,63,59,48,65,56,60,55,46,55,57,38,51,46,60,54,51,52,68,56][c.art]??50
- return `<img loading="${hq?"eager":"lazy"}" decoding="async" class="portrait" style="--focus:${focus}%" src="art/dawn/${hq?"":"s"}${c.art}.webp${!hq&&[0,13,25].includes(c.art)?"?v=37":heroArtVersion(c.art)}" alt="${c.name}">`
+ const focus=c.male?50:[64,55,54,34,81,63,59,48,65,56,60,55,46,55,57,38,51,46,60,54,51,52,68,56][c.art]??50
+ return `<img loading="${hq?"eager":"lazy"}" decoding="async" class="portrait" style="--focus:${focus}%" src="${cardImage(c,hq)}" alt="${c.name}">`
 }
 function renderPackVisual(p){
  const i=RANK_KEYS.indexOf(p.id)
