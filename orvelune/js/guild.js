@@ -444,7 +444,7 @@ function guildBoard(list,place,week,me){
  const ready=week?me.days>=3:me.today>0
  const banner=`<section class="leagueHead"><button onclick="byId('guildScroll').querySelector('.leagueMine')?.scrollIntoView({block:'center'})"><strong>Твоя гильдия · №${place} ↓</strong>${formatNum(list[place-1].value)} урона</button><div>До итогов<time id="${week?'weekClock':'guildClock'}"></time></div></section>
  <div class="hallActions">${['Рейтинг','Награды'].map((t,j)=>`<button aria-pressed="${guildRewards===!!j}" onclick="guildRewards=${!!j};paintGuild()">${t}</button>`).join('')}</div>`
- if(guildRewards)return banner+`<section class="treasury"><header><span>Место</span><span>Монеты</span><span>Осколки</span><span>Пак</span></header>
+ if(guildRewards)return banner+`<section class="guildPayouts"><header><span>Место</span><span>Монеты</span><span>Осколки</span><span>Пак</span></header>
  ${guildRanges.map((range,k)=>{
   const {coins,shards,pack}=guildPrize(k,week)
   return `<div class="${k===tier?'leagueMine':''}"><b>${range}</b><span>${ico('coin',17)} ${formatNum(coins)}</span><span>${shards?achievementMedal(47)+' '+shards:'—'}</span><span>${pack?renderPackVisual({id:pack})+' '+pack:'—'}</span></div>`
