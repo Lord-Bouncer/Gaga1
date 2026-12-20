@@ -188,3 +188,5 @@ html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{
 #lobby .heroLine button.heroPlate:first-child::after{content:none}
 #lobby .heroPlate img{display:block;width:100%;height:auto;pointer-events:none}
 #lobby .heroLine .heroPlate+button{flex:0 0 46px}
+#battleSubContent .bt-opp-card .lvSeal::before,#battleSubContent .bt-opp-card .lvSeal::after{content:none}
+#battleSubContent .bt-opp-card .lvText{top:50%;transform:translateY(-50%)}

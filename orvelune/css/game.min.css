@@ -5264,26 +5264,41 @@ html:not(.calm):not(.light) .armLarge{animation:forge35 .48s ease-out}
 body .fcard.collectible{border-radius:5% / 3.34%;background:#101328;isolation:isolate;overflow:hidden}
 body .collectible .rankFrame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 body .fcard.collectible .print:after{background:linear-gradient(transparent 62%,#09091a 96%)}
-body .fcard.collectible .cardPlinth{
- --edge:linear-gradient(117deg,#915017,#ffed9b 13%,#9f581a 22%,#fff5b7 45%,#da8732 65%,#fff9c6 83%,#8c491d);
- position:absolute;z-index:3;inset:auto 2.4% 3.2%;height:13%;border-radius:12cqw;pointer-events:none;
- background:linear-gradient(0deg,#070519ad,#07051944),linear-gradient(110deg,var(--jewel),#0d0915 52%,var(--jewel));
- box-shadow:inset 0 0 0 .64cqw #f7d384,inset 0 0 2cqw #a96123,0 .6cqw 1.4cqw #000c;
- color:#fff4cd;text-shadow:0 .6cqw .6cqw #090619;display:grid;place-items:center
-}
-.cardTitle{font:600 var(--label)/1 var(--royal);white-space:nowrap;transform:translateX(-1.5cqw)}
-.cardPlinth .elementSeal,.cardPlinth .lvSeal{position:absolute;display:grid;place-items:center;border-radius:50%;aspect-ratio:1;top:50%;transform:translateY(-50%);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--jewel) 45%,#120c19),#0a0613 85%) padding-box,var(--edge) border-box;border:.96cqw solid transparent;box-shadow:0 0 0 .48cqw #683613,0 .6cqw 1cqw #020416,inset 0 0 0 .5cqw #ffe38988}
-.cardPlinth .elementSeal{left:-.5%;width:21%}
-.cardPlinth .elementSeal svg{width:13cqw!important;height:13cqw!important;filter:drop-shadow(0 0 1.4cqw var(--element))}
-.cardPlinth .lvSeal{right:-.5%;width:25%;font:600 7.3cqw/1 var(--royal);white-space:nowrap}
-.lvSeal .arcStars{position:absolute;top:7%;color:#ffdc72;font:700 8.6cqw/1 Georgia,serif}
-.lvSeal .lvText{position:absolute;bottom:12%;letter-spacing:-.24cqw}
-.lvSeal.expanded .arcStars{inset:0}
-.arcStars i{position:absolute;transform:translate(-50%,-50%);font:normal 4.7cqw/1 serif;color:#e3c88a}
-.arcStars i.lit{color:#ffda64;text-shadow:0 0 1cqw #f88d16}
 .arcStars.kindle{animation:sealBright .65s ease-out}
 @keyframes sealBright{50%{filter:brightness(1.7);transform:scale(1.15)}}
 body .collectible.locked .cardPlinth{filter:saturate(.38)}
+
+/* Symmetric enamel strip, with live level and star count. */
+body .fcard.collectible .cardPlinth{
+ --edge:linear-gradient(128deg,#77411b,var(--metal) 15%,#fff5ce 21%,#ae6c24 31%,#ffea9d 48%,#ac641e 65%,#ffefbf 84%,#784219);
+ --enamel:color-mix(in srgb,var(--jewel) 27%,#10091c);
+ position:absolute;z-index:3;inset:auto 5% 3.4%;height:9.6%;pointer-events:none;
+ display:grid;place-items:center;border-radius:8cqw;
+ background:var(--edge);box-shadow:0 .35cqw .8cqw #030416
+}
+.cardPlinth::before{content:"";position:absolute;inset:.8cqw;border-radius:inherit;background:linear-gradient(var(--enamel),#0b0716 68%,var(--enamel));box-shadow:inset 0 0 1.2cqw #02010b}
+.cardPlinth .cardTitle{position:relative;width:50cqw;height:11.5cqw;filter:drop-shadow(0 .4cqw .3cqw #050213)}
+.cardPlinth :is(.elementSeal,.lvSeal){
+ position:absolute;top:50%;transform:translateY(-50%);width:20cqw;aspect-ratio:1;border-radius:50%;
+ display:grid;place-items:center;background:var(--edge);box-shadow:0 0 0 .35cqw #713c17,0 .6cqw .8cqw #05010e
+}
+.cardPlinth .elementSeal{left:-1cqw}
+.cardPlinth .lvSeal{right:-1cqw;white-space:nowrap;color:#fff4c9;text-shadow:0 .35cqw .45cqw #03010a}
+.cardPlinth .elementSeal svg,.cardPlinth .lvSeal::before{
+ content:"";position:absolute;width:89%;height:89%;border-radius:50%;overflow:hidden;
+ box-shadow:0 0 0 .28cqw #502508,0 0 0 .48cqw #fff0ae
+}
+.cardPlinth .lvSeal::before{background:radial-gradient(ellipse at top,var(--enamel),#090519 86%)}
+.cardPlinth :is(.lvSeal,.elementSeal)::after{
+ content:"";position:absolute;top:-1.35cqw;width:3.1cqw;height:3.1cqw;
+ background:conic-gradient(#fff8cb,var(--metal),#965221,#ffecad,#fff8cb);transform:rotate(45deg);border:.22cqw solid #794416
+}
+.lvSeal .arcStars{position:absolute;top:14%;color:#ffdc72;font:700 6.2cqw/1 Georgia,serif}
+.lvSeal .lvText{position:absolute;top:61%;transform:translateY(-47%);font:600 9.3cqw/1 var(--royal);font-variant-numeric:lining-nums;letter-spacing:-.3cqw}
+.lvSeal.triple .lvText{font-size:8cqw}
+.lvSeal.expanded .arcStars{inset:0}
+.arcStars i{position:absolute;transform:translate(-50%,-50%);font:normal 4.1cqw/1 serif;color:#ffe49e}
+.arcStars i.lit{color:#ffdc57;text-shadow:0 0 .6cqw #fb9623}
 
 /* Guild hall · one scrolling surface below the persistent controls */
 body.tab-guild .app-shell{height:var(--screen);min-height:0;padding-bottom:var(--bar);display:grid;grid-template-rows:auto minmax(0,1fr)}
@@ -5423,9 +5438,6 @@ body .fcard.collectible[class*="r-"] .print{border-radius:0;clip-path:none;mask:
 .r-SS{--opening:url(../art/frames/SS.png)}
 .r-SSS{--opening:url(../art/frames/SSS.png)}
 .r-UR{--opening:url(../art/frames/UR.png)}
-body .fcard.collectible .cardPlinth{inset-inline:4%;bottom:4%}
-body .cardPlinth .lvSeal{font-size:6.7cqw}
-body .cardPlinth .cardTitle{font-size:min(var(--label),11.4cqw)}
 /* Player and awards */
 .hallHead{flex:none;position:relative;z-index:2;text-align:center;background:linear-gradient(90deg,#0b102b,#22274a,#0b102b);box-shadow:0 1px #b9925575;isolation:isolate}
 .personalHead{margin-inline:-12px;color:#edce8f}
@@ -5621,13 +5633,6 @@ html[data-tone] body #rouletteModal .roulette-wheel,#rouletteModal .roulette-hub
 #muster footer{border-top:1px solid #e3c18a88;padding:5px 4px 0}
 @media(max-height:660px){#muster .raidSquad{width:51dvh}#muster{gap:2px}#muster .scout{line-height:1.1}}
 
-body .cardPlinth .lvSeal .lvText{inset:0;display:grid;place-items:center;font:650 8.7cqw/1 var(--ledger);letter-spacing:-.4cqw;font-variant-numeric:lining-nums;color:#fff4cc}
-body .cardPlinth .lvSeal:not(.expanded) .arcStars{top:0;left:50%;transform:translate(-50%,-34%);font:700 6.7cqw/1.1 Georgia,serif;background:#180e24;border:.5cqw solid #ecc888;border-radius:4cqw;padding:0 1.4cqw}
-body .cardPlinth .elementSeal svg{filter:drop-shadow(0 .55cqw .4cqw #090612) drop-shadow(0 0 1.1cqw var(--element))}
-body .collectible .cardPlinth .cardTitle{font-family:Royal,Georgia,serif;font-weight:600;line-height:1.28;letter-spacing:.08cqw;padding:0 .45cqw;color:#ffefbf;text-shadow:none;filter:drop-shadow(0 .52cqw .38cqw #080313)}
-@supports (background-clip:text){
- body .collectible .cardPlinth .cardTitle{background:linear-gradient(#fff9ce 18%,#fffdf3 40%,var(--metal) 75%,#ffe8ae);background-clip:text;color:transparent}
-}
 
 #guildScroll[data-page=top] .hallActions button{min-height:37px;font-size:16px}
 .leagueHead{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:linear-gradient(100deg,#322447ee,#141831db);border-block:1px solid #e6ba7766;text-align:right;font-size:12px}
@@ -5857,3 +5862,5 @@ html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{
 #lobby .heroLine button.heroPlate:first-child::after{content:none}
 #lobby .heroPlate img{display:block;width:100%;height:auto;pointer-events:none}
 #lobby .heroLine .heroPlate+button{flex:0 0 46px}
+#battleSubContent .bt-opp-card .lvSeal::before,#battleSubContent .bt-opp-card .lvSeal::after{content:none}
+#battleSubContent .bt-opp-card .lvText{top:50%;transform:translateY(-50%)}
