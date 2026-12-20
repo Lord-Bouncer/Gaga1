@@ -70,7 +70,6 @@ function renderTopbarAndIdle(){
  player.setAttribute('aria-current',state.activeTab==='profile'?'page':'false')
  player.setAttribute('aria-label','Мой профиль, уровень '+state.level+', '+state.xp+' XP'+(ready?', есть награды':''))
  byId('profTabAch').classList.toggle('unclaimed',ready)
- byId('guildNavDot').classList.toggle('show',!!guildBadge())
  if(state.activeTab==='home'){
    updateIncome()
    const badge=byId('dailyBadge')
