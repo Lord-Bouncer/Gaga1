@@ -88,8 +88,27 @@ function sheet(title,html){
 function act(label,fn,enabled=true,primary=false){
  return `<button class="btn ${primary?'btn-primary':''}" ${enabled?'':'disabled'} onclick="${fn}">${label}</button>`
 }
+// Source WebPs are 543×724. Each tuple is the visible item's bounds and
+// the last safe scanline before the next tile. Keep a single viewport in all menus.
+const weaponBounds={
+ w1_fire:[54,68,494,612,673],w1_water:[44,31,517,644,655],
+ w1_nature:[70,34,491,652,715],w1_light:[63,73,470,596,621],w1_dark:[79,86,501,578,712],
+ w2_fire:[49,28,512,633,665],w2_water:[54,19,518,645,655],
+ w2_nature:[88,15,474,650,713],w2_light:[49,24,520,616,622],w2_dark:[27,32,520,597,630],
+ w3_fire:[50,0,526,647,714],w3_water:[45,0,493,589,714],
+ w3_nature:[37,23,494,666,714],w3_light:[32,0,515,641,714],w3_dark:[17,15,525,543,714],
+ w4_astral:[37,0,531,656,714],w4_valkyrie:[6,0,532,591,714],
+ w4_eclipse:[6,69,537,568,714],w4_eternity:[20,0,520,653,714],w4_chronos:[13,0,525,590,714]
+}
 function armArt(w,cls='armIcon'){
- return `<img loading="lazy" src="weapons/${w.id}.webp" class="${cls}" alt="${w.name}" onerror="this.outerHTML=ico('swords',26)">`
+ const [l,t,r,b,cut]=weaponBounds[w.id]
+ const scale=Math.min(490/(r-l),656/(b-t))
+ const x=(543-(r+l)*scale)/2,y=(724-(b+t)*scale)/2
+ return `<svg class="weaponView ${cls}" viewBox="0 0 543 724" role="img" aria-label="${w.name}">
+ <rect width="543" height="724" fill="#05081b"/>
+ <svg x="${x}" y="${y}" width="${543*scale}" height="${cut*scale}" viewBox="0 0 543 ${cut}" overflow="hidden">
+ <image href="weapons/${w.id}.webp" width="543" height="724" style="--fade:${t?8:44}px;--end:${cut}px"/>
+ </svg></svg>`
 }
 function armSlot(c){
  const w=gear(c)
@@ -134,7 +153,7 @@ function armDetail(id,cid=''){
  }
  const next=a.owned&&a.stars<5
  const source=({w4_astral:'Рейды гильдии',w4_valkyrie:'Топ Арены за неделю',w4_eclipse:'Топ Башни за неделю',w3_fire:'Колесо призов и Башня',w1_fire:'Первый этаж Башни'})[id]||(['','Лавка','Башня','Башня','Лавка'][w.rank])
- sheet(w.name,`<div class="sanctum"><img class="armLarge" src="weapons/${id}.webp"><h3>${gradeW[w.rank]} · ${ELEMENTS[w.element]?.name||'Все стихии'} · ${a.owned?'★'.repeat(a.stars):'Не получено'}</h3>
+ sheet(w.name,`<div class="sanctum">${armArt(w,'armLarge')}<h3>${gradeW[w.rank]} · ${ELEMENTS[w.element]?.name||'Все стихии'} · ${a.owned?'★'.repeat(a.stars):'Не получено'}</h3>
  ${owner?'Носит '+owner.name:''}${c&&armStats(c,w,1).r>1?' · Резонанс +20%':''}
  <small> · ${source}</small><p>${w.effect} · ×${armStats(c||{},w,1).e}</p>
  <div class="rune">${stats(a.stars)}${next?'<hr>После улучшения<br>'+stats(a.stars+1):''}</div>
