@@ -41,9 +41,9 @@
       SoundFX.click();
       document.getElementById('cheatModalContent').innerHTML = `
         <div style="font-size:16px;font-weight:900;color:var(--gold-bright);display:flex;align-items:center;gap:7px;">${ico('wrench', 17, 'var(--gold)')} Панель читов (DEV)</div>
-        <div style="font-size:11px;color:var(--text-dim);">Инструменты для быстрого теста рамок, рулетки и баланса.</div>
+        ${testProgressControls()}
         <div style="display:flex;flex-direction:column;gap:7px;width:100%;">
-          <button class="btn btn-primary" style="width:100%;" onclick="arsenal.forEach(w=>{grantArm(w);bag(w).duplicates+=11});saveState();hideModal('cheatModal');switchTab('weapons')">Арсенал + дубли</button><button class="btn" onclick="applyCheat('coins100k')">${ico('coin', 14)} +100 000 монет</button>
+          <button class="btn" onclick="applyCheat('coins100k')">${ico('coin', 14)} +100 000 монет</button>
           <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('coins1m')">${ico('coin', 14)} +1 000 000 монет</button>
           <button class="btn btn-crimson" style="width:100%;" onclick="applyCheat('packs5')">${ico('pack', 14)} +5 паков КАЖДОГО ранга (F → UR)</button>
           <button class="btn btn-emerald" style="width:100%;" onclick="applyCheat('unlockAll')">${ico('cards', 14)} Открыть все ${CARDS_DB.length} карт (тест всех рамок)</button>
@@ -55,6 +55,56 @@
         </div>
         <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('cheatModal')">Закрыть</button>`;
       document.getElementById('cheatModal').classList.add('open');
+      byId('cheatModalContent').scrollTop=0;
+    }
+
+    function testProgressControls(){
+      const g=guild()
+      return `<section class="testProgress">
+        <h3>Оружие</h3>
+        <div class="testRow">
+          <select id="testWeapon" aria-label="Выбрать оружие">${arsenal.map(w=>`<option value="${w.id}">${gradeW[w.rank]} · ${w.name}</option>`).join('')}</select>
+          <button onclick="testWeaponGrant(byId('testWeapon').value)">Выдать</button>
+        </div>
+        <small>Повторная выдача добавит один дубль</small>
+        <button onclick="testWeaponGrant('all')">Все ${arsenal.length} предметов + дубли</button>
+        <h3>Гильдия${g?' · Ур. '+g.lvl+' / 20':''}</h3>
+        ${!g?'<small>Для прокачки вступи в гильдию</small>':g.lvl>=20?'<small>Достигнут максимальный уровень</small>':
+        `<div class="testRow"><button onclick="testGuildLevel('one')">+1 ур.</button>
+          <button onclick="testGuildLevel('crest')">Герб · ур. ${5*(1+Math.floor(g.lvl/5))}</button>
+          <button onclick="testGuildLevel('max')">Макс. 20</button></div>`}
+      </section>`
+    }
+
+    function testWeaponGrant(id){
+      const all=id==='all',pick=all?arsenal[0]:armBy(id)
+      if(!pick)return
+      const duplicate=bag(pick).owned
+      if(all)for(const w of arsenal){grantArm(w);bag(w).duplicates+=11}
+      else grantArm(pick)
+      armRank=armEl=''
+      hideModal('cheatModal')
+      switchTab('weapons')
+      const rail=byId('showcase')
+      const index=Array.from(rail.children).findIndex(item=>item.dataset.weapon===pick.id)
+      rail.scrollLeft=Math.max(0,index)*rail.clientWidth
+      syncShowcase()
+      byId('armory').scrollTop=0
+      showToast(all?'Выдан весь арсенал и дубли':pick.name+(duplicate?' · +1 дубль':' · получено'))
+    }
+
+    function testGuildLevel(mode){
+      GuildService.tick()
+      const g=guild()
+      if(!g||g.lvl>=20)return
+      const target={one:g.lvl+1,crest:5*(1+Math.floor(g.lvl/5)),max:20}[mode]
+      if(!Number.isInteger(target))return
+      // Add whole levels while preserving earned XP below the cap.
+      for(let lvl=g.lvl;lvl<target;lvl++)giveXP(guildXP(lvl))
+      saveState()
+      hideModal('cheatModal')
+      guildUI('quests')
+      showToast('Гильдия · Ур. '+g.lvl)
     }
 
     function applyCheat(type) {

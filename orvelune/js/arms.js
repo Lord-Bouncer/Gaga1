@@ -112,7 +112,7 @@ function armArt(w,cls='armIcon'){
 }
 function armSlot(c){
  const w=gear(c)
- return `<button class="armSlot" onclick="fittingRoom('${c.id}')">${w?armArt(w)+w.name+' · '+bag(w).stars+'★　›':'+ Надеть оружие'}</button>`
+ return `<button class="armSlot" onclick="fittingRoom('${c.id}')">${w?armArt(w):navigationEmblem('battle')}<span>Экипировка${w?'<small>'+w.name+' · '+bag(w).stars+'★</small>':''}</span> ›</button>`
 }
 function armCost(w){
  const i=bag(w).stars-1
@@ -167,6 +167,10 @@ function armOwners(id){
 }
 function armPicker(id){
  const c=heroBy(id)
+ if(!arsenal.some(w=>bag(w).owned)){
+  sheet('Выбор оружия','<p>Пока нет оружия. Первый клинок можно получить на первом этаже Башни.</p>'+act('Лавка','armShop()',true,true)+act('Назад',`fittingRoom('${id}')`))
+  return
+ }
  sheet(c.name+' · '+formatNum(getCardPower(c)),arsenal.filter(w=>bag(w).owned).sort((a,b)=>Number(b===gear(c))-Number(a===gear(c))).map(w=>act(armArt(w)+w.name+' → '+formatNum(armStats(c,w,baseCardPower(c)).power),`armDetail('${w.id}','${id}')`,true,w===gear(c))).join('')+act('Весь арсенал',"box35.close();hideModal('cardModal');switchTab('weapons')"))
 }
 function offers(){
@@ -216,7 +220,8 @@ function renderArsenal(){
  const list=arsenal.filter(w=>(!armRank||w.rank==armRank)&&(!armEl||w.element===armEl)).reverse()
  const owned=list.filter(w=>bag(w).owned),locked=list.filter(w=>!bag(w).owned)
  const active=Math.max(0,owned.findIndex(w=>w.id===byId('showcase')?.dataset.current))
- byId('armory').innerHTML=`<div class="relicTools"><strong>${arsenal.filter(w=>bag(w).owned).length}/${arsenal.length}</strong>
+ byId('armory').innerHTML=`<button class="gearEntry" onclick="openEquipment()">${navigationEmblem('battle')} Экипировка <span>›</span></button>
+ <div class="relicTools"><strong>${arsenal.filter(w=>bag(w).owned).length}/${arsenal.length}</strong>
  <select aria-label="Ранг" onchange="armRank=this.value;renderArsenal()">${opts(gradeW.map((n,i)=>[i||'',n||'Ранг']),armRank)}</select>
  <select aria-label="Стихия" onchange="armEl=this.value;renderArsenal()">${opts([['','Стихия'],...Object.entries(ELEMENTS).map(([k,e])=>[k,e.name]),['all','Все стихии']],armEl)}</select>
  <button onclick="armShop()"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 2H21L24 10Q21 14 18 10Q15 14 12 10Q9 14 6 10Q3 14 0 10ZM2 13H5V19H11V13H21V22H2Z"/></svg> Лавка</button></div>
@@ -264,22 +269,36 @@ const fittingFocus=[
  [94,24],[90,24],[88,27],[96,21],[92,21],[100,21],
  [97,25],[102,28],[89,20]
 ]
+function openEquipment(){
+ const current=armBy(byId('showcase')?.dataset.current)
+ const wearer=current&&heroBy(bag(current).equippedBy)
+ const c=wearer||favorite()||CARDS_DB.find(card=>state.owned[card.id])
+ if(c)fittingRoom(c.id)
+ else showToast('Сначала получи героиню из пака')
+}
 function fittingRoom(cid){
- const c=heroBy(cid),w=gear(c)
- if(!w)return armPicker(cid)
+ const c=heroBy(cid)
+ if(!c||!state.owned[cid])return
+ const w=gear(c)
+ const heroes=CARDS_DB.filter(card=>state.owned[card.id])
+ const step=delta=>heroes[(heroes.indexOf(c)+delta+heroes.length)%heroes.length].id
+ const arrow=delta=>heroes.length<2?'':`<button aria-label="${delta<0?'Предыдущая':'Следующая'} героиня" onclick="fittingRoom('${step(delta)}')">${delta<0?'‹':'›'}</button>`
+ const item=w?`<button class="orbitArm" onclick="armDetail('${w.id}','${cid}')"><span class="orbitRing">${armArt(w,'orbitBlade')}</span>
+ <strong>${w.name}</strong>${relicInfo(w)}</button>`:`<button class="orbitArm" onclick="armPicker('${cid}')"><span class="orbitRing emptyOrbit">+</span><strong>Надеть оружие</strong></button>`
+ const actions=w?`<div class="changeGear"><button onclick="armPicker('${cid}')">Сменить</button>
+ <button onclick="armDetail('${w.id}','${cid}')">${bag(w).stars===5?'Свойства':'Улучшить'}</button></div>
+ <button class="goldRule detach" onclick="equipArm('','${cid}')">Снять</button>`:
+ `<div class="changeGear"><button onclick="box35.close();hideModal('cardModal');switchTab('weapons')">Арсенал</button><button onclick="armPicker('${cid}')">Надеть оружие</button></div>`
  const base=baseCardPower(c),t=armStats(c,w,base)
  const [size,eye]=fittingFocus[c.art]||[95,24]
  const left=69-size*(portraitFocus[c.art]??.5)
  const statLine=(symbol,label,value)=>`<div>${navigationEmblem(symbol)}<small>${label}</small><strong>${value}</strong></div>`
  sheet('Экипировка',`<div class="atelierRoom"><section class="atelierScene" style="--art-size:${size}%;--art-left:${left}%;--eye:-${eye}%">${heroScene(c)}
- <button class="orbitArm" onclick="armDetail('${w.id}','${cid}')"><span class="orbitRing">${armArt(w,'orbitBlade')}</span>
- <strong>${w.name}</strong>${relicInfo(w)}</button></section>
- <div class="goldRule heroTitle">${jewel(c.element)}${c.name} · Ур. ${getCardLevel(cid)}</div>
+ ${item}</section>
+ <div class="heroSwitch">${arrow(-1)}<div class="goldRule heroTitle">${jewel(c.element)}${c.name} · Ур. ${getCardLevel(cid)}</div>${arrow(1)}</div>
  <div class="atelierStats">
  ${statLine('battle','Сила',formatNum(t.power))}${statLine('packs','Крит','+'+(t.crit*100).toFixed(1).replace('.',',')+'%')}${statLine('guild','Защита','+'+t.def)}
- <div class="bond"><span>${jewel(w.element)}<i>${t.r>1?'◆':'×'}</i>${jewel(c.element)}</span>
- ${t.r>1?'Резонанс +20%':'Без резонанса'}<small>Сила от оружия +${formatNum(t.power-base)}</small></div></div>
- <div class="changeGear"><button onclick="armPicker('${cid}')">Сменить</button>
- <button onclick="armDetail('${w.id}','${cid}')">${bag(w).stars===5?'Свойства':'Улучшить'}</button></div>
- <button class="goldRule detach" onclick="equipArm('','${cid}')">Снять</button></div>`)
+ <div class="bond">${w?`<span>${jewel(w.element)}<i>${t.r>1?'◆':'×'}</i>${jewel(c.element)}</span>
+ ${t.r>1?'Резонанс +20%':'Без резонанса'}<small>Сила от оружия +${formatNum(t.power-base)}</small>`:'Оружие не надето'}</div></div>
+ ${actions}</div>`)
 }

@@ -5776,3 +5776,34 @@ html[data-tone] body #battleSubContent .stockRow button.bt-buy:enabled :is(small
 #battleSubContent .stockRow button.bt-buy:disabled{opacity:.68}
 :is(.stockArt,.showArt,.relicArt,.orbitBlade)>rect{fill:#000}
 :is(.stockArt,.showArt,.relicArt,.orbitBlade) image{filter:contrast(1.15)}
+/* Keep vertical gestures inside the mini app, including over the carousel. */
+body.tab-weapons{height:var(--screen);overflow:hidden}
+body.tab-weapons .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--screen);min-height:0;padding-bottom:var(--bar)}
+.tab-weapons #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
+#view-weapons.active{min-width:0;min-height:0;gap:4px;padding-top:0}
+#view-weapons.active>:not(#armory){flex:none}
+#view-weapons #armory{flex:1 1 0;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:18px}
+#armory #showcase{overflow-y:hidden;touch-action:pan-x pan-y pinch-zoom}
+#armory .weaponView,#armory .wearer img{pointer-events:none;-webkit-user-drag:none}
+#armory .showPages button{font-size:28px!important;line-height:1;height:44px}
+@media(max-height:700px){body.tab-weapons #view-weapons>h2{display:none}}
+#cheatModalContent{max-height:calc(var(--screen) - var(--top) - var(--safe) - 24px);overscroll-behavior:contain}
+#cheatModalContent>*{flex:none}
+.testProgress{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 0 12px;border-bottom:1px solid #cfab7166}
+.testProgress h3{margin:4px 0 0;color:#ffdea0;font:600 19px/1.1 var(--royal)}
+.testProgress small{font:500 13px var(--ledger);color:#e1dcf0}
+.testRow{display:flex;gap:6px;min-width:0}
+.testProgress :is(button,select){border:1px solid #c7a775;border-radius:8px;min-height:44px;padding:4px 7px;background:#141d3a;color:#ffefcf;font:600 15px/1.15 var(--ledger)}
+.testProgress :is(select,.testRow button){flex:1;min-width:0}
+.testProgress select{flex:3;width:0}
+.testProgress button:hover,.testProgress button:active{color:#21132c;background:var(--metalwash)}
+.testRow button:nth-child(2){flex:1.55}
+#armory .gearEntry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:10px;min-height:44px;background:linear-gradient(95deg,#0d1127,#30234c,#0d1127);border:1px solid #d4ae76;border-radius:8px;color:#ffe4af;font:600 clamp(18px,5.6cqw,24px) var(--royal)}
+.gearEntry .nav-gold,.armSlot .nav-gold{width:24px;height:24px}
+.gearEntry span{font-size:25px;line-height:1}
+.armSlot small{display:block;color:#ffdd9e;font:500 13px var(--ledger)}
+.heroSwitch{display:flex;align-items:center;gap:3px;margin:2px 0 6px}
+#ledgerBox .heroSwitch .heroTitle{flex:1;margin:0;font-size:clamp(17px,5.6cqw,26px)}
+.heroSwitch button{width:40px;height:42px;border:1px solid #c2976866;border-radius:50%;font-size:29px!important;line-height:1!important}
+.emptyOrbit{font-size:2.4em;color:#ffdc91}
+.emptyOrbit:before,.emptyOrbit:after{font-size:16px}
