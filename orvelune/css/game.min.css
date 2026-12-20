@@ -5656,3 +5656,8 @@ body .collectible .cardPlinth .cardTitle{font-family:Royal,Georgia,serif;font-we
 html,body{overscroll-behavior-y:none}
 #guildScroll #hallRows{overflow:visible;max-height:none}
 #guildScroll{overscroll-behavior-y:none}
+
+.weaponView{aspect-ratio:3/4;vertical-align:middle;flex:none;overflow:hidden}
+.weaponView.armLarge{width:auto;max-width:90%}
+.weaponView>svg{overflow:hidden}
+.weaponView image{mask-image:linear-gradient(transparent,black var(--fade),black calc(var(--end) - 5px),transparent var(--end))}
