@@ -69,8 +69,15 @@ body #cardModalContent .ancestry span{display:flex;align-items:center;justify-co
 body #cardModalContent .ancestry span svg{position:static;display:inline-block;flex:none}
 body #cardModalContent .numbers,body #cardModalContent .price{background:var(--veil)}
 body .comfort select{padding-block:3px}
-body .fcard.collectible .print:before{content:"";position:absolute;inset:0 0 auto;height:92%;background:var(--bleed) center top/cover;transform-origin:50% 0;transform:translateY(var(--lift)) scaleY(-1);filter:blur(2px);opacity:.88}
-body .fcard.collectible:is([class*="r-"]) .print img.portrait{top:var(--lift);height:92%;mask-image:linear-gradient(transparent,#000 1%,#000 73%,transparent 93%)}
+/* The top reflection and image share the same containing block.
+   Overlap by one CSS pixel so fractional device pixels cannot open a seam. */
+body .fcard.collectible .print:before{
+ content:"";position:absolute;inset:calc(var(--lift) + 1px) 0 auto;height:92%;
+ background:var(--bleed) center top/cover;transform-origin:50% 0;transform:scaleY(-1);
+ pointer-events:none
+}
+html[data-tone] #view-inventory .collectible .print:before{filter:saturate(.91)}
+body .fcard.collectible:is([class*="r-"]) .print img.portrait{top:var(--lift);height:92%;mask-image:linear-gradient(#000 73%,transparent 93%)}
 body .fcard.collectible .print{background-color:#141329}
 body .book button{font-size:clamp(15px,4.7vw,21px);padding-inline:0;flex:1}
 #view-weapons .book button:nth-child(2){background:var(--metalwash);color:#281511;clip-path:var(--facet)}
