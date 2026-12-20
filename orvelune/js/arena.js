@@ -360,8 +360,9 @@
       </div>
       <div class="bt-prep-slots">${[0, 1, 2].map(i => {
         const c = pickedCards[i];
-        if (!c) return `<div class="bt-slot empty">${gear(c)?armArt(gear(c),"tinyArm"):""}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-plus">＋</span><span>Пусто</span></div>`;
-        return `<div class="bt-slot filled">${renderFramedCard(c, { onclick: `removePrepSlot(${i})` })}${gear(c)?armArt(gear(c),"tinyArm"):""}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-power">${ico('swords', 10)} ${formatCompact(Math.round(getCardPower(c) * bonus))}</span></div>`;
+        if (!c) return `<div class="bt-slot empty"><span class="bt-slot-index">${i + 1}</span><span class="bt-slot-plus">＋</span><span>Пусто</span></div>`;
+        const weapon = gear(c);
+        return `<div class="bt-slot filled">${renderFramedCard(c, { onclick: `removePrepSlot(${i})` })}${weapon ? armArt(weapon, "tinyArm") : ""}<span class="bt-slot-index">${i + 1}</span><span class="bt-slot-power">${ico('swords', 10)} ${formatCompact(Math.round(getCardPower(c) * bonus))}</span></div>`;
       }).join('')}</div>
       <div class="bt-affinity">${bonus > 1 ? `<b>Бонус башни +${Math.round((bonus - 1) * 100)}%</b> · ` : ''}<b>Урон +25%</b> ${['fire', 'nature', 'water', 'fire'].map(k => ico(ELEMENTS[k].icon, 14, ELEMENTS[k].color)).join(' › ')} ${ico('el_light', 14, ELEMENTS.light.color)} ↔ ${ico('el_dark', 14, ELEMENTS.dark.color)}</div>
       <div class="bt-finder">
