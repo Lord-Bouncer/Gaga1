@@ -5851,11 +5851,32 @@ html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{
 #battleSubContent .bt-opp-card .lvSeal::before,#battleSubContent .bt-opp-card .lvSeal::after{content:none}
 #battleSubContent .bt-opp-card .lvText{top:50%;transform:translateY(-50%)}
 
-/* Each lobby uses the whole illustration on short screens, extending the edges
-   with a muted copy. Keep noses on axis and controls clear of the faces. */
-#lobby .scene.soulHome{container-type:size;background:#10142d;isolation:isolate}
-#lobby .scene.soulHome::before{content:"";position:absolute;inset:-6%;background:var(--home) center/cover;filter:blur(14px) brightness(.66)}
-#lobby .scene.soulHome .soulArt{left:50%;top:0;width:min(100%,61cqh);height:100%;transform:translateX(calc(-50% + var(--shift,0%)));object-fit:cover;object-position:50% 30%;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+/* The main scene fills portrait phones. Only extra-wide rooms need a backdrop.
+   Keep the default art at its original exposure, respecting comfort settings. */
+#lobby .scene.soulHome{
+ container-type:size;isolation:isolate;
+ --scene-tone:brightness(min(1.12,calc(var(--brightness,.8)*1.25))) saturate(calc(var(--saturation,.87)*1.15))
+}
+#lobby .scene.soulHome::before{content:none}
+html body.tab-home #lobby .scene.soulHome img.soulArt{
+ left:0;top:0;width:100%;height:100%;object-fit:cover;
+ object-position:var(--focus,50%) 24%;filter:var(--scene-tone)
+}
+html #lobby .scene.soulHome::after{
+ background:linear-gradient(#060b258c,transparent 17%,transparent 74%,#060b258c);
+ opacity:1
+}
+#lobby .soulBackdrop{display:none}
+@container (min-aspect-ratio: 67/100){
+ #lobby .scene.soulHome .soulBackdrop{
+  display:block;position:absolute;inset:-5%;width:110%;height:110%;max-width:none;
+  object-fit:cover;object-position:center 24%;filter:var(--scene-tone) blur(10px)
+ }
+ html body.tab-home #lobby .scene.soulHome img.soulArt{
+  width:67cqh;left:calc(50% - 33.5cqh);
+  mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)
+ }
+}
 #lobby:has(.soulHome) .shortcuts{top:29%}
 #lobby:has(.soulHome) .heroLine .heroPlate:first-child{width:min(61vw,27dvh,250px)}
 #lobby:has(.soulHome) .lobby-bottom{bottom:1.5%}
@@ -5895,7 +5916,6 @@ html[data-tone] body #battleSubContent .bt-arena .bt-opp button.bt-cta:disabled{
 #soulBox :is(header,footer){flex-shrink:0}
 #soulBox .soulOption:focus-visible{outline:2px solid #fff3bd}
 #soulBox .soulOption .cardTitle,#cardModalContent img.cardTitle{object-fit:contain}
-@supports not (width:1cqh){#lobby .scene.soulHome .soulArt{width:min(100%,calc(var(--room)*.61))}}
 .soulMirror{object-fit:contain;display:block;width:30px;height:36px;flex:none}
 #cardModalContent .inspect .soulEntry{display:flex;align-items:center;justify-content:center;gap:3px}
 #soulBox .mirrorItem{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 0;color:#ffdfa7;font:600 19px/1.1 var(--royal);background:linear-gradient(90deg,transparent,#342850,transparent);border:0;padding:4px;width:100%}
