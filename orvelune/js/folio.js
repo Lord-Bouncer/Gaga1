@@ -24,7 +24,7 @@ function renderFramedCard(card,opts={}){
  const stars=starCount(card,lvl)
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}, звёзд ${stars} из 5" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
- <span class="print" style="--lift:${[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,6,8,6][card.art]}%;--bleed:url(${new URL(".",document.baseURI).href}art/dawn/${opts.size==="lg"?"":"s"}${card.art}.webp)">${renderCharacterArt(card,opts.size==='lg')}</span>
+ <span class="print" style="--lift:${[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,6,8,6][card.art]}%;--bleed:url(${new URL(".",document.baseURI).href}art/dawn/${opts.size==="lg"?"":"s"}${card.art}.webp${heroArtVersion(card.art)})">${renderCharacterArt(card,opts.size==='lg')}</span>
  <img class="rankFrame" alt="" src="art/frames/${rank}.webp">
  <span class="cardPlinth">
   <span class="elementSeal" title="${el.name}">${cardGem(el)}</span>

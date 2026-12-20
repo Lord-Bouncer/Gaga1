@@ -11,7 +11,7 @@ function chooseHero(id){
 function previewCard(c){openCardModal(c.id)}
 function heroScene(c=favorite()){
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
- return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp" fetchpriority="high" alt="${c.name}">`
+ return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
 }
 function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id){
  const c=CARDS_DB.find(x=>x.id===id)
@@ -27,8 +27,10 @@ function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id
 }
 // Position the face on the scene axis without stretching the portrait or exposing an edge.
 // Measured horizontal focus as a fraction of each full illustration.
-const portraitFocus=[.48,.53,.52,.52,.52,.548,.49,.5,.5,.5,.5,.51,.51,.49,.54,.49,.54,.51,.51,.48,.54,.5,.5,.48,.5,.5,.5]
+const portraitFocus=[.48,.58,.495,.46,.54,.60,.36,.495,.68,.54,.53,.63,.48,.49,.59,.50,.59,.64,.48,.45,.54,.56,.52,.45,.5,.5,.51]
 function portraitPosition(card){
+ // The new scenes are already composed for the full phone width.
+ if(card && heroArtVersion(card.art))return "--portrait-width:100%;--portrait-left:0%"
  const focus=portraitFocus[card?.art]??.5
  const width=50/Math.min(focus,1-focus)
  const left=focus>.5?100-width:0
@@ -39,7 +41,7 @@ function renderLobby(){
  byId('lobby').innerHTML=`<div class="scene" style="${portraitPosition(c)}">${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать любимую героиню" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
- <div class="shortcuts"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
+ <div class="shortcuts" style="${[4,5,6,8,17,19,22].includes(c?.art)?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
  <div class="lobby-bottom">
  ${c?`<div class="heroLine"><button onclick="openCardModal('${c.id}')">${elementSeal(c.element)}${c.name}</button><button onclick="pickFavorite()" aria-label="Сменить героиню">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать героиню':'Призови свою первую героиню'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
