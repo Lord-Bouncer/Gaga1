@@ -14,8 +14,6 @@ jobs:
           persist-credentials: false
       - run: |
           cd orvelune
-          npm install --no-save esbuild@0.28.2
-          PATH="$PWD/node_modules/.bin:$PATH" node build.mjs
           node tests/souls.cjs
           python -m pip install playwright
           python -m http.server 8808 --bind 127.0.0.1 &
