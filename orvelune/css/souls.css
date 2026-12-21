@@ -73,25 +73,40 @@ html body.tab-home #lobby .scene.soulHome img.survey{
 @media(max-height:700px){
  html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 42%}
 }
-#cardModalContent .sample img.survey[alt="Меркатия"]{object-position:center 25%}
 #lobby:has(.survey[alt="Сайра"]) .heroLine{flex-direction:row-reverse}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Сайра"]{object-position:50% 40%}
-#cardModalContent .sample img.survey[alt="Сайра"]{object-position:center 36%}
-#cardModalContent .sample img.survey[alt="Марис"]{object-position:center 42%}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Марис"]{height:113%;top:-12%;object-position:55% 36%}
 #lobby:has(.survey[alt="Марис"]) .shortcuts{top:18%}
-#cardModalContent .sample img.survey[alt="Руна"]{object-position:center 14%}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Руна"]{object-position:30% 0}
 #lobby:has(.survey[alt="Руна"]) .shortcuts{top:29%}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Вивьен"]{object-position:38% 13%}
 #lobby:has(.survey[alt="Вивьен"]) .shortcuts{top:17%}
-#cardModalContent .sample img.survey[alt="Вивьен"]{object-position:center 18%}
-#cardModalContent .sample img.survey[alt="Ивона"]{object-position:center 16%}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Ивона"]{object-position:55% 8%}
 #lobby:has(.survey[alt="Ивона"]) .shortcuts{left:1.5%;right:auto;top:15%}
 .kgScene img.survey[alt="Ивона"]{--side:59%;--sceneSize:124.4%}
 body .topbar:not(:has([aria-label="Тест"])){grid-template-columns:auto 44px 1fr 44px}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Лианора"]{object-position:50% 12%}
-#cardModalContent .sample img.survey[alt="Лианора"]{object-position:center 21%}
 #lobby:has(.survey[alt="Лианора"]) .shortcuts{top:12%}
-html body .kgFace[alt="Лианора"],html body .userSeal img.portrait[src*="/s36.webp"],html body #player .userSeal img.portrait[src*="/s36.webp"],html body #profileSubContent .userSeal img.portrait[src*="/s36.webp"]{object-position:center top}
+body .kgFace{object-position:center 0}
+/* Position from intrinsic image coordinates. Clamp the translation so the
+   crop cannot expose the background on either edge. */
+#cardModalContent .sample,#cardModalContent .choice{container-type:size}
+#cardModalContent .choice{width:100%;height:auto;padding:0}
+#cardModalContent .sample img.illustration,#cardModalContent .shelf .choice img.portrait{
+ position:absolute;inset:0 auto auto 0;width:var(--face-width);max-width:none;height:auto;
+ transform:translate(clamp(calc(100cqw - 100%),calc(50cqw - var(--face-x)),0px),
+                     clamp(calc(100cqh - 100%),calc(var(--eye-line,41cqh) - var(--face-y)),0px));
+ clip-path:none;border:0;border-radius:0
+}
+#cardModalContent .sample img.illustration{min-width:65cqh;mask-image:none;--eye-line:42cqh}
+#cardModalContent .choice b{white-space:nowrap;font-size:clamp(9px,12cqw,13px)}
+#cardModalContent .sample img.illustration:is([alt="Ивона"],[alt="Марис"],[alt="Сайра"],[alt="Никта"],[alt="Селена"],[alt="Меркатия"],[alt="Никт"]){--eye-line:48cqh}
+#cardModalContent .sample::before,#cardModalContent .sample::after{display:none}
+body .fcard.collectible[class*="r-"] .print img.portrait{
+ width:var(--frame-width);left:var(--frame-left);max-width:none;object-position:center top
+}
+html body .userSeal img.portrait,html body #player .userSeal img.portrait,html body #profileSubContent .userSeal img.portrait{
+ width:var(--frame-width);left:var(--frame-left);max-width:none;border-radius:0;
+ object-position:center var(--avatar-y)
+}
+body .kgFace:is([alt="Вивьен"],[alt="Найра"],[alt="Мэй"],[alt="Руна"]){object-position:center 18%}

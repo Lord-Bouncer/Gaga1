@@ -28,8 +28,8 @@ function applySouls(){
  for(const id of soulForms.keys())Object.assign(heroBy(id),soulCard(id,!!state.souls.forms[id]?.male))
 }
 function cardImage(c,hq){
- if(c.male)return 'art/souls/'+c.id+(hq?'':'-small')+'.webp'
- return 'art/dawn/'+(hq?'':'s')+c.art+'.webp'+(!hq&&[0,13,25].includes(c.art)?'?v=37':heroArtVersion(c.art))
+ if(c.male)return 'art/souls/'+c.id+(hq?'':'-small')+'.webp'+(c.id==='a2'?'?v=faces1':'')
+ return 'art/dawn/'+(hq?'':'s')+c.art+'.webp'+([5,8,12,15,21,22,24,32,33].includes(c.art)?'?v=faces1':!hq&&[0,13,25].includes(c.art)?'?v=37':heroArtVersion(c.art))
 }
 const soulMirror='<img class="soulMirror" src="art/souls/mirror.webp" alt="">'
 function soulButton(c){

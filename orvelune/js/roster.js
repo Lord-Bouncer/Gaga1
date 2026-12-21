@@ -64,10 +64,32 @@ CARDS_DB.push({
 })
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
+// Eye line in percent of the original images: card x/y, then lobby x/y.
+// Keep alternate forms independent from the collection ID.
+const faceAnchors={
+ 0:[50,24,38,28],1:[61,25,55,36],2:[57,27,50,21],3:[49,24,47,26],
+ 4:[63,17,56,22],5:[46,26,63,27],6:[42,26,36,28],7:[56,22,51,35],
+ 8:[46,21,70,24],9:[57,33,54,25],10:[41,28,53,24],11:[61,26,62,34],
+ 12:[53,27,49,15],13:[55,30,46,29],14:[63,22,59,40],15:[53,23,51,34],
+ 16:[52,26,57,25],17:[60,22,65,25],18:[56,19,50,21],19:[59,29,43,33],
+ 20:[54,20,53,24],21:[53,23,55,20],22:[56,18,52,24],23:[53,24,45,35],
+ 24:[52,26,51,22],25:[54,24,42,29],26:[61,26,51,27],
+ 28:[59,25,47,39],29:[54,22,57,44],30:[50,29,50,26],31:[36,28,51,32],
+ 32:[47,34,46,27],33:[56,25,58,35],35:[53,26,62,30],36:[53,20,52,31],
+ f1:[50,22,43,27],a2:[51,25,49,27],ur2:[54,21,50,30]
+}
+function faceStyle(c,scene=false){
+ const [cx,cy,lx,ly]=faceAnchors[c.male?c.id:c.art]||[50,25,50,25]
+ const x=scene?lx:cx,y=scene?ly:cy
+ const zoom=Math.min(scene?1.32:1.22,50/Math.min(x,100-x))
+ const frame=Math.min(zoom,1.15)
+ const left=Math.min(0,Math.max(100-frame*100,50-frame*x))
+ return `--frame-width:${(frame*100).toFixed(2)}%;--frame-left:${left.toFixed(2)}%;--avatar-y:${Math.max(0,3*y-78)}%;--face-x:${x}%;--face-y:${y}%;--face-width:${(zoom*100).toFixed(2)}%`
+}
 function renderCharacterArt(c,hq=false){
  if(!c)return relic("star")
  const focus=c.male?50:[64,55,54,34,81,63,59,48,65,56,60,55,46,55,57,38,51,46,60,54,51,52,68,56][c.art]??50
- return `<img loading="${hq?"eager":"lazy"}" decoding="async" class="portrait" style="--focus:${focus}%" src="${cardImage(c,hq)}" alt="${c.name}">`
+ return `<img loading="${hq?"eager":"lazy"}" decoding="async" class="portrait" style="--focus:${focus}%;${faceStyle(c)}" src="${cardImage(c,hq)}" alt="${c.name}">`
 }
 function renderPackVisual(p){
  const i=RANK_KEYS.indexOf(p.id)
