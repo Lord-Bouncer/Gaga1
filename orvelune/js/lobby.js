@@ -9,7 +9,6 @@ function chooseHero(id){
  switchTab('home')
 }
 function heroScene(c=favorite()){
- if(c?.id==='c4')return '<img class="illustration survey" src="art/portraits/27.webp" fetchpriority="high" alt="Ортана">'
  if(c?.male)return `<img class="illustration soulArt" src="art/souls/${c.id}-home.webp" fetchpriority="high" alt="${c.name}">`
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
  return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
@@ -40,7 +39,7 @@ function portraitPosition(card){
 }
 function renderLobby(rate){
  const c=favorite()
- byId('lobby').innerHTML=`<div class="scene${c?.male||c?.id==='c4'?' soulHome':''}" style="${portraitPosition(c)}">
+ byId('lobby').innerHTML=`<div class="scene${c?.male?' soulHome':''}" style="${portraitPosition(c)}">
  ${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
