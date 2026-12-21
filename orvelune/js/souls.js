@@ -119,7 +119,7 @@ async function commitSoul(){
  status.textContent='Проверяем изображения…'
  try{
   const c=soulCard(id,male)
-  const paths=[cardImage(c,true),cardImage(c,false),...(male?['art/souls/'+id+'-home.webp','art/souls/'+id+'.svg','art/souls/'+id+'-title.svg']:['art/'+(c.art===24?'queen':'portraits/'+c.art)+'.webp','art/nameplates/'+c.art+'.svg?v=2'])]
+  const paths=[cardImage(c,true),cardImage(c,false),...(male?['art/souls/'+id+'-home.webp','art/souls/'+id+'.svg?v=nikt','art/souls/'+id+'-title.svg?v=nikt']:['art/'+(c.art===24?'queen':'portraits/'+c.art)+'.webp'+(c.art>=27?'':heroArtVersion(c.art)),'art/nameplates/'+c.art+'.svg?v=2'])]
   await Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=src})))
  }catch{status.textContent='Не удалось загрузить облик. Попробуйте ещё раз.';return}
  finally{v.busy=false}

@@ -19,6 +19,7 @@ async function importGame(file){
       else if(['number','boolean'].includes(typeof dst[k])&&typeof dst[k]===typeof src[k]&&src[k]>=0)dst[k]=src[k]
     }
   }
+  retireCards(p)
   const clean=defaultState()
   copy(clean,p)
   Object.assign(clean,lobbyPreferences(p))

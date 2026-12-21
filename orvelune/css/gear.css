@@ -100,3 +100,6 @@ body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281
  #prepModalContent .bt-prep-tools .bt-mini{min-height:34px}
  .musterLine{flex-wrap:wrap;gap:4px}
 }
+
+/* Keep rank and level legible over bright lobby art. */
+.kgScene .kgName small{width:max-content;margin:2px auto 0;padding:2px 14px;line-height:1.15;background:linear-gradient(90deg,transparent,#0b0d27ed 14% 86%,transparent);color:#fff1cf;text-shadow:0 1px 2px #060616;font-weight:600}

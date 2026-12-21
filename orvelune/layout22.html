@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><style>body{margin:0;background:#121022;color:white}iframe{border:none;vertical-align:top}button{padding:9px}</style><nav></nav>
-<script>
-for(let s of ['lobby','heroes','inventory','weapons','kits','room','battle','tower','shop','prepare','guild','profile','packs','gearStore','item','upgrader']){
- let b=document.createElement('button');b.textContent=s;b.onclick=()=>document.querySelectorAll('iframe').forEach(f=>f.src='audit22.html?v=2&scene='+s);document.querySelector('nav').append(b)
-}
-for(let [w,h] of [[320,568],[360,640],[390,844],[430,932]]){
- let f=document.createElement('iframe');f.width=w;f.height=h;f.src='audit22.html?v=2&scene=lobby';document.body.append(f)
-}
-</script>
