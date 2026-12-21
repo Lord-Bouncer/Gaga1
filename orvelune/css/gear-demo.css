@@ -6017,3 +6017,11 @@ body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281
 .kgScene .kgName small{margin:1px 0}
 .kgRoom .kgLinks .kgBtn{padding-inline:1px}
 @media(max-height:650px){.kgScene img.illustration{top:40%}}
+#prepModalContent .bt-prep-bar{flex-wrap:wrap}
+#prepModalContent .bt-prep-squad-info{min-width:max-content}
+@media(max-width:425px){
+ #prepModalContent .bt-prep-squad-info{flex-direction:column;align-items:flex-start;gap:1px}
+ #prepModalContent .bt-prep-squad-info b{font-size:16px;line-height:1}
+ #prepModalContent .bt-prep-tools .bt-mini{min-height:34px}
+ .musterLine{flex-wrap:wrap;gap:4px}
+}

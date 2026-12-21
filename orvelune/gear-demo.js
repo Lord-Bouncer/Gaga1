@@ -3597,15 +3597,16 @@ function raidRun(){
  const type=s.day%5,me=g.members[0],tier=g.category
  const boss={hp:1e15,maxHp:1e15,isBoss:true,element:raidEls[type],base:[180,8500,85000][tier]}
  const party=raidGroup.map(id=>({...armFighter(heroBy(id)),c:heroBy(id)}))
- const aura=1+(Math.max(0,...party.map(x=>x.arm.id==='w4_astral'?x.arm.e:0)))*.10
- party.forEach(t=>{t.power=Math.round(t.arm.power*guildBuff('raid')*aura);t.maxHp=t.hp=Math.round(t.power*4.4)})
+ const raidAura=()=>1+(Math.max(0,...party.filter(x=>x.hp===undefined||x.hp>0).map(x=>x.arm.id==='w4_astral'?x.arm.e:0)))*.10
+ const initialAura=raidAura()
+ party.forEach(t=>{t.power=Math.round(t.arm.power*guildBuff('raid')*initialAura);t.maxHp=t.hp=Math.round(t.power*4.4)})
  kitStart(party)
  let damage=0,steps=[]
  for(let r=1;r<=10&&party.some(t=>t.hp>0);r++){
   let critical=false
   let barrier=type===4&&r%3===0?boss.base:0
   for(const a of party.filter(t=>t.hp>0)){
-   const raw=a.power*.72*getElementMult(a.c.element,boss.element)*(r%3===0&&type===2?.8:1)*(type===3?.92:1)
+   const raw=a.power*(raidAura()/initialAura)*.72*getElementMult(a.c.element,boss.element)*(r%3===0&&type===2?.8:1)*(type===3?.92:1)
    kitBegin(a,r)
    const crit=Math.random()<kitCrit(a,party,r)
    critical ||= crit
@@ -4312,7 +4313,15 @@ function restoreKit(s,p){
 }
 function kitLoad(id){
  const slots=Array(6).fill(null)
- for(const m of kitAll)kitCopies(m).forEach((a,i)=>{if(a.equippedBy===id)slots[m.slot||0]=kitKey(m,i)})
+ for(const m of kitAll){
+  const first=kitBook(m)
+  if(!first?.owned)continue
+  if(first.equippedBy===id)slots[m.slot||0]=kitKey(m)
+  else if(first.extra?.length){
+   const i=first.extra.findIndex(a=>a.equippedBy===id)
+   if(i>=0)slots[m.slot||0]=kitKey(m,i+1)
+  }
+ }
  return slots
 }
 function kitCounts(slots){
@@ -4573,7 +4582,7 @@ function renderKit(reset=false){
  if(!book.children.length)book.innerHTML=byId('view-inventory').querySelector('.book').innerHTML
  const slots=c?kitLoad(c.id):[],count=Math.max(0,...Object.values(kitCounts(slots)))
  el.innerHTML=`<section class="kg"><button class="kgHero" onclick="${c?'kitPickHero()':"switchTab('packs')"}">${c?kitAvatar(c):''}<span>${c?.name||'Открыть пак'}<small>${kitSummary(slots)}</small></span><i>${[1,2,3,4].map(n=>n<=count?'✦':'✧').join('')}</i>›</button>
- ${kitFilterBar()}<div class="kgScroll">${kitGrid(c)}<p>${kitItems.filter(m=>kitBook(m).owned).length}/60 · ${state.kit.marks} знаков кузницы</p></div>
+ ${kitFilterBar()}<div class="kgScroll" id="kitList">${kitGrid(c)}<p>${kitItems.filter(m=>kitBook(m).owned).length}/60 · ${state.kit.marks} знаков кузницы</p></div>
  ${c?kgBtn('Экипировка　›',`fittingRoom('${c.id}')`,true):''}</section>`
  el.querySelector('.kgScroll').scrollTop=y
 }
@@ -4643,7 +4652,12 @@ function kitDetail(key,id='',room=false){
   after[slot]=key
   const compare=kitStats(c,baseCardPower(c),after)
   body+=`<p>${c.name} · ${formatNum(kitStats(c).power)} → ${formatNum(compare.power)}<br>${kitSummary(after)}</p>`+kgStats(compare)
-  body+=kgBtn(on?'Снять':'Надеть · '+c.name,`kitWear(${args})`,!on)
+  if(owner&&!on){
+   const lost=kitLoad(owner.id)
+   lost[slot]=null
+   body+='<p>'+owner.name+' · '+formatNum(kitStats(owner).power)+' → '+formatNum(kitStats(owner,baseCardPower(owner),lost).power)+'<br>'+kitSummary(kitLoad(owner.id))+' → '+kitSummary(lost)+'</p>'
+  }
+  body+=kgBtn(on?'Снять':(before[slot]?'Заменить · ':'Надеть · ')+c.name,`kitWear(${args})`,!on)
   if(!room)body+=kgBtn('Выбрать персонажа',`kgChooseOwner('${key}','${id}')`)
  }
  if(x&&stars<5){
