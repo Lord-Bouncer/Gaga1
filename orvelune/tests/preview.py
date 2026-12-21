@@ -28,6 +28,7 @@ def check(size):
   card=p.locator('#inventoryGrid .fcard').first
   card.wait_for()
   assert name in card.get_attribute("aria-label")
+  card.locator('img.portrait').evaluate('e=>e.decode()')
   shot('2')
   card.click()
   p.locator('.recto img.portrait').evaluate('e=>e.decode()')
