@@ -3,6 +3,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict')
 let db={},nodes={},broken='',fail=false
 const elem=id=>nodes[id]??={id,style:{setProperty(){},getPropertyValue(){return ''},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},contains(){return false},toggle(){}},querySelector:elem,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},removeAttribute(){},appendChild(){},insertAdjacentHTML(){},replaceChildren(){},append(){},getAttribute(){},add(){},remove(){},scrollTo(){},parentElement:{querySelector:elem},focus(){},showModal(){this.open=true},close(){this.open=false},value:'',scrollTop:0}
 const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,confirm:()=>true,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
+o.expectedControls=process.env.TEST_BUILD==='1'?'function':'undefined'
 o.window=o
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
@@ -14,8 +15,9 @@ assert.equal(heroBy('f4').art,30)
 assert.equal(heroBy('d4').art,32)
 assert.equal(heroBy('sss4').art,35)
 assert.equal(heroBy('ur4').art,36)
-const ids=['f1','a2','ur2']
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрея','Мэй','Никта'])
+const ids=[...soulForms.keys()]
+assert(heroScene({id:'s4',art:31,male:true}).includes('s4-home.webp'))
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
 assert.equal(soulButton(heroBy('f1')),'')
 state.settings.uiSounds=false;state.settings.packSounds=false
 for(const id of ids){state.owned[id]=3;state.cardLevels[id]=7}
@@ -40,9 +42,9 @@ for(const id of ids){
  }
 }
 console.log('forms, preview, lobby, repeated switching, balance OK')
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрей','Мэйдзин','Никт'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
 state.settings.heroAvatar=true
-assert(accountPortrait().includes('ur2-small'))
+assert(accountPortrait().includes(state.favorite+'-small'))
 assert(soulSearch(heroBy('a2')).includes('Мэйдзин'))
 for(const c of CARDS_DB)for(const size of ['lg','md','sm'])assert(!renderFramedCard(c,{size}).includes('undefined'))
 setBroken('art/dawn/0.webp');await choose('f1',false);assert(heroBy('f1').male);setBroken('');leaveSoul()
@@ -67,7 +69,7 @@ for(const [anim,count] of [[false,1],[true,1],[true,5],[false,5]]){
  state.packInventory.F=2
  openPacks(1);assert(!soulView)
 }
-resetDemo();assert.equal(typeof applyCheat,'undefined')
+resetDemo();assert.equal(typeof applyCheat,expectedControls)
 console.log('animated and instant packs, duplicates, multi, release controls OK')
 let cases=0
 for(const id of ids){
@@ -97,5 +99,5 @@ for(const id of ids)for(const male of [true,false]){
  scene.onpointerdown({isPrimary:true,clientX:0,clientY:100});scene.onpointermove({isPrimary:true,clientX:140,clientY:100});scene.onlostpointercapture()
  assert(slab.style.transform.includes('rotateY(540deg)'))
 }
-console.log('6 card fronts/backs, pointer swipes, flip buttons OK')
+console.log(ids.length*2,'card fronts/backs, pointer swipes, flip buttons OK')
 })()`,o).catch(e=>{console.error(e);process.exitCode=1})

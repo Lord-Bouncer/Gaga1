@@ -1,4 +1,5 @@
 // Run from orvelune with esbuild 0.28.2 installed or on PATH.
+// Pass --test for the public playtest with local progress controls. Default builds exclude them.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -8,6 +9,7 @@ import { dirname, join } from 'node:path'
 // Development runs template.html directly. Pages also serves unbundled files.
 function source(file){
  const raw=readFileSync(file,'utf8')
+ if(process.argv.includes('--test'))return raw
  let s=raw
  switch(file){
   case 'template.html': s=s.replace(/^.*id="(?:btnTopCheat|cheatModal)".*\n/gm,'');break

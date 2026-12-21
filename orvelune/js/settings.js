@@ -63,8 +63,8 @@
       const g=guild()
       return `<section class="testProgress">
         <h3>Двойственность души</h3>
-        <button onclick="applyCheat('souls')">Получить три карты пилота</button>
-        <small>Фрея, Мэй и Никта · без повторных копий</small>
+        <button onclick="applyCheat('souls')">Получить карты с двумя обликами</button>
+        <small>${[...soulOriginals.values()].map(c=>c.name).join(', ')} · без повторных копий</small>
         <h3>Оружие</h3>
         <div class="testRow">
           <select id="testWeapon" aria-label="Выбрать оружие">${arsenal.map(w=>`<option value="${w.id}">${gradeW[w.rank]} · ${w.name}</option>`).join('')}</select>
@@ -113,7 +113,7 @@
       if (type === 'coins100k') { state.coins += 100000; showToast('+100 000 монет'); }
       else if (type === 'coins1m') { state.coins += 1000000; showToast('+1 000 000 монет'); }
       else if (type === 'packs5') { for (const r of RANK_KEYS) state.packInventory[r] = (state.packInventory[r] || 0) + 5; showToast('+5 паков всех рангов'); }
-      else if(type==='souls'){for(const id of soulForms.keys())state.owned[id]=Math.max(1,state.owned[id]||0);showToast('Карты пилота доступны в коллекции')}
+      else if(type==='souls'){for(const id of soulForms.keys())state.owned[id]=Math.max(1,state.owned[id]||0);showToast('Карты с двумя обликами доступны в коллекции')}
       else if (type === 'unlockAll') { for (const c of CARDS_DB) state.owned[c.id] = Math.max(2, state.owned[c.id] || 0); showToast(`Все ${CARDS_DB.length} карт открыты (по x2)`); }
       else if (type === 'resetRoulette') { state.roulette.lastSpinDate = null; showToast('Рулетка снова доступна!'); }
       else if (type === 'potions5') { for (const k of ITEM_KEYS) state.items[k] = (state.items[k] || 0) + 5; showToast('+5 всех зелий добавлено'); }

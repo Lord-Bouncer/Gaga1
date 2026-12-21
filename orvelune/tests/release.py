@@ -5,7 +5,7 @@ import os
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME"), args=["--no-sandbox"])
-    for filename, dev in [("template.html", True), ("index.html", False), ("template.html", False)]:
+    for filename, dev in [("template.html", True), ("index.html", os.getenv("TEST_BUILD")=="1"), ("template.html", False)]:
         page = browser.new_page(viewport={"width":360,"height":580})
         page.set_default_timeout(5000)
         errors = []
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
             test.click()
             page.locator("#cheatModal.open").wait_for()
             for _ in range(2):
-                page.get_by_text("Получить три карты пилота", exact=True).click()
+                page.get_by_text("Получить карты с двумя обликами", exact=True).click()
             assert page.evaluate("[...soulForms.keys()].every(id=>state.owned[id]===1)")
             page.locator("#cheatModal").get_by_text("Закрыть", exact=True).click()
         else:
