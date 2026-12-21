@@ -66,6 +66,17 @@
       }
     }
 
+    async function askSurrender(){
+      if(!battle || battle.finished || battlePaused)return
+      const current=battle
+      battlePaused=true
+      const accepted=await gameQuestionBox('Сдаться и засчитать поражение?')
+      if(current!==battle || current.finished)return
+      battlePaused=false
+      if(accepted)surrenderBattle()
+      else if(!current.waitingManual)scheduleNextTurn(450)
+    }
+
     function surrenderBattle() {
       if (!battle || battle.finished) return;
       battle.surrendered = true; battlePaused = false;
@@ -122,7 +133,7 @@
 
           ${battleParticipant(myAvSvg, getMyDisplayName(), myTotalPow, isTower ? null : myLg, 'is-ally', '<div class="arena-potions-dock" id="bPotionBar"></div>')}
           <div class="actions controls bt-controls">
-            <button class="arena-ctrl-btn danger" onclick="if(confirm('Сдаться и засчитать поражение?'))surrenderBattle()" aria-label="Сдаться">Сдаться</button>
+            <button class="arena-ctrl-btn danger" onclick="askSurrender()" aria-label="Сдаться">Сдаться</button>
             ${isTower ? '<button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Пауза</button>' : ''}
             <button class="arena-ctrl-btn ${state.battleSpeed === 2 ? 'is-on' : ''}" id="bSpeedBtn" onclick="toggleBattleSpeed()" aria-label="Скорость боя">x${state.battleSpeed}</button>
             <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" aria-pressed="${battleAuto}" onclick="toggleBattleAuto()" aria-label="Автобой">Авто</button>

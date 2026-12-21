@@ -120,10 +120,10 @@ function kitInfo(id){
 function kitPicker(id,slot){
  kgSheet(kitSlots[slot],kitGrid(heroBy(id),slot)+kgBtn('Перейти в лавку',slot?'kitShop()':'armShop()'),()=>fittingRoom(id,slot))
 }
-function kitWear(key,id,room){
+async function kitWear(key,id,room){
  const slots=kitLoad(id),slot=kitModel(key).slot||0
  slots[slot]=slots[slot]===key?null:key
- const ok=kitApply([{hero:id,slots}])
+ const ok=await kitApply([{hero:id,slots}])
  if(ok){if(room)fittingRoom(id,slot);else box35.close()}
  else if(ok===false)showToast('Проверьте доступность предмета')
 }
@@ -170,14 +170,14 @@ function kgChooseOwner(key,id){
  kgSheet('Выбрать персонажа',kitOwn().map(c=>kgBtn(kitAvatar(c)+c.name,`kitDetail('${key}','${c.id}')`)).join(''),()=>kitDetail(key,id))
 }
 function kgTrade(m){return m.slot?Math.floor(kitPrices[m.rank]/4):Math.min(m.rank,10-kitDay().exchange)}
-function kgSpend(mode,key,id,room){
+async function kgSpend(mode,key,id,room){
  const m=kitModel(key),x=kitCopy(key),a=kitBook(m),copies=kitCopies(m)
  if(!x)return
  const {d,price}=kitCost(m,x),need=mode==='raise'?d:1
  if(a.duplicates<need||mode==='raise'&&!kitCanRaise(m,x)||mode==='copy'&&copies.length>=3||
   mode==='trade'&&(copies.length!==3||!copies.every(z=>z.stars===5)||!kgTrade(m)))return
  const title=mode==='raise'?'Улучшить до '+(x.stars+1)+'★ за '+formatNum(price)+' мон.':mode==='copy'?'Создать отдельную копию 1★':'Обменять на знаки'
- if(!confirm(title+'? '+m.name+' · №'+(copies.indexOf(x)+1)+' · '+(heroBy(x.equippedBy)?.name||'Свободно')+'\nОстанется дублей: '+(a.duplicates-need)+'. Действие необратимо.'))return
+ if(!await gameQuestionBox(title+'? '+m.name+' · №'+(copies.indexOf(x)+1)+' · '+(heroBy(x.equippedBy)?.name||'Свободно')+'\nОстанется дублей: '+(a.duplicates-need)+'. Действие необратимо.'))return
  if(kitTransaction(()=>{
   a.duplicates-=need
   if(mode==='raise'){state.coins-=price;x.stars++}
@@ -199,10 +199,10 @@ function kitPresets(origin,team=['raid','prep'].includes(origin)){
  })
  kgSheet('Сборки · '+(team?'отряд':heroBy(origin)?.name),body,back)
 }
-function kgPresetAct(action,origin,key){
+async function kgPresetAct(action,origin,key){
  const saved=state.kit.saved,team=key.startsWith('team/'),rows=saved[key]
  if(action==='apply'){
-  if(origin==='raid'&&rows.length!==3)return alert('Для рейда нужны три персонажа')
+  if(origin==='raid'&&rows.length!==3)return gameQuestionBox('Для рейда нужны три персонажа','notice')
   const used=new Set(rows.flatMap(r=>r.slots).filter(Boolean)),changes=[]
   const resolved=rows.map(({hero,slots})=>({hero,slots:slots.map(key=>{
    if(!key||kitCopy(key))return key
@@ -212,13 +212,13 @@ function kgPresetAct(action,origin,key){
    used.add(other);changes.push(m.name+' · '+kitCopy(other).stars+'★')
    return other
   })}))
-  if(changes.length&&!confirm('Заменить недостающие экземпляры свободными копиями той же модели?\n'+changes.join('\n')))return
-  const result=kitApply(resolved,team)
-  if(result===false)return alert('Сборка недоступна. Проверьте владельцев и копии, затем запишите её заново.')
+  if(changes.length&&!await gameQuestionBox('Заменить недостающие экземпляры свободными копиями той же модели?\n'+changes.join('\n')))return
+  const result=await kitApply(resolved,team)
+  if(result===false)return gameQuestionBox('Сборка недоступна. Проверьте владельцев и копии, затем запишите её заново.','notice')
   if(result){if(origin==='raid')raidGroup=rows.map(r=>r.hero);kgBack()}
   return
  }
- if(rows&&!confirm(action==='save'?'Перезаписать сборку?':'Очистить только запись сборки?'))return
+ if(rows&&!await gameQuestionBox(action==='save'?'Перезаписать сборку?':'Очистить только запись сборки?'))return
  const ids=origin==='raid'?raidGroup:team?state.squadOrder:[origin]
  if(kitTransaction(()=>{if(action==='save')saved[key]=kitRows(ids);else delete saved[key]}))kitPresets(origin,team)
 }

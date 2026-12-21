@@ -45,12 +45,35 @@ function passportLeague(){
  switchTab('battle')
 }
 function overlayTop(){
- return document.querySelector('dialog[open]')||Array.from(document.querySelectorAll('.modal-backdrop.open')).pop()
+ return document.querySelector('#gameQuestion[open]')||document.querySelector('dialog[open]')||Array.from(document.querySelectorAll('.modal-backdrop.open')).pop()
 }
 function canReturn(){
  return state.activeTab==='guild'||state.activeTab==='profile'||leagueReturn||!!overlayTop()
 }
+function gameQuestionBox(message,kind='confirm'){
+ const box=byId('gameQuestion')
+ if(box.open)return Promise.resolve(null)
+ const input=box.querySelector('input'),cancel=box.querySelector('[type=button]'),ok=box.querySelector('[type=submit]')
+ const ask=kind==='input',notice=kind==='notice'
+ byId('questionTitle').textContent=notice?'Уведомление':ask?'Название гильдии':'Подтверждение'
+ byId('questionMessage').textContent=message
+ input.hidden=!ask
+ input.value=''
+ cancel.hidden=notice
+ ok.textContent=notice?'Понятно':'Подтвердить'
+ box.returnValue=''
+ return new Promise(resolve=>{
+  box.onclose=()=>{
+   box.onclose=null
+   resolve(box.returnValue==='accept'?(ask?input.value:true):null)
+  }
+  box.showModal()
+  const target=ask?input:notice?ok:cancel
+  target.focus()
+ })
+}
 function routeBack(){
+ if(byId('gameQuestion').open){byId('gameQuestion').close();return}
  if(isBusy)return
  const layer=overlayTop()
  if(layer){

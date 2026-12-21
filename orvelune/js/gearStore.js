@@ -1,7 +1,7 @@
 const kitPrices=[0,10,20,40,80],kitCoins=[0,2000,8000,32000,128000]
 let kgTarget='crown1',kgOffer=0
-function kitShop(id){
- if(id&&!kgChange(kitBy.get(id),true))return
+async function kitShop(id){
+ if(id&&!await kgChange(kitBy.get(id),true))return
  box35.close()
  if(byId('cardModal').classList.contains('open'))hideModal('cardModal')
  shopSection='kits';state.battleTab='shop';battlePositions.set('shop',0);switchTab('battle')
@@ -10,17 +10,17 @@ function kitGroup(m){
  return kitItems.filter(t=>t.rank===m.rank&&t.slot===m.slot)
 }
 function kgStarter(){return !state.kit.starter&&(state.tower.maxFloor>=1||state.tower.floor>1)}
-function kgSelect(rank,slot,target){
+async function kgSelect(rank,slot,target){
  const m=target?kitBy.get(target):kitItems.find(t=>t.rank==rank&&t.slot==slot)
- kgChange(m,!!target)
+ await kgChange(m,!!target)
  chooseStock('kits')
 }
-function kgChange(m,explicit){
+async function kgChange(m,explicit){
  if(!m)return false
  const p=state.kit.pity[m.rank+'-'+m.slot]
  if(p&&p.target!==m.id&&p.miss){
   if(!explicit){kgTarget=p.target;return true}
-  if(!confirm('Сменить цель и обнулить '+p.miss+' из 2 промахов?'))return false
+  if(!await gameQuestionBox('Сменить цель и обнулить '+p.miss+' из 2 промахов?'))return false
   if(!kitTransaction(()=>{p.target=m.id;p.miss=0}))return false
  }
  kgTarget=m.id
@@ -50,13 +50,13 @@ function kitStore(tabs){
 function kgSources(){
  kgSheet('Знаки кузницы','<article>Каждый день<p>Лавка · 5 бесплатно<br>Первая победа Арены · 5<br>Рейд · 5 за попытку, до 10<br>Новые этажи Башни · 3, 6 или 12, до 30</p></article><p>Выберите нужный предмет или откройте сундук. После двух промахов подряд выпадет цель. У каждого типа и ранга свой счётчик. Обмен за знаки не сбрасывает гарантию.</p>')
 }
-function kgBuy(mode,serial,day,n=1){
+async function kgBuy(mode,serial,day,n=1){
  if(serial!==kgOffer||day!==utcDay()){chooseStock('kits');return}
  const k=state.kit,d=kitDay(),m=kitBy.get(kgTarget),r=m.rank,key=r+'-'+m.slot,group=kitGroup(m)
  const price=kitPrices[r],coin=kitCoins[r],cost=mode==='chest'?price*.6*n:mode==='direct'?price:0
  if(![1,3].includes(n)||k.marks<cost||!['gift','direct','chest','coins','starter'].includes(mode))return
  if(mode==='gift'&&d.gift||mode==='coins'&&(d.shop||state.coins<coin)||mode==='starter'&&(!kgStarter()||r!==1))return
- if(mode!=='gift'&&!confirm((mode==='chest'?'Открыть сундук ×'+n:m.name+(kitBook(m).owned?' · дубль':''))+' · '+(mode==='coins'?formatNum(coin)+' мон.':cost+' ✧')+'?'))return
+ if(mode!=='gift'&&!await gameQuestionBox((mode==='chest'?'Открыть сундук ×'+n:m.name+(kitBook(m).owned?' · дубль':''))+' · '+(mode==='coins'?formatNum(coin)+' мон.':cost+' ✧')+'?'))return
  if(day!==utcDay()){chooseStock('kits');return}
  const results=[]
  if(!kitTransaction(()=>{

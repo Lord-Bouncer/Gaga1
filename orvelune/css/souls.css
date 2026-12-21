@@ -69,11 +69,9 @@ html body.tab-home #lobby .scene.soulHome img.survey{
  html body.tab-home #lobby .scene.soulHome img.survey[alt="Велисса"]{height:110%;top:-5%;object-position:49% 50%}
  #lobby:has(.survey[alt="Велисса"]) .shortcuts{top:21%}
 }
-#lobby:has(.survey[alt="Меркатия"]) .heroLine{flex-direction:row-reverse}
 @media(max-height:700px){
  html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 42%}
 }
-#lobby:has(.survey[alt="Сайра"]) .heroLine{flex-direction:row-reverse}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Сайра"]{object-position:50% 40%}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Марис"]{height:113%;top:-12%;object-position:55% 36%}
 #lobby:has(.survey[alt="Марис"]) .shortcuts{top:18%}
@@ -120,3 +118,37 @@ html body.tab-home #lobby .scene.soulHome img.soulArt:is([alt="Рунар"],[alt
  #soulBox header{padding-bottom:4px}
  #soulBox footer{padding-top:4px}
 }
+
+#lobby .shortcuts[hidden],#gameQuestion [hidden]{display:none}
+#cardModalContent .rankToggle{
+ margin-left:auto;white-space:nowrap;min-height:38px;padding:0 10px;
+ color:#f8da9c;font:600 14px var(--ledger);background:transparent
+}
+#cardModalContent .lobbyTile{position:relative;min-width:0}
+#cardModalContent .lobbyTile .choice{display:block}
+#cardModalContent .pinHero{
+ position:absolute;right:0;top:0;width:36px;height:36px;display:grid;place-items:start end;
+ padding:3px;background:none;border:0;color:#ffe4a8
+}
+.pinHero svg{
+ width:24px;height:24px;padding:3px;border-radius:50%;background:#090e27dc;border:1px solid #dcb779;
+ fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transform:rotate(35deg)
+}
+.pinHero[aria-pressed=true] svg{background:#ffdf91;color:#302041;fill:currentColor;transform:none}
+#gameQuestion{
+ box-sizing:border-box;width:min(91vw,380px);max-height:85dvh;margin:auto;
+ border:1px solid #e1b979;border-radius:16px;padding:19px;
+ color:#fff1cf;background:radial-gradient(ellipse at top,#2e2a56,#10112b 80%);
+ box-shadow:inset 0 0 0 4px #13142b,inset 0 0 0 5px #a481525e,0 12px 45px #050519bd;
+ text-align:center
+}
+#gameQuestion::backdrop{background:#05061cc4}
+#gameQuestion h2{color:#ffdc91;font:600 24px var(--royal);margin:0}
+#gameQuestion p{font:16px/1.45 var(--ledger);white-space:pre-line;overflow-wrap:anywhere;max-height:41dvh;overflow:auto;margin:15px 0}
+#gameQuestion input{box-sizing:border-box;width:100%;padding:10px;font-size:16px;background:#090e23;color:#fff4d2;border:1px solid #ae9167;border-radius:8px;margin-bottom:16px}
+#gameQuestion form>div{display:flex;gap:8px}
+#gameQuestion .btn{flex:1;min-width:0;min-height:44px;font-size:clamp(12px,3.8vw,15px);padding:6px 3px}
+#cardModalContent:has(.sample) .folio-head strong{font-size:clamp(16px,4.7vw,21px);line-height:1.12}
+#cardModalContent:has(.sample) .folio-head .dismiss{flex:none}
+#cardModalContent .lobbyTile .choice b{font-size:min(11.25cqw,13px);padding-inline:0}
+#gameQuestion .btn-primary{flex:1.26}
