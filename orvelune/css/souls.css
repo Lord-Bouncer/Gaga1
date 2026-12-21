@@ -71,5 +71,5 @@ html body.tab-home #lobby .scene.soulHome img.survey{
 }
 #lobby:has(.survey[alt="Меркатия"]) .heroLine{flex-direction:row-reverse}
 @media(max-height:700px){
- html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 20%}
+ html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 42%}
 }
