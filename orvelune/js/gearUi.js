@@ -123,6 +123,10 @@ async function kitWear(key,id,room){
  if(ok){if(room)fittingRoom(id,slot);else box35.close()}
  else if(ok===false)showToast('Проверьте доступность предмета')
 }
+function kitTurn(m,x){
+ const ratio=[504/862,494/864,496/806,558/844][m.rank-1]
+ return `<button class="kitTurn" aria-label="Перевернуть карту" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')"><span class="kitSpin" style="aspect-ratio:${ratio}"><span class="kitFront">${kitIcon(m)}</span><img src="art/gear-backs/${m.set}.webp" alt="Рубашка · ${m.name.split(' · ')[1]}"></span><span>↻ Перевернуть</span></button>`
+}
 function kitDetail(key,id='',room=false){
  const m=kitModel(key),slot=m.slot||0,a=kitBook(m),x=kitCopy(key),copies=kitCopies(m)
  const c=heroBy(id),owner=heroBy(x?.equippedBy),on=c&&owner===c
@@ -131,7 +135,7 @@ function kitDetail(key,id='',room=false){
  const stars=x?.stars||1
  const args=`'${key}','${id}',${room}`
  const source=({w4_astral:'Рейды гильдии',w4_valkyrie:'Топ Арены',w4_eclipse:'Топ Башни',w3_fire:'Колесо и Башня',w1_fire:'Первый этаж Башни'})[m.id]||'Лавка оружия'
- let body=`<div class="kgDetail">${kitIcon(m)}<div>${gradeW[m.rank]} · ${x?'★'.repeat(stars):'Не получено'}<p>${slot?'Сила +'+Number((m.rank*kitFactor(stars)).toFixed(2))+'%':source+' · '+(ELEMENTS[m.element]?.name||'Все стихии')}</p>
+ let body=`<div class="kgDetail">${m.set?kitTurn(m,x):kitIcon(m)}<div>${gradeW[m.rank]} · ${x?'★'.repeat(stars):'Не получено'}<p>${slot?'Сила +'+Number((m.rank*kitFactor(stars)).toFixed(2))+'%':source+' · '+(ELEMENTS[m.element]?.name||'Все стихии')}</p>
  ${x?(owner?'Носит · '+owner.name:'Свободно')+'<br>Дубли · '+a.duplicates:''}</div></div>`
  if(copies.length>1)body+='<div class="kgLinks">'+copies.map((v,i)=>kgBtn((heroBy(v.equippedBy)?.name||'№'+(i+1))+' '+v.stars+'★',`kitDetail('${kitKey(m,i)}','${id}',${room})`,x===v)).join('')+'</div>'
  body+=set?`<article>2/4 · ${set[3]}<p>4/4 · ${set[4]}</p></article>`:`<article>${slot?m.effect+' +'+ +(100*charmRate(m,stars)).toFixed(2)+'%':m.effect+' · ×'+armStats(c||{},m,1,stars).e+(c&&armStats(c,m,1,stars).r>1?' · Резонанс +20%':'')}</article>`
