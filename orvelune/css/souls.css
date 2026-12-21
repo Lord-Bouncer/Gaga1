@@ -77,3 +77,6 @@ html body.tab-home #lobby .scene.soulHome img.survey{
 #lobby:has(.survey[alt="Сайра"]) .heroLine{flex-direction:row-reverse}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Сайра"]{object-position:50% 40%}
 #cardModalContent .sample img.survey[alt="Сайра"]{object-position:center 36%}
+#cardModalContent .sample img.survey[alt="Марис"]{object-position:center 42%}
+html body.tab-home #lobby .scene.soulHome img.survey[alt="Марис"]{height:113%;top:-12%;object-position:55% 36%}
+#lobby:has(.survey[alt="Марис"]) .shortcuts{top:18%}
