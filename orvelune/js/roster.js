@@ -58,6 +58,10 @@ CARDS_DB.push({
  id:'sss4',art:35,name:'Ивона',role:'Дуэлянтка затмения',race:'Человек',age:'34',lobbyEyes:27,lift:14,
  rank:'SSS',element:'dark',title:'Дуэлянтка затмения · Человек · 34 г.'
 })
+CARDS_DB.push({
+ id:'ur4',art:36,name:'Лианора',role:'Повелительница приливов',race:'Дух океана',age:'417',lobbyEyes:31,lift:12,
+ rank:'UR',element:'water',title:'Повелительница приливов · Дух океана · 417 г.'
+})
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){
