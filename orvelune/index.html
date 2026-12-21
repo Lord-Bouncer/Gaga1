@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=9add13de122a">
+<link rel="stylesheet" href="css/game.min.css?v=345bbd98515e">
 <style>
 /* Keep the helm and the extended hand above the income panel on short phones. */
 @media (max-height: 740px) and (min-aspect-ratio: 1/2) {
@@ -13,6 +13,7 @@
   #lobby .scene img.illustration[src$="/portraits/25.webp"] { object-position: 50% 46%; }
 }
 </style>
+
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
@@ -93,7 +94,7 @@
     </section>
 
     <!-- VIEW 2: INVENTORY -->
-    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title">Коллекция (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
@@ -125,7 +126,7 @@
     </section>
 
     <!-- VIEW 3: UPGRADER -->
-    <section class="view" id="view-weapons"><h2>Оружие</h2><div class="book"></div><div id="armory"></div></section><section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-kits"><h2>Снаряжение</h2><div class="book"></div><div id="gearPane"></div></section><section class="view" id="view-weapons"><h2>Оружие</h2><div class="book"></div><div id="armory"></div></section><section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
       <div class="section-head">
         <div>
           <div class="section-title" id="upgTitleHead">Апгрейдер карт</div>
@@ -222,7 +223,7 @@
     </div>
   </div>
 
-<script defer src="js/game.min.js?v=87ed9af169c0"></script>
+<script defer src="js/game.min.js?v=6a9c02a681ed"></script>
 
 <dialog id="soulBox" aria-labelledby="soulTitle" oncancel="event.preventDefault();backSoul()"></dialog>
 

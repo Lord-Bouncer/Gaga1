@@ -1,0 +1,102 @@
+/* Equipment, inventory and the forge */
+html[data-tone] body .view>.book{display:flex;flex:none;gap:0;min-width:0;width:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:2px 0}
+html[data-tone] body .view>.book button{flex:1 0 auto;min-width:max-content;padding:0 7px;font:600 clamp(14px,4.05vw,19px)/1 var(--royal);min-height:44px}
+html[data-tone] body .view>.book button.kitCurrent{background:var(--metalwash);color:#281511;text-shadow:none;clip-path:var(--facet)}
+#view-kits.active{padding-top:0;gap:4px;min-height:0;overflow:hidden}
+#view-kits h2{flex:none;padding:6px;margin:0;text-align:center;font:600 27px/1.1 var(--royal);color:#ffeac0}
+#view-kits h2:before,#view-kits h2:after{content:"✦";font-size:15px;margin:0 12px;color:#edc783}
+#gearPane{min-height:0;flex:1;display:flex}
+.kg{width:100%;color:#ffeabd;text-align:center;font:600 18px/1.16 var(--royal);container-type:inline-size}
+.kg button,.kg select,.kg input{cursor:pointer;color:inherit;font:inherit;min-width:0;touch-action:manipulation}
+.kg button{border:0;background:none;padding:0}
+.kg button:active{filter:brightness(1.25)}
+.kg p,.kg small{display:block;color:#ede0f1;font:500 clamp(12px,3.55cqw,16px)/1.4 var(--ledger);margin:5px 0}
+.kg .kgBtn,.kgFilters select,.kgFilters button{width:100%;background:linear-gradient(115deg,#10172e,#242347,#0a1026);border:1px solid #bd975e;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px;min-height:44px;font:600 clamp(15px,4.6cqw,21px)/1.08 var(--royal);margin:5px 0;box-shadow:inset 0 0 0 2px #0e1028,inset 0 0 0 3px #c7975530}
+.kg .kgGold{color:#291407;background:linear-gradient(112deg,#bb7e3c,#ffda79 17%,#fff5cf 41%,#edbb63 78%,#ffeda1);text-shadow:0 1px #fff4bd;border-color:#fff1b1;clip-path:polygon(5% 0,95% 0,100% 30%,100% 70%,95% 100%,5% 100%,0 70%,0 30%);box-shadow:inset 0 0 0 2px #7f441298,inset 0 0 0 4px #fff4ba99}
+.kg button:disabled{filter:saturate(.25);opacity:.64}
+#gearPane>.kg{display:flex;flex-direction:column;min-height:0;gap:6px}
+#gearPane .kgHero{display:flex;align-items:center;text-align:left;flex:none;gap:9px;padding:4px 10px 4px 6px;font-size:clamp(23px,7cqw,34px);border:1px solid #d5ab73;border-radius:12px;background:linear-gradient(90deg,#0f102acc,#160d30cc 55%,#26145955),url(../art/portraits/25.webp) 50% 7% /cover;box-shadow:inset 0 0 0 3px #0a091bbe,inset 0 0 0 4px #ffcf7838}
+.kgFace{width:40px;aspect-ratio:1;object-fit:cover;object-position:50% 25%;border-radius:50%;border:1px solid #ffe3a2;box-shadow:0 0 8px #db83f770;flex:none}
+.kgHero .kgFace{width:16cqw;max-width:70px}
+.kgHero span{flex:1;line-height:1}
+.kgHero i{font-style:normal;color:#ffdd85;font-size:4.7cqw;letter-spacing:1px;text-shadow:0 0 8px #ffbb46}
+.kgHero small{margin:2px 0 0;font-size:clamp(11px,3.45cqw,15px)}
+.kgFilters,.kgActions,.kgLinks{display:flex;gap:5px;align-items:stretch}
+.kgFilters select,.kgFilters button{flex:1;font-size:clamp(14px,4.2cqw,20px);padding:3px;margin:0}
+.kgFilters option,.kg option{background:#121730;color:#ffe9af}
+.kgFilters select:nth-child(3){flex:1.55}
+.kgFilters button{max-width:44px}
+.kgScroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:3px 1px 9px}
+.kgGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.1cqw}
+.kg .kgTile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2.7cqw 0 1.4cqw;border:1px solid #cba670;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#452876,#161333 69%,#0b1027);box-shadow:inset 0 0 0 2px #08051d,inset 0 0 0 3px #fbc26729;font-size:clamp(14px,4.65cqw,21px)}
+.kgTile>span:not(.kgOrb){margin:auto 0 0}
+.kgTile b{position:absolute;top:3%;left:5%;z-index:2;color:#fff4c9;text-shadow:0 1px 4px #000}
+.kgTile small{color:#f9d487;font-size:clamp(10px,3cqw,14px);margin:0;line-height:1.15}
+.kgTile .kgFace{position:absolute;width:27%;top:43%;right:3%}
+.kgTile.kgLocked{border-color:#78647c}
+.kgLocked .kgOrb{opacity:.68}
+.kgTile[aria-pressed=true]{border-color:#ffdf88;box-shadow:inset 0 0 15px #8e40c9,0 0 5px #fda458}
+.kgOrb{width:79%;aspect-ratio:1;border:1.5px solid var(--ring,#e6bb75);background:#0b0a1f;display:grid;place-items:center;position:relative;border-radius:50%;box-shadow:0 0 0 1px #4f321c,0 0 0 2px #ffc87e61}
+.metal1{--ring:#bfc7da}.metal2{--ring:#79cfff}.metal3{--ring:#cc92ff}.metal4{--ring:#ffce6b}
+.kgOrb i{display:block;width:87%;height:87%;background-size:300% 400%;background-repeat:no-repeat;mix-blend-mode:screen;border-radius:18%}
+.kgOrb.resonate{box-shadow:0 0 0 1px #ff9846,0 0 0 2px #fff1bb,0 0 11px #fd9a58,inset 0 0 8px #fc974783}
+.kgOrb.resonate:before,.kgOrb.resonate:after{position:absolute;content:"✧";top:0;left:50%;transform:translate(-50%,-55%);color:#fff3be;text-shadow:0 0 5px #ffa209;font-size:15px}
+.kgOrb.resonate:after{top:100%}
+.kgOrb .kgSword{width:72%;height:90%;mix-blend-mode:screen}
+.kg .kgEmpty{border-style:dashed;font-size:26px;background:#0b0826b0}
+#gearPane>.kg>.kgBtn{flex:none;margin:0 0 5px;font-size:clamp(21px,6.3cqw,28px);min-height:48px}
+#ledgerBox.inGear{padding:0 12px 12px;border-radius:16px;background:linear-gradient(#111335e6,#090d21 86%),url(../art/palace.webp) center/cover}
+#ledgerBox.inGear header{margin:0 -12px 8px;padding:6px 9px 6px 49px;grid-template-columns:1fr 40px;font-size:clamp(19px,5.7vw,25px);background:linear-gradient(105deg,#0b1025,#242049,#0c1027)}
+#ledgerBox.inGear header:has(button+strong){grid-template-columns:40px 1fr 40px;padding-left:9px}
+#ledgerBox.inGear header button{width:38px;height:38px}
+#ledgerBox.inGear:has(.kgRoom){padding:0;width:min(99vw,455px);background:#090c23}
+#ledgerBox.inGear:has(.kgRoom) header{margin:0}
+.kgRoom{padding-bottom:4px}
+.kgScene{position:relative;width:100%;height:clamp(92cqw,calc(var(--visible-height,100dvh) - 300px),137cqw);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#493891,#0a0c24 74%)}
+.kgScene img.illustration{position:absolute;z-index:-2;width:var(--sceneSize,116%);max-width:none;height:auto;left:50%;top:36%;transform:translate(calc(0% - var(--side)),calc(0% - var(--eye)));object-fit:cover;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.kgScene:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#090c23e8,transparent 23%,transparent 78%,#090c23)}
+.kgScene .kgName{font:600 clamp(24px,8cqw,39px)/1 var(--royal);position:absolute;top:2%;left:0;width:100%;text-shadow:0 2px 6px #000;color:#ffe9b8;z-index:1}
+.kgName .facetGem{width:25px;height:25px;display:inline-grid}
+.kgName small{margin:1px 0;color:#ffe2ab}
+.kgScene .kgSlot{position:absolute;transform:translate(-50%,-50%);width:18%;display:grid;place-items:center;aspect-ratio:1}
+.kgSlot .kgOrb{width:95%}
+.kgSlot.chosen:after{content:'◆';font-size:15px;position:absolute;bottom:-12%;color:#efb9ff;text-shadow:0 0 6px #f937ff}
+.kgLines{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px #ff8e47);pointer-events:none}
+.kgRoom .kgSetName{width:100%;font-size:clamp(17px,5.5cqw,25px);margin:0 0 4px;min-height:44px}
+.kgSetName small{margin:2px auto}
+.kgStats{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:1px solid #cfa76791;margin:3px 0;padding:7px 0;font-size:clamp(14px,4.1cqw,19px)}
+.kgStats b{display:block;font:600 clamp(17px,5.45cqw,24px)/1.15 var(--royal);color:#ffe7ab}
+.kgStats span+span{border-left:1px solid #cea7696b}
+.kgRoom>:is(.kgActions,.kgLinks,.kgStats){margin-inline:9px}
+.kgActions .kgBtn{flex:1;font-size:clamp(16px,5cqw,23px)}
+.kgLinks .kgBtn{flex:1;font-size:clamp(14px,4.1cqw,19px)}
+.kgRoom .kgLinks .kgBtn{background:none;border:none;box-shadow:none;margin:0;min-height:42px}
+.kg article{border:1px solid #be95557d;border-radius:10px;padding:10px;margin:9px 0;background:linear-gradient(110deg,#161b3aee,#181538ed)}
+.kgDetail{display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:8px 0}
+.kgDetail .kgOrb{width:30%;flex:none}
+.kgShop{padding:6px 3% 30px}
+.kgMerchant{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:4px;min-height:26cqw;padding:4%;border:1px solid #b5a063;background:linear-gradient(90deg,#0a092bee,#100c2266),url(../art/armory-shop.webp) center/cover;border-radius:10px}
+.kgMerchant strong{font:600 6.4cqw var(--royal);text-shadow:1px 2px 5px #000}
+.kgShop .kgGrid{margin-block:9px}
+.kgShop .kgTile{font-size:4cqw}
+html body .bt-shop .stockTabs{grid-template-columns:1fr 1fr 1.42fr;gap:4px}
+html body .bt-shop .stockTabs button{font-size:clamp(14px,4.2vw,20px);padding:0 4px}
+@container(max-width:290px){.kgScroll .kgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:680px){#view-kits h2{display:none}#gearPane .kgHero{padding-block:3px}#gearPane .kgHero .kgFace{width:40px}#gearPane>.kg>.kgBtn{min-height:44px}}
+@media(prefers-reduced-motion:no-preference){.kgLines path{animation:litArc 1.9s ease-in-out infinite alternate}@keyframes litArc{from{opacity:.6}to{opacity:1}}}
+body.tab-kits{height:var(--screen);overflow:hidden}
+body.tab-kits .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--screen);min-height:0;padding-bottom:var(--bar)}
+body.tab-kits #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
+body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281511;text-shadow:none;clip-path:var(--facet)}
+
+.kgScene .kgName small{margin:1px 0}
+.kgRoom .kgLinks .kgBtn{padding-inline:1px}
+@media(max-height:650px){.kgScene img.illustration{top:40%}}
+#prepModalContent .bt-prep-bar{flex-wrap:wrap}
+#prepModalContent .bt-prep-squad-info{min-width:max-content}
+@media(max-width:425px){
+ #prepModalContent .bt-prep-squad-info{flex-direction:column;align-items:flex-start;gap:1px}
+ #prepModalContent .bt-prep-squad-info b{font-size:16px;line-height:1}
+ #prepModalContent .bt-prep-tools .bt-mini{min-height:34px}
+ .musterLine{flex-wrap:wrap;gap:4px}
+}

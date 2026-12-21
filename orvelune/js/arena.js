@@ -63,8 +63,9 @@
       box.scrollTop=0
     }
     function renderItemShopSub(box) {
-      const tabs=['potions','weapons'].map((key,i)=>`<button aria-pressed="${shopSection===key}" onclick="chooseStock('${key}')">${i?'Оружие':'Зелья'}</button>`).join('')
+      const tabs=['potions','weapons','kits'].map((key,i)=>`<button aria-pressed="${shopSection===key}" onclick="chooseStock('${key}')">${['Зелья','Оружие','Снаряжение'][i]}</button>`).join('')
       const weapons=shopSection==='weapons'
+      if(shopSection==='kits'){box.innerHTML=kitStore(tabs);return}
       box.innerHTML = `
         <div class="bt-shop">
           <div class="stockTabs">${tabs}</div>
@@ -356,7 +357,7 @@
       }).join('')}</div>
       <div class="bt-prep-bar">
         <div class="bt-prep-squad-info"><b>Отряд ${pickedCards.length}/3</b><span>${ico('swords', 12)} ${formatCompact(myPow)}</span></div>
-        <div class="bt-prep-tools"><button class="bt-mini" onclick="autoFillBestSquad()">Топ-3</button><button class="bt-mini" onclick="clearPrepSquad()">Сброс</button></div>
+        <div class="bt-prep-tools"><button class="bt-mini" onclick="kitPresets('prep')">Сборки</button><button class="bt-mini" onclick="autoFillBestSquad()">Топ-3</button><button class="bt-mini" onclick="clearPrepSquad()">Сброс</button></div>
       </div>
       <div class="bt-prep-slots">${[0, 1, 2].map(i => {
         const c = pickedCards[i];
