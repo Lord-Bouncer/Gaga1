@@ -17,13 +17,13 @@ jobs:
           node tests/souls.cjs
           python -m pip install playwright
           python -m http.server 8808 --bind 127.0.0.1 &
-          python tests/preview.py 05 s4 Велисса S index.html
+          python tests/preview.py 07 d5 Меркатия D index.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: orvelune-qa
           path: |
-            staging/new05/qa
+            staging/new07/qa
             orvelune/index.html
             orvelune/js/game.min.js
             orvelune/css/game.min.css
