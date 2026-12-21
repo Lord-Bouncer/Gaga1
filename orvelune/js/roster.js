@@ -38,6 +38,10 @@ CARDS_DB.push({
  id:'d5',art:33,name:'Меркатия',role:'Судья противовесов',race:'Ламия',age:'154',
  rank:'D',element:'light',title:'Судья противовесов · Ламия · 154 г.'
 })
+CARDS_DB.push({
+ id:'a4',art:34,name:'Дорсена',role:'Хранительница разломных карт',race:'Четырёхрукая хитиновая странница',age:'67',
+ rank:'A',element:'dark',title:'Хранительница разломных карт · Четырёхрукая хитиновая странница · 67 г.'
+})
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){
