@@ -101,7 +101,7 @@ function fittingRoom(id,slot=0){
  state.kit.preferred=id
  const slots=kitLoad(id),t=kitStats(c),n=kitCounts(slots),key=slots[slot],m=kitModel(key)
  const focus=c.male?soulForms.get(id).focus:portraitFocus[c.art]??.5
- const eyes=c.male?soulForms.get(id).eye:c.art===31?33:fittingFocus[c.art]?.[1]||24
+ const eyes=c.male?soulForms.get(id).eye:c.lobbyEyes??(c.art===31?33:fittingFocus[c.art]?.[1]||24)
  const size=Math.max(116,51/Math.min(focus,1-focus))
  const selected=key?m.name+' · '+kitCopy(key).stars+'★':kitSlots[slot]+' · Свободно'
  const pick=`kitPicker('${id}',${slot})`
