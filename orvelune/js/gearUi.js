@@ -20,6 +20,7 @@ function kitSummary(slots){
  return list.filter((s,i)=>!i||n[s]>=2).map(s=>kitSets.find(a=>a[0]===s)[1]+' · '+n[s]+'/4').join(' / ')||'Нет комплекта'
 }
 function kitIcon(m,on=false){
+ if(m?.set)return kitMini(m,null,on)
  if(!m)return '<span class="kgOrb kgEmpty">+</span>'
  return `<span class="kgOrb ${on?'resonate':''} metal${m.rank}">${m.slot?
  `<i style="background-image:url(art/kits/${m.atlas}.webp);background-position:${m.tile%3*50}% ${Math.floor(m.tile/3)*100/3}%"></i>`:armArt(m,'kgSword')}</span>`
@@ -58,9 +59,9 @@ function kitGrid(c,only=null){
  if(!items.length)return only===null?kgBtn('Ничего не найдено · Сбросить','kgClear()'):'<p>Пока нет подходящих предметов</p>'
  return '<div class="kgGrid">'+items.map(({m,x,idx,free,copies,priority})=>{
   const wearer=heroBy(x?.equippedBy)
-  return `<button class="kgTile ${x?'':'kgLocked'}" onclick="kitDetail('${kitKey(m,idx)}','${c?.id||''}',${only!==null})" aria-label="${m.name} · ${wearer?.name||(x?'Свободно':'Не получено')}">
-  <b>${gradeW[m.rank]}</b>${kitIcon(m,priority===0&&sets[m.set]>=2)}${wearer?kitAvatar(wearer):''}
-  <span>${kitSlots[m.slot||0]}</span><small>${x?'★'.repeat(x.stars)+(copies.length>1?' · '+free+' своб.':''):Math.min(state.kit.marks,kitPrices[m.rank])+' / '+kitPrices[m.rank]+' ✧'}</small></button>`
+  return `<button class="kgTile kgCardTile ${x?'':'kgLocked'}" onclick="kitDetail('${kitKey(m,idx)}','${c?.id||''}',${only!==null})" aria-label="${m.name} · ${wearer?.name||(x?'Свободно':'Не получено')}">
+  ${kitMini(m,x,priority===0&&sets[m.set]>=2)}${wearer?kitAvatar(wearer):''}
+  ${!x?'<small>'+Math.min(state.kit.marks,kitPrices[m.rank])+' / '+kitPrices[m.rank]+' ✧</small>':copies.length>1?'<small>'+free+' своб.</small>':''}</button>`
  }).join('')+'</div>'
 }
 function renderKit(reset=false){
@@ -84,12 +85,9 @@ function kgFind(q,room){
 function kgStats(t){
  return `<div class="kgStats"><span>Сила<b>${formatNum(t.power)}</b></span><span>Крит<b>+${+(t.crit*100).toFixed(1)}%</b></span><span>Защита<b>${t.def}</b></span></div>`
 }
-function kitLines(slots){
- const n=kitCounts(slots),pos=[[10,27],[10,53],[10,79],[90,27],[90,53],[90,79]]
- return `<svg class="kgLines" viewBox="0 0 100 100" preserveAspectRatio="none">${Object.keys(n).filter(s=>n[s]>=2).map((s,i)=>{
- const pts=[1,2,4,3].filter(j=>kitModel(slots[j])?.set===s).map(j=>pos[j])
- return `<path d="M${pts.map((p,j)=>j&&p[0]!==pts[j-1][0]?'Q50 '+(110+i*8)+' '+p:p).join(' ')}" fill="none" stroke="${i?'#86f4ff':'#ffe69c'}" stroke-width=".45" ${i?'stroke-dasharray="2 1"':''}/>`
- }).join('')}</svg>`
+function kitMini(m,x,on=false){
+ const art=m.set?`<img loading="lazy" decoding="async" alt="" src="art/gear-fronts/${m.id}.webp">`:kitIcon(m)
+ return `<span class="miniPlate metal${m.rank}${on?' attuned':''}"><span class="miniGrade">${gradeW[m.rank]}</span>${art}<span class="miniFoot">${kitSlots[m.slot||0]}${x?'<span>'+'★'.repeat(x.stars)+'</span>':''}</span></span>`
 }
 function fittingRoom(id,slot=0){
  const c=heroBy(id)
@@ -103,11 +101,15 @@ function fittingRoom(id,slot=0){
  const pick=`kitPicker('${id}',${slot})`
  kgSheet('Экипировка',`<div class="kgRoom"><section class="kgScene" style="--eye:${eyes}%;--side:${focus*100}%;--sceneSize:${size}%">${heroScene(c)}
  <button class="kgName" onclick="kitPickHero(true)">${jewel(c.element)} ${c.name} ‹›<small>${c.rank} · Ур. ${getCardLevel(c.id)}</small></button>
- ${kitLines(slots)}${slots.map((k,i)=>`<button aria-label="${kitSlots[i]} · ${kitModel(k)?.name||'Свободно'}" class="kgSlot ${i===slot?'chosen':''}" style="top:${27+i%3*26}%;left:${i<3?10:90}%" onclick="${slot===i?(k?`kitDetail('${k}','${id}',true)`:pick):`fittingRoom('${id}',${i})`}">${kitIcon(kitModel(k),n[kitModel(k)?.set]>=2)}</button>`).join('')}</section>
- <button class="kgSetName" onclick="kitInfo('${id}')">${kitSummary(slots)}<small>${selected} ›</small></button>
+ ${slots.map((k,i)=>{
+ const piece=kitModel(k),active=slot===i,action=!k?`kitPicker('${id}',${i})`:active?`kitDetail('${k}','${id}',true)`:`fittingRoom('${id}',${i})`
+ return `<button aria-label="${piece?.name||kitSlots[i]+' · Свободно'}" aria-pressed="${active}" class="kgSlot ${active?'chosen':''}" style="top:${27+i%3*28}%;left:${i<3?11:89}%" onclick="${action}">${piece?kitMini(piece,kitCopy(k),n[piece.set]>=2):'<span class="miniPlate emptyPlate">＋<span class="miniFoot">'+kitSlots[i]+'</span></span>'}</button>`
+ }).join('')}</section>
+ <button class="activePiece" onclick="${key?`kitDetail('${key}','${id}',true)`:pick}">${selected}　›</button>
+ <button class="kgSetName" onclick="kitInfo('${id}')">${kitSummary(slots)}<small>Бонусы комплектов ›</small></button>
  ${kgStats(t)}
- <div class="kgActions">${kgBtn(key?'Сменить':'Надеть',pick)}${kgBtn(key?(kitCopy(key).stars===5?'Свойства':'Улучшить'):'Сборки',key?`kitDetail('${key}','${id}',true)`:`kitPresets('${id}')`,true)}</div>
- <div class="kgLinks">${key?kgBtn('Снять',`kitWear('${key}','${id}',true)`)+kgBtn('Сборки',`kitPresets('${id}')`):''}${kgBtn('Герои','kitPickHero(true)')}</div></div>`)
+ <div class="kgActions">${key?kgBtn('Сменить',pick)+kgBtn(kitCopy(key).stars===5?'Свойства':'Улучшить',`kitDetail('${key}','${id}',true)`,true):kgBtn('Выбрать предмет',pick,true)}</div>
+ <div class="kgLinks">${key?kgBtn('Снять',`kitWear('${key}','${id}',true)`):''}${kgBtn('Сборки',`kitPresets('${id}')`)}${kgBtn('Герои','kitPickHero(true)')}</div></div>`)
 }
 function kitInfo(id){
  const c=heroBy(id),t=kitStats(c),n=kitCounts(kitLoad(id))
@@ -125,7 +127,7 @@ async function kitWear(key,id,room){
 }
 function kitTurn(m,x){
  const ratio=[504/862,494/864,496/806,558/844][m.rank-1]
- return `<button class="kitTurn" aria-label="Перевернуть карту" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')"><span class="kitSpin" style="aspect-ratio:${ratio}"><span class="kitFront">${kitIcon(m)}</span><img src="art/gear-backs/${m.set}.webp" alt="Рубашка · ${m.name.split(' · ')[1]}"></span><span>↻ Перевернуть</span></button>`
+ return `<button class="kitTurn" aria-label="Перевернуть карту" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')"><span class="kitSpin" style="aspect-ratio:${ratio}">${kitMini(m,x)}<img src="art/gear-backs/${m.set}.webp" alt="Рубашка · ${m.name.split(' · ')[1]}"></span><span>↻ Перевернуть</span></button>`
 }
 function kitDetail(key,id='',room=false){
  const m=kitModel(key),slot=m.slot||0,a=kitBook(m),x=kitCopy(key),copies=kitCopies(m)
