@@ -14,10 +14,6 @@ function heroScene(c=favorite()){
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
  return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
 }
-function lobbyPreferences(profile){
- const pins=Array.isArray(profile.lobbyPins)?profile.lobbyPins:[]
- return {lobbyPins:[...new Set(pins.filter(id=>heroBy(id)&&profile.owned?.[id]>0))],lobbyAscending:profile.lobbyAscending===true}
-}
 function lobbyChoices(){
  const pinned=state.lobbyPins.filter(id=>state.owned[id]>0)
  const rest=CARDS_DB.filter(c=>state.owned[c.id]>0&&!pinned.includes(c.id))

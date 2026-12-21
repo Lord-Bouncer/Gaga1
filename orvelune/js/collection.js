@@ -556,10 +556,11 @@
         (state.filterElem === 'ALL' || c.element === state.filterElem) &&
         (!q || soulSearch(c).toLowerCase().includes(q))
       );
+      const power=sort==="powerDesc"?powerLookup():null
       list.sort((a, b) => {
         const ca = state.owned[a.id] || 0, cb = state.owned[b.id] || 0;
         if (sort === 'rankDesc') return RANKS[b.rank].order - RANKS[a.rank].order || cb - ca;
-        if (sort === 'powerDesc') return getCardPower(b) - getCardPower(a);
+        if (sort === 'powerDesc') return power(b) - power(a);
         if (sort === 'countDesc') return cb - ca;
         return (cb > 0 ? 1 : 0) - (ca > 0 ? 1 : 0) || RANKS[b.rank].order - RANKS[a.rank].order;
       });

@@ -321,8 +321,9 @@
 
     function autoFillBestSquad() {
       SoundFX.click();
+      const power=powerLookup()
       const best3 = CARDS_DB.filter(c => (state.owned[c.id] || 0) > 0)
-        .sort((a, b) => getCardPower(b) - getCardPower(a))
+        .sort((a, b) => power(b) - power(a))
         .slice(0, 3);
       state.squadOrder = best3.map(c => c.id);
       saveState();
@@ -385,9 +386,10 @@
     }
     function prepList() {
       const list = CARDS_DB.filter(c => state.owned[c.id] && (!prepElement || c.element === prepElement) && c.name.toLowerCase().includes(prepQuery.trim().toLowerCase()));
-      list.sort((a, b) => prepSort === 'name' ? a.name.localeCompare(b.name, 'ru') : getCardPower(b) - getCardPower(a));
+      const power=powerLookup()
+      list.sort((a, b) => prepSort === 'name' ? a.name.localeCompare(b.name, 'ru') : power(b) - power(a));
       byId('choices').innerHTML = list.map(c => {
         const i = state.squadOrder.indexOf(c.id);
-        return `<div class="bt-shelf-item ${i >= 0 ? 'is-picked' : ''}">${i >= 0 ? `<span class="bt-pick-mark" aria-hidden="true">✓</span>` : ''}${renderFramedCard(c, { onclick: `togglePickPrepCard('${c.id}')` })}<span class="bt-shelf-power">${i >= 0 ? `<b>${i + 1}</b>` : ''}${ico('swords', 9)} ${formatCompact(getCardPower(c))}</span></div>`;
+        return `<div class="bt-shelf-item ${i >= 0 ? 'is-picked' : ''}">${i >= 0 ? `<span class="bt-pick-mark" aria-hidden="true">✓</span>` : ''}${renderFramedCard(c, { onclick: `togglePickPrepCard('${c.id}')` })}<span class="bt-shelf-power">${i >= 0 ? `<b>${i + 1}</b>` : ''}${ico('swords', 9)} ${formatCompact(power(c))}</span></div>`;
       }).join('') || '<button class="bt-shelf-empty" onclick="resetPrepFilters()">Нет карт · Сбросить фильтры</button>';
     }

@@ -271,7 +271,8 @@ function raidPick(){
 }
 function raidCandidates(sort){
  const mult=c=>getElementMult(c.element,raidEls[raidDay%5])
- const score=c=>armFighter(c).arm.power*(sort==='best'?mult(c):1)
+ const power=powerLookup()
+ const score=c=>power(c)*(sort==='best'?mult(c):1)
  return CARDS_DB.filter(c=>state.owned[c.id]).sort((a,b)=>
   (sort==='rank'?RANK_KEYS.indexOf(b.rank)-RANK_KEYS.indexOf(a.rank):sort==='element'?mult(b)-mult(a):0)||score(b)-score(a))
 }

@@ -1,11 +1,7 @@
-function stopGearLoad(error){
- document.body.textContent='Не удалось безопасно загрузить профиль. Исходные данные сохранены. Освободите место или откройте последнюю версию игры.'
- throw error
-}
 const kitOwn=()=>CARDS_DB.filter(c=>state.owned[c.id]>0)
-const kitHero=()=>kitOwn().find(c=>c.id===state.kit.preferred)||kitOwn().find(c=>c.id===state.favorite)||kitOwn()[0]
+function kitHero(){const owned=kitOwn();return owned.find(c=>c.id===state.kit.preferred)||owned.find(c=>c.id===state.favorite)||owned[0]}
 const kitFilter={slot:'',rank:'',set:'',search:'',status:''}
-const kitAvatar=c=>`<img class="kgFace" alt="${c.name}" src="${cardImage(c,false)}">`
+const kitAvatar=c=>`<img class="kgFace" loading="lazy" decoding="async" alt="${c.name}" src="${cardImage(c,false)}">`
 const kgBtn=(title,fn,primary=false,enabled=true)=>`<button class="kgBtn ${primary?'kgGold':''}" onclick="${fn}" ${enabled?'':'disabled'}>${title}</button>`
 const kgOptions=(rows,current)=>rows.map(([k,title])=>`<option value="${k}" ${current==k?'selected':''}>${title}</option>`).join('')
 let kgBack=null

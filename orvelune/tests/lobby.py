@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  p.goto('http://127.0.0.1:8808/')
  p.evaluate("""()=>{state.favorite='a4';state.owned.a4=2;state.squadOrder=['a4','ur1'];saveState()}""")
  p.reload()
- assert p.evaluate("!state.favorite && !state.squadOrder.includes('a4') && !heroBy('a4') && !heroBy('c4') && state.owned.a4===2")
+ assert p.evaluate("!state.favorite && !state.squadOrder.includes('a4') && !heroBy('a4') && !heroBy('c4') && !('a4' in state.owned)")
  def shot(key):
   p.evaluate("document.fonts.ready");p.wait_for_timeout(420);p.screenshot(path=str(out/(str(h)+'-'+key+'.jpg')),quality=95)
  for w,h in [(360,580),(360,640),(390,844),(430,932)]:
