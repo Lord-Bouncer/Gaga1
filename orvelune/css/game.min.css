@@ -5918,3 +5918,7 @@ body .fcard.collectible.r-A .print:has(img[src^="art/souls/a2"])::after{backgrou
 html body.tab-home #lobby .scene.soulHome img.survey{
  left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:none
 }
+@media(min-height:700px){
+ html body.tab-home #lobby .scene.soulHome img.survey[alt="Велисса"]{height:110%;top:-5%;object-position:49% 50%}
+ #lobby:has(.survey[alt="Велисса"]) .shortcuts{top:21%}
+}
