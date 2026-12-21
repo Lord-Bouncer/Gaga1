@@ -46,6 +46,10 @@ CARDS_DB.push({
  id:'ss4',art:29,name:'Марис',role:'Искательница жемчуга гроз',race:'Нереида',age:'96',lobbyEyes:44,lift:12,
  rank:'SS',element:'water',title:'Искательница жемчуга гроз · Нереида · 96 г.'
 })
+CARDS_DB.push({
+ id:'f4',art:30,name:'Руна',role:'Выдувающая рассвет',race:'Человек',age:'26',lobbyEyes:27,lift:8,
+ rank:'F',element:'fire',title:'Выдувающая рассвет · Человек · 26 г.'
+})
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){

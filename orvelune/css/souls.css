@@ -80,3 +80,6 @@ html body.tab-home #lobby .scene.soulHome img.survey[alt="Сайра"]{object-po
 #cardModalContent .sample img.survey[alt="Марис"]{object-position:center 42%}
 html body.tab-home #lobby .scene.soulHome img.survey[alt="Марис"]{height:113%;top:-12%;object-position:55% 36%}
 #lobby:has(.survey[alt="Марис"]) .shortcuts{top:18%}
+#cardModalContent .sample img.survey[alt="Руна"]{object-position:center 14%}
+html body.tab-home #lobby .scene.soulHome img.survey[alt="Руна"]{object-position:30% 0}
+#lobby:has(.survey[alt="Руна"]) .shortcuts{top:29%}
