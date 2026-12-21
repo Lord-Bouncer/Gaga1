@@ -24,11 +24,11 @@ function renderFramedCard(card,opts={}){
  const stars=starCount(card,lvl)
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}, звёзд ${stars} из 5" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
- <span class="print" style="--lift:${card.male?({ur2:8,f1:5,a2:1}[card.id]):[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,6,8,6][card.art]??(card.art===33?9:5)}%;--bleed:url(${new URL(".",document.baseURI).href}${cardImage(card,opts.size==="lg")})">${renderCharacterArt(card,opts.size==='lg')}</span>
+ <span class="print" style="--lift:${card.male?({ur2:8,f1:5,a2:1}[card.id]):[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,6,8,6][card.art]??card.lift??(card.art===33?9:5)}%;--bleed:url(${new URL(".",document.baseURI).href}${cardImage(card,opts.size==="lg")})">${renderCharacterArt(card,opts.size==='lg')}</span>
  <img class="rankFrame" alt="" src="art/frames/${rank}.webp">
  <span class="cardPlinth">
-  <span class="elementSeal" role="img" aria-label="${el.name}" title="${el.name}"><svg aria-hidden="true" viewBox="0 0 104 104"><use href="art/card-emblems.svg?v=2#gem-${card.element}"/></svg></span>
-  ${card.male?`<img class="cardTitle" alt="" src="art/souls/${card.id}-title.svg?v=nikt">`:`<svg class="cardTitle" viewBox="0 0 376 86" aria-hidden="true"><use href="art/card-emblems.svg?v=2#name${card.art}" fill="url(#cardLetterGold)"/></svg>`}
+  <span class="elementSeal" role="img" aria-label="${el.name}" title="${el.name}"><svg aria-hidden="true" viewBox="0 0 104 104"><use href="art/card-emblems.svg?v=28#gem-${card.element}"/></svg></span>
+  ${card.male?`<img class="cardTitle" alt="" src="art/souls/${card.id}-title.svg?v=nikt">`:`<svg class="cardTitle" viewBox="0 0 376 86" aria-hidden="true"><use href="art/card-emblems.svg?v=28#name${card.art}" fill="url(#cardLetterGold)"/></svg>`}
   ${levelSeal(lvl,stars,opts.size==='lg')}
  </span>
  ${opts.showDup&&count>1?`<span class="stockFlag" aria-label="Дубли: ${count-1}">${ico('cards',11)}${count-1}</span>`:''}</${tag}>`

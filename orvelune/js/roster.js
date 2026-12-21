@@ -38,6 +38,10 @@ CARDS_DB.push({
  id:'d5',art:33,name:'Меркатия',role:'Судья противовесов',race:'Ламия',age:'154',
  rank:'D',element:'light',title:'Судья противовесов · Ламия · 154 г.'
 })
+CARDS_DB.push({
+ id:'e4',art:28,name:'Сайра',role:'Похитительница оваций',race:'Человек',age:'27',lobbyEyes:39,lift:8,
+ rank:'E',element:'dark',title:'Похитительница оваций · Человек · 27 г.'
+})
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){

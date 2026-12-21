@@ -7,7 +7,8 @@ o.window=o
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
 vm.runInContext(`(async()=>{
-assert.equal(CARDS_DB.length,29)
+assert.equal(CARDS_DB.length,30)
+assert.equal(heroBy('e4').art,28)
 const ids=['f1','a2','ur2']
 assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрея','Мэй','Никта'])
 assert.equal(soulButton(heroBy('f1')),'')
@@ -44,7 +45,7 @@ fail(true);await choose('a2',false);assert(heroBy('a2').male);fail(false);leaveS
 const old=JSON.parse(JSON.stringify(state));delete old.souls;localStorage.setItem(STORAGE_KEY,JSON.stringify(old));assert.deepEqual(loadState().souls.forms,{})
 await importGame({size:2000,text:async()=>JSON.stringify({game:'ORVELUNE',state})})
 assert.equal(state.souls.forms.ur2.male,true)
-console.log('all 81 cards, avatar, search, missing art, quota, migration, import OK')
+console.log('collection, avatar, search, missing art, quota, migration, import OK')
 resetDemo()
 assert.equal(heroBy('a2').name,'Мэй')
 ids.forEach(id=>state.owned[id]=1)
