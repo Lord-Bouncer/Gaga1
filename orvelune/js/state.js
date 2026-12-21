@@ -86,8 +86,8 @@
         if (!raw) return defaultState();
         if(!JSON.parse(raw).kit&&!localStorage.getItem(STORAGE_KEY+'_beforeGear'))localStorage.setItem(STORAGE_KEY+'_beforeGear',raw)
         const p = JSON.parse(raw), b = defaultState();
-        if(p.favorite==="c4")p.favorite=null;
-        if(Array.isArray(p.squadOrder))p.squadOrder=p.squadOrder.filter(id=>id!=="c4");
+        if(p.favorite==="c4"||p.favorite==="a4")p.favorite=null;
+        if(Array.isArray(p.squadOrder))p.squadOrder=p.squadOrder.filter(id=>id!=="c4"&&id!=="a4");
         const migratedTab = p.orvelune ? p.activeTab : 'home';
         return {
           ...b, ...p, souls:restoreSouls(p.souls),

@@ -2,7 +2,7 @@
 const soulForms = new Map([
  ['f1', {name:'Фрей',role:'Капитан прилива',race:'Человек',eye:27,focus:.43}],
  ['a2', {name:'Мэйдзин',role:'Настоятель храма',race:'Человек',eye:27,focus:.47}],
- ['ur2',{name:'Нект',role:'Император бездны',race:'Дракон',eye:30,focus:.5}]
+ ['ur2',{name:'Никт',role:'Император бездны',race:'Дракон',eye:30,focus:.5}]
 ])
 const soulOriginals=new Map([...soulForms.keys()].map(id=>[id,{...heroBy(id)}]))
 function soulCard(id,male){

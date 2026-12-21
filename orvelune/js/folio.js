@@ -28,7 +28,7 @@ function renderFramedCard(card,opts={}){
  <img class="rankFrame" alt="" src="art/frames/${rank}.webp">
  <span class="cardPlinth">
   <span class="elementSeal" role="img" aria-label="${el.name}" title="${el.name}"><svg aria-hidden="true" viewBox="0 0 104 104"><use href="art/card-emblems.svg?v=2#gem-${card.element}"/></svg></span>
-  ${card.male?`<img class="cardTitle" alt="" src="art/souls/${card.id}-title.svg">`:`<svg class="cardTitle" viewBox="0 0 376 86" aria-hidden="true"><use href="art/card-emblems.svg?v=2#name${card.art}" fill="url(#cardLetterGold)"/></svg>`}
+  ${card.male?`<img class="cardTitle" alt="" src="art/souls/${card.id}-title.svg?v=nikt">`:`<svg class="cardTitle" viewBox="0 0 376 86" aria-hidden="true"><use href="art/card-emblems.svg?v=2#name${card.art}" fill="url(#cardLetterGold)"/></svg>`}
   ${levelSeal(lvl,stars,opts.size==='lg')}
  </span>
  ${opts.showDup&&count>1?`<span class="stockFlag" aria-label="Дубли: ${count-1}">${ico('cards',11)}${count-1}</span>`:''}</${tag}>`
