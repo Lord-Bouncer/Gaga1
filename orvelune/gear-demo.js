@@ -1403,6 +1403,7 @@ function mountAlbum(list){
           </div>
         </div>
         <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
+        ${qaStorage.getItem(STORAGE_KEY+"_beforeGear")?'<button class="btn" onclick="restoreBeforeGear()">Восстановить профиль до снаряжения</button>':""}
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }
@@ -3079,6 +3080,18 @@ async function importGame(file){
   location.reload()
  }catch(e){console.error(e);showToast('Не удалось прочитать сохранение ORVELUNE')}
 }
+function restoreBeforeGear(){
+ if(isBusy)return
+ try{
+  const raw=qaStorage.getItem(STORAGE_KEY+'_beforeGear')
+  if(!raw||qaStorage.getItem(STORAGE_KEY)!==lastProfile)return showToast('Проверьте профиль и перезагрузите игру')
+  const old=JSON.parse(raw)
+  if(!old.owned||old.kit||!confirm('Вернуться к прогрессу до появления снаряжения? Все более поздние изменения будут заменены. Сначала экспортируйте текущий профиль.'))return
+  qaStorage.setItem(STORAGE_KEY+'_beforeRestore',lastProfile)
+  qaStorage.setItem(STORAGE_KEY,raw)
+  location.reload()
+ }catch{showToast('Не удалось восстановить профиль')}
+}
 
 ;
 // Distinct materials and silhouettes, from steel to celestial foil.
@@ -4639,6 +4652,7 @@ function kitDetail(key,id='',room=false){
   body+=kgBtn('Улучшить · '+a.duplicates+'/'+d+' дубл. · '+formatNum(price)+' мон.',`kgSpend('raise',${args})`,!!on,kitCanRaise(m,x))
   if(state.coins<price)body+='<p>Не хватает '+formatNum(price-state.coins)+' мон.</p>'
  }
+ if(copies.length===3)body+='<p>Достигнут предел · 3 копии</p>'
  if(x&&copies.length<3)body+=kgBtn('Создать копию 1★ · 1 дубль',`kgSpend('copy',${args})`,false,a.duplicates>0)
  if(copies.length===3&&copies.every(z=>z.stars===5))body+=kgBtn('Обменять дубль · +'+kgTrade(m)+' ✧',`kgSpend('trade',${args})`,false,a.duplicates>0&&kgTrade(m)>0)
  if(!slot&&needW[m.rank])body+=kgBtn('Собрать · '+a.shards+'/'+needW[m.rank],`craftArm('${m.id}')`,false,a.shards>=needW[m.rank])
@@ -4706,6 +4720,20 @@ function kitCheat(){
  for(const m of kitItems){kitGrant(m);kitBook(m).duplicates+=36}
  state.kit.marks+=2000
  hideModal('cheatModal');switchTab('kits')
+}
+
+// Compare with the pre-equipment formula only during the first local migration.
+function kitMigrationSummary(){
+ const rates=[[3,4,5,6,8],[6,8,10,12,15],[10,13,16,20,25],[15,20,25,30,40]]
+ const rows=[]
+ for(const m of arsenal){
+  const a=kitBook(m),c=heroBy(a.equippedBy)
+  if(!c)continue
+  const b=baseCardPower(c),i=a.stars-1,f=[1,1.25,1.55,1.95,2.5][i]
+  const before=Math.round(b+(b*rates[m.rank-1][i]/100+Math.min(m.power*f,b*.3))*armStats(c,m,b,a.stars).r)
+  rows.push('<article>'+c.name+' · '+m.name+'<p>'+formatNum(before)+' → '+formatNum(getCardPower(c))+'</p></article>')
+ }
+ if(rows.length)kgSheet('Снаряжение','<p>Оружие, звёзды и владельцы сохранены. Теперь можно добавить четыре части брони и амулет. Вместе с оружием они дают до 40% итоговой силы.</p>'+rows.join('')+kgBtn('К снаряжению',"box35.close();switchTab('kits')",true))
 }
 
 ;
@@ -4793,6 +4821,7 @@ function kgBuy(mode,serial,day,n=1){
 }
 
 ;
+const showKitUpdate=!!state.weapons&&!state.kit
 applySouls()
 try{initArms(state)}catch(error){stopGearLoad(error)}
 if(state.kit.repaired)showToast('Снаряжение недоступных героев возвращено в инвентарь')
@@ -4828,6 +4857,7 @@ window.visualViewport?.addEventListener('resize',syncVisibleArea)
 window.addEventListener('resize',syncVisibleArea)
 window.addEventListener('pageshow',syncVisibleArea)
 tg?.onEvent?.('viewportChanged',syncVisibleArea)
+if(showKitUpdate)kitMigrationSummary()
 
 ;for(const c of CARDS_DB)state.owned[c.id]=1
 state.level=10;state.coins=4e6;state.kit.preferred='ur2';state.squadOrder=['ur2','a2','f1'];state.settings.music=false;state.settings.uiSounds=false;state.settings.battleSounds=false;state.tower.maxFloor=1
