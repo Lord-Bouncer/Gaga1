@@ -1,17 +1,17 @@
 /* One full-bleed illustration at every aspect ratio. */
 #lobby .scene.soulHome{
- isolation:isolate;
- --scene-tone:brightness(min(1.12,calc(var(--brightness,.8)*1.25))) saturate(calc(var(--saturation,.87)*1.15))
+ isolation:isolate
 }
 #lobby .scene.soulHome::before{content:none}
 html body.tab-home #lobby .scene.soulHome img.soulArt{
  left:0;top:0;width:100%;height:100%;object-fit:cover;
- object-position:var(--focus,50%) 27%;filter:var(--scene-tone)
+ object-position:var(--focus,50%) 27%;filter:none
 }
 html #lobby .scene.soulHome::after{
  background:linear-gradient(#060b258c,transparent 17%,transparent 74%,#060b258c);
  opacity:1
 }
+html #lobby .scene.soulHome:has(img.soulArt)::after{content:none;background:none}
 #lobby:has(.soulHome) .shortcuts{top:29%}
 #lobby:has(.soulHome) .heroLine .heroPlate:first-child{width:min(61vw,27dvh,250px)}
 #lobby:has(.soulHome) .lobby-bottom{bottom:1.5%}
@@ -73,6 +73,4 @@ html body.tab-home #lobby .scene.soulHome img.survey{
 @media(max-height:700px){
  html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 42%}
 }
-@media(max-height:700px){
- html body.tab-home #lobby .scene.soulHome img.survey[alt="Дорсена"]{object-position:50% 12%}
-}
+#cardModalContent .sample img.survey[alt="Меркатия"]{object-position:center 25%}

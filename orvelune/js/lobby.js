@@ -46,7 +46,7 @@ function renderLobby(rate){
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
  <div class="shortcuts" style="${(c?.male?c.id==='a2':[4,5,6,8,17,19,22].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
  <div class="lobby-bottom">
- ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
+ ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg?v=nikt':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
  updateIncome(rate)
 }
