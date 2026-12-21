@@ -1,0 +1,31 @@
+name: ORVELUNE preview
+on:
+  push:
+    branches: [qa/orvelune-heroines]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd orvelune
+          npm install --no-save esbuild@0.28.2
+          PATH="$PWD/node_modules/.bin:$PATH" node build.mjs
+          node tests/souls.cjs
+          python -m pip install playwright
+          python -m http.server 8808 --bind 127.0.0.1 &
+          python tests/preview.py 01 c4 Ортана C index.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orvelune-qa
+          path: |
+            staging/new01/qa
+            orvelune/index.html
+            orvelune/js/game.min.js
+            orvelune/css/game.min.css
