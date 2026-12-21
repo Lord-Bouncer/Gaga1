@@ -127,13 +127,13 @@ const GuildService={
   s.home=makeHouse(i,name);s.home.next=s.home.members.length-1
   s.tier??=raidTier();s.home.category=s.tier;chron('Вступление · '+s.home.name);guildSave()
  },
- leave(disband=false,kicked=false){
+ async leave(disband=false,kicked=false){
   this.tick()
   const g=guild(),s=order()
   if(!g||disband!==(g.members[0].role===3))return
   if(disband){
-   if(!confirm('Расформировать гильдию?')||prompt('Введи название для подтверждения')!==g.name||!confirm('Удалить гильдию окончательно?'))return
-  }else if(!kicked&&!confirm('Покинуть гильдию? Следующее вступление через 24 часа.'))return
+   if(!await gameQuestionBox('Расформировать гильдию?')||await gameQuestionBox('Введи название для подтверждения','input')!==g.name||!await gameQuestionBox('Удалить гильдию окончательно?'))return
+  }else if(!kicked&&!await gameQuestionBox('Покинуть гильдию? Следующее вступление через 24 часа.'))return
   // Lock earned standings to the departing membership. The week has only one reward ID.
   settleHouse(g,s.day,false);settleHouse(g,s.day,true)
   chron('Выход · '+g.name);s.home=null;s.until=Date.now()+(kicked?1:24)*3600000;guildSave()
@@ -525,11 +525,11 @@ function membersUI(key){
  ${m.id&&me.role===3?act(m.role===2?'Снять звание':'Хранитель',`role35(${m.id},2)`,m.role===2||order().day-m.age>=7&&g.members.filter(x=>x.role===2).length<3)+act('Передать лидерство',`role35(${m.id},3)`):''}
  ${m.id&&(me.role===3||me.role===2&&!m.role)?act('Исключить',`role35(${m.id},0)`):''}</div>`).join('')
 }
-function role35(id,role){
+async function role35(id,role){
  const g=guild(),me=g.members[0],m=g.members.find(m=>m.id===id)
  if(!id||!m||me.role!==3&&!(me.role===2&&!role&&!m.role))return
- if(role===3){if(!confirm('Передать управление?'))return;me.role=0;m.role=3}
- else if(!role){if(!confirm('Исключить участника?'))return;g.members.splice(g.members.indexOf(m),1)}
+ if(role===3){if(!await gameQuestionBox('Передать управление?'))return;me.role=0;m.role=3}
+ else if(!role){if(!await gameQuestionBox('Исключить участника?'))return;g.members.splice(g.members.indexOf(m),1)}
  else if(m.role===2)m.role=0
  else if(order().day-m.age>=7&&g.members.filter(x=>x.role===2).length<3)m.role=2
  else return
@@ -559,7 +559,7 @@ function guildForm(){
   if(preview)preview.innerHTML=crest(Number(form.elements.crest.value),v.lvl)+safeText(form.elements.name.value)
  }
 }
-function edit35(form){
+async function edit35(form){
  const v=Object.fromEntries(new FormData(form)),day=order().day
  let g=guild()
  const err=t=>byId('guildError').textContent=t
@@ -574,7 +574,7 @@ function edit35(form){
   if(g.crest!==v.crest&&g.changed===day)return err('Смена герба завтра')
   if(g.name!==v.name){
    if(day-g.renamed<7||state.coins<10000)return err('Смена недоступна')
-   if(!confirm('Списать 10 000 монет за переименование?'))return
+   if(!await gameQuestionBox('Списать 10 000 монет за переименование?'))return
    state.coins-=10000;g.renamed=day
   }
   if(g.crest!==v.crest)g.changed=day

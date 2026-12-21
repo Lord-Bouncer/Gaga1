@@ -240,5 +240,14 @@
 <script src="js/lobby.js"></script>
 <script src="js/transfer.js"></script>
 <script src="js/folio.js"></script>
+<dialog id="gameQuestion" aria-labelledby="questionTitle" aria-describedby="questionMessage">
+ <form method="dialog">
+  <h2 id="questionTitle"></h2>
+  <p id="questionMessage"></p>
+  <input aria-label="Название гильдии" maxlength="20" autocomplete="off">
+  <div><button class="btn" type="button" onclick="this.closest('dialog').close()">Отмена</button>
+  <button class="btn btn-primary" type="submit" value="accept">Подтвердить</button></div>
+ </form>
+</dialog>
 <dialog id="ledgerBox"></dialog><script src="js/arms.js"></script><script src="js/guild.js"></script><script src="js/routes.js"></script><script src="js/steel.js"></script><script src="js/gear.js"></script><script src="js/gearCombat.js"></script><script src="js/gearUi.js"></script><script src="js/gearStore.js"></script><script src="js/main.js"></script>
 </body></html>

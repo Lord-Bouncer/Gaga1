@@ -147,7 +147,7 @@ function kitTransaction(work){
  return true
 }
 function kitRows(ids){return ids.map(hero=>({hero,slots:kitLoad(hero)}))}
-function kitApply(rows,team=false){
+async function kitApply(rows,team=false){
  const ids=new Set(),keys=new Set(),notes=[]
  for(const {hero,slots} of rows){
   if(!heroBy(hero)||!state.owned[hero]||ids.has(hero)||slots.length!==6)return false
@@ -165,7 +165,7 @@ function kitApply(rows,team=false){
   const c=heroBy(hero)
   if(slots.some((k,i)=>k!==next[i]))notes.push(c.name+' · '+formatNum(kitStats(c).power)+' → '+formatNum(kitStats(c,baseCardPower(c),next).power)+'\n'+kitSummary(slots)+' → '+kitSummary(next)+'\n'+slots.map((k,i)=>k!==next[i]?kitSlots[i]+' → '+(next[i]?kitModel(next[i]).name+' '+kitCopy(next[i]).stars+'★':'снять'):'').filter(Boolean).join('\n'))
  }
- if((notes.length||team)&&!confirm('Применить бесплатно?\n'+notes.join('\n')+(team?'\nСостав: '+[...ids].map(id=>heroBy(id).name).join(', '):'')))return null
+ if((notes.length||team)&&!await gameQuestionBox('Применить бесплатно?\n'+notes.join('\n')+(team?'\nСостав: '+[...ids].map(id=>heroBy(id).name).join(', '):'')))return null
  return kitTransaction(()=>{
   for(const m of kitAll)kitCopies(m).forEach(a=>{if(ids.has(a.equippedBy))a.equippedBy=null})
   for(const row of rows)for(const key of row.slots)if(key)kitCopy(key).equippedBy=row.hero

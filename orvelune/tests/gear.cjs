@@ -2,11 +2,13 @@
 const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict')
 let db={},nodes={},broken='',fail=false
 const elem=id=>nodes[id]??={id,style:{setProperty(){},getPropertyValue(){return ''},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},contains(){return false},toggle(){}},querySelector:elem,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},removeAttribute(){},appendChild(){},insertAdjacentHTML(){},replaceChildren(){},append(){},getAttribute(){},add(){},remove(){},scrollTo(){},parentElement:{querySelector:elem},focus(){},showModal(){this.open=true},close(){this.open=false},value:'',scrollTop:0}
-const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,confirm:()=>true,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
+const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
 o.window=o
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
-vm.runInContext(`(()=>{
+vm.runInContext(`(async()=>{
+gameQuestionBox=async()=>true
+{
 assert.equal(kitBy.size,80)
 for(const m of kitItems)assert.equal(kitGroup(m).length,3)
 const heroes=['ur2','a2','f1']
@@ -20,24 +22,24 @@ assert.equal(kitCopy('w4_astral:0',old).stars,5)
 assert.equal(old.weapons.w4_astral.shards,33)
 for(const m of kitAll){kitGrant(m);kitBook(m).duplicates=40}
 for(const key of ['w4_astral:0','guard1:0','moon:0']){
- kgSpend('copy',key,'ur2',false)
- kgSpend('raise',key,'ur2',false)
+ await kgSpend('copy',key,'ur2',false)
+ await kgSpend('raise',key,'ur2',false)
  assert.equal(kitCopy(key).stars,2)
  assert.equal(kitCopy(key.slice(0,-1)+'1').stars,1)
 }
 const plan=kitRows(heroes)
 plan[0].slots=['w4_astral:0','guard1:0','guard2:0','guard3:0','guard4:0','moon:0']
 plan[1].slots=['w4_astral:1','guard1:1','blood2:0','blood3:0','rage4:0','moon:1']
-assert(kitApply(plan,true))
+assert(await kitApply(plan,true))
 assert.equal(kitStats(heroBy('ur2')).fx.guard,2)
 assert.equal(kitStats(heroBy('a2')).fx.blood,1)
 const invalid=JSON.parse(JSON.stringify(plan));invalid[1].slots[0]='w4_astral:0'
-assert.equal(kitApply(invalid,true),false)
+assert.equal(await kitApply(invalid,true),false)
 const swap=plan.map((x,i)=>({hero:heroes[(i+1)%3],slots:x.slots}))
-assert(kitApply(swap,true))
+assert(await kitApply(swap,true))
 assert.equal(kitCopy('guard1:0').equippedBy,'a2')
 const snapshot=JSON.stringify(state.kit)
-fail(true);assert.equal(kitApply(plan,true),false);fail(false)
+fail(true);assert.equal(await kitApply(plan,true),false);fail(false)
 assert.equal(snapshot,JSON.stringify(state.kit))
 state.kit.saved['team/0']=swap
 let reload=JSON.parse(JSON.stringify(state));initArms(reload)
@@ -65,9 +67,9 @@ console.log('catalogue, migration, independent copies, transfer, 28561 combinati
 state.kit.marks=1000
 kgTarget='guard1';kitStore('')
 let serial=kgOffer
-kgBuy('gift',serial,utcDay());kgBuy('gift',serial,utcDay());assert.equal(state.kit.marks,1005)
+await kgBuy('gift',serial,utcDay());await kgBuy('gift',serial,utcDay());assert.equal(state.kit.marks,1005)
 const before=kitBook(kitBy.get(kgTarget)).duplicates
-kitStore('');kgBuy('chest',kgOffer,utcDay(),3)
+kitStore('');await kgBuy('chest',kgOffer,utcDay(),3)
 assert.equal(state.kit.marks,861)
 assert(kitBook(kitBy.get(kgTarget)).duplicates>before)
 assert.equal(kitReward('arena'),5);assert.equal(kitReward('arena'),0)
@@ -94,16 +96,16 @@ GuildService.enter(2);raidPick();raidRun()
 assert.equal(order().attempts,1);assert.equal(kitDay().raid,5)
 assert(order().last.damage>0)
 console.log('rewards, chest guarantee, 144 set/charm pairs, revival, raid OK')
-})()`,o)
-vm.runInContext(`(()=>{
+}
+{
 const p=state.kit.pity['4-1']
 p.target='time1';p.miss=2
-kgChange(kitBy.get('guard1'),false)
+await kgChange(kitBy.get('guard1'),false)
 assert.equal(kgTarget,'time1')
-kitStore('');kgBuy('chest',kgOffer,utcDay())
+kitStore('');await kgBuy('chest',kgOffer,utcDay())
 assert.equal(p.miss,0)
-kgChange(kitBy.get('dragon1'),true)
-kitStore('');kgBuy('chest',kgOffer,utcDay())
+await kgChange(kitBy.get('dragon1'),true)
+kitStore('');await kgBuy('chest',kgOffer,utcDay())
 assert.equal(p.target,'dragon1')
 let seed=314159
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -145,4 +147,5 @@ for(const [lo,hi] of [['A','S'],['A','SS'],['SSS','UR'],['S','S']])for(const [le
   console.log(lo,hi+(entry?'(1)':''),level,stars,set,a,b,wins,Math.round(dmg/1000),rounds/1000,Math.sqrt(Math.max(0,squares/1000-(rounds/1000)**2)).toFixed(2),(survival/1000).toFixed(3))
  }
 }
-})()`,o)
+}
+})()`,o).catch(e=>{console.error(e);process.exitCode=1})

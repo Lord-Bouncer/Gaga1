@@ -43,7 +43,7 @@
 
     function defaultState() {
       return {
-        coins: 200, favorite:null,
+        coins: 200, favorite:null, lobbyPins:[], lobbyAscending:false,
         starsSpent: 0,
         xp: 0,
         level: 1,
@@ -90,7 +90,7 @@
         if(Array.isArray(p.squadOrder))p.squadOrder=p.squadOrder.filter(id=>id!=="c4"&&id!=="a4");
         const migratedTab = p.orvelune ? p.activeTab : 'home';
         return {
-          ...b, ...p, souls:restoreSouls(p.souls),
+          ...b, ...p, ...lobbyPreferences(p), souls:restoreSouls(p.souls),
           activeTab: migratedTab,
           settings: { ...b.settings, music:p.settings?.uiSounds??true, battleSounds:p.settings?.uiSounds??true, ...(p.settings || {}) },
           packInventory: { ...b.packInventory, ...(p.packInventory || {}) },

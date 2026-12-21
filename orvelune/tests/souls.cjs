@@ -2,12 +2,13 @@
 const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict')
 let db={},nodes={},broken='',fail=false
 const elem=id=>nodes[id]??={id,style:{setProperty(){},getPropertyValue(){return ''},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},contains(){return false},toggle(){}},querySelector:elem,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},removeAttribute(){},appendChild(){},insertAdjacentHTML(){},replaceChildren(){},append(){},getAttribute(){},add(){},remove(){},scrollTo(){},parentElement:{querySelector:elem},focus(){},showModal(){this.open=true},close(){this.open=false},value:'',scrollTop:0}
-const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,confirm:()=>true,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
+const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
 o.expectedControls=process.env.TEST_BUILD==='1'?'function':'undefined'
 o.window=o
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
 vm.runInContext(`(async()=>{
+gameQuestionBox=async()=>true
 assert.equal(CARDS_DB.length,35)
 assert.equal(heroBy('e4').art,28)
 assert.equal(heroBy('ss4').art,29)
@@ -53,13 +54,13 @@ const old=JSON.parse(JSON.stringify(state));delete old.souls;localStorage.setIte
 await importGame({size:2000,text:async()=>JSON.stringify({game:'ORVELUNE',state})})
 assert.equal(state.souls.forms.ur2.male,true)
 console.log('collection, avatar, search, missing art, quota, migration, import OK')
-resetDemo()
+await resetDemo()
 assert.equal(heroBy('a2').name,'Мэй')
 ids.forEach(id=>state.owned[id]=1)
 offerSouls(['a2','a2','f1','ur2','ur2']);assert.equal(soulView.id,'a2');leaveSoul();assert.equal(soulView.id,'f1');leaveSoul();assert.equal(soulView.id,'ur2');leaveSoul();assert(!soulView)
 console.log('reset and unique offers OK')
 for(const [anim,count] of [[false,1],[true,1],[true,5],[false,5]]){
- resetDemo();state.settings.packAnimation=anim;state.settings.uiSounds=false;state.settings.packSounds=false
+ await resetDemo();state.settings.packAnimation=anim;state.settings.uiSounds=false;state.settings.packSounds=false
  Math.random=()=>0
  openPacks(count)
  if(count>1)hideModal('multiModal')
@@ -69,7 +70,7 @@ for(const [anim,count] of [[false,1],[true,1],[true,5],[false,5]]){
  state.packInventory.F=2
  openPacks(1);assert(!soulView)
 }
-resetDemo();assert.equal(typeof applyCheat,expectedControls)
+await resetDemo();assert.equal(typeof applyCheat,expectedControls)
 console.log('animated and instant packs, duplicates, multi, release controls OK')
 let cases=0
 for(const id of ids){

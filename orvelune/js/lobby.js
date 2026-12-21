@@ -14,13 +14,42 @@ function heroScene(c=favorite()){
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
  return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
 }
+function lobbyPreferences(profile){
+ const pins=Array.isArray(profile.lobbyPins)?profile.lobbyPins:[]
+ return {lobbyPins:[...new Set(pins.filter(id=>heroBy(id)&&profile.owned?.[id]>0))],lobbyAscending:profile.lobbyAscending===true}
+}
+function lobbyChoices(){
+ const pinned=state.lobbyPins.filter(id=>state.owned[id]>0)
+ const rest=CARDS_DB.filter(c=>state.owned[c.id]>0&&!pinned.includes(c.id))
+ const direction=state.lobbyAscending?1:-1
+ return pinned.map(heroBy).concat(rest.sort((a,b)=>direction*(RANKS[a.rank].order-RANKS[b.rank].order)))
+}
+function changeLobbyList(selected,pin){
+ const previous=lobbyPreferences(state)
+ if(pin){
+  if(!state.owned[pin])return
+  state.lobbyPins=state.lobbyPins.includes(pin)?state.lobbyPins.filter(id=>id!==pin):[...state.lobbyPins,pin]
+ }else state.lobbyAscending=!state.lobbyAscending
+ if(!saveState())Object.assign(state,previous)
+ pickFavorite(selected)
+ const panel=byId('cardModalContent')
+ panel.querySelector('.folio-scroll').scrollTop=0
+ panel.querySelector('.rankToggle').focus({preventScroll:true})
+}
+function lobbyTile(x,selected){
+ const pinned=state.lobbyPins.includes(x.id)
+ return `<div class="lobbyTile">
+ <button aria-pressed="${selected===x.id}" class="choice ${selected===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'<i class="favoriteSeal" aria-label="В лобби">'+ico('heart',14)+'</i>':''}${x.name} · ${x.rank}</b></button>
+ <button class="pinHero" aria-label="${pinned?'Открепить':'Закрепить'} · ${x.name}" aria-pressed="${pinned}" onclick="changeLobbyList('${selected}','${x.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v2l-1 1v6l3 3v1H6v-1l3-3V6L8 5Z M12 16v6"/></svg></button>
+ </div>`
+}
 function pickFavorite(id=favorite()?.id||CARDS_DB.find(x=>state.owned[x.id])?.id){
  const c=heroBy(id)
  if(!c){switchTab("packs");return}
  const panel=byId('cardModalContent'),y=panel.querySelector('.folio-scroll')?.scrollTop||0
- panel.innerHTML=`<header class="folio-head"><strong>Персонаж лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
+ panel.innerHTML=`<header class="folio-head"><strong>Персонаж лобби <small>${getUniqueCount()} из ${CARDS_DB.length}</small></strong><button class="rankToggle" aria-label="Ранг по ${state.lobbyAscending?'возрастанию':'убыванию'}. Сменить порядок" onclick="changeLobbyList('${id}')">Ранг ${state.lobbyAscending?'↑':'↓'}</button><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <div class="sample" style="${faceStyle(c,true)}">${heroScene(c)}<b>${c.name} · ${c.rank}</b></div>
- <div class="folio-scroll"><div class="shelf">${CARDS_DB.filter(x=>state.owned[x.id]).map(x=>`<button aria-pressed="${id===x.id}" class="choice ${id===x.id?'current':''}" onclick="pickFavorite('${x.id}')">${renderCharacterArt(x)}<b>${favorite()?.id===x.id?'<i class="favoriteSeal" aria-label="В лобби">'+ico('heart',14)+'</i>':''}${x.name} · ${x.rank}</b></button>`).join('')}</div></div>
+ <div class="folio-scroll"><div class="shelf">${lobbyChoices().map(x=>lobbyTile(x,id)).join('')}</div></div>
  <div class="actions"><button class="btn" onclick="openCardModal('${id}')">Карта 3D</button>
  ${state.owned[id]?`<button class="btn btn-primary" onclick="chooseHero('${id}')">Выбрать</button>`:`<button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs')">К призыву</button>`}</div>`
  byId('cardModal').classList.add('open')
@@ -44,7 +73,7 @@ function renderLobby(rate){
  ${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
- <div class="shortcuts" style="${(c?.male?['a2','ur1'].includes(c.id):[4,5,6,8,17,19,22].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge" ${canSpinRoulette()?"":"hidden"}>!</em></button></div>
+ <div id="wheelShortcut" class="shortcuts" ${canSpinRoulette()?"":"hidden"} style="${(c?.male?['a2','ur1'].includes(c.id):[4,5,6,8,17,19,22].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge">!</em></button></div>
  <div class="lobby-bottom">
  ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg?v=nikt':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
@@ -79,7 +108,7 @@ function renderTopbarAndIdle(){
  byId('profTabAch').classList.toggle('unclaimed',ready)
  if(state.activeTab==='home'){
    updateIncome(rate)
-   const badge=byId('dailyBadge')
+   const badge=byId('wheelShortcut')
    if(badge)badge.hidden=!canSpinRoulette()
  }
  if(state.activeTab==='battle' && state.battleTab==='arena' && byId('meter')){
