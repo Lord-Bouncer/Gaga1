@@ -4588,16 +4588,16 @@ function fittingRoom(id,slot=0){
  state.kit.preferred=id
  const slots=kitLoad(id),t=kitStats(c),n=kitCounts(slots),key=slots[slot],m=kitModel(key)
  const focus=c.male?soulForms.get(id).focus:portraitFocus[c.art]??.5
- const eyes=(c.male?28:fittingFocus[c.art]?.[1]||24)
+ const eyes=(c.male?soulForms.get(id).eye:fittingFocus[c.art]?.[1]||24)
  const selected=key?m.name+' · '+kitCopy(key).stars+'★':kitSlots[slot]+' · Свободно'
  const pick=`kitPicker('${id}',${slot})`
- kgSheet('Экипировка',`<div class="kgRoom"><section class="kgScene" style="--eye:${eyes}%;--side:${focus*100}%">${heroScene(c)}
+ kgSheet('Экипировка',`<div class="kgRoom"><section class="kgScene" style="--eye:${eyes}%;--side:${Math.max(43,Math.min(57,focus*100))}%">${heroScene(c)}
  <button class="kgName" onclick="kitPickHero(true)">${jewel(c.element)} ${c.name} ‹›<small>${c.rank} · Ур. ${getCardLevel(c.id)}</small></button>
  ${kitLines(slots)}${slots.map((k,i)=>`<button aria-label="${kitSlots[i]} · ${kitModel(k)?.name||'Свободно'}" class="kgSlot ${i===slot?'chosen':''}" style="top:${27+i%3*26}%;left:${i<3?10:90}%" onclick="${slot===i?(k?`kitDetail('${k}','${id}',true)`:pick):`fittingRoom('${id}',${i})`}">${kitIcon(kitModel(k),n[kitModel(k)?.set]>=2)}</button>`).join('')}</section>
  <button class="kgSetName" onclick="kitInfo('${id}')">${kitSummary(slots)}<small>${selected} ›</small></button>
  ${kgStats(t)}
  <div class="kgActions">${kgBtn(key?'Сменить':'Надеть',pick)}${kgBtn(key?(kitCopy(key).stars===5?'Свойства':'Улучшить'):'Сборки',key?`kitDetail('${key}','${id}',true)`:`kitPresets('${id}')`,true)}</div>
- <div class="kgLinks">${key?kgBtn('Снять',`kitWear('${key}','${id}',true)`)+kgBtn('Сборки',`kitPresets('${id}')`):''}${kgBtn('Другой герой','kitPickHero(true)')}</div></div>`)
+ <div class="kgLinks">${key?kgBtn('Снять',`kitWear('${key}','${id}',true)`)+kgBtn('Сборки',`kitPresets('${id}')`):''}${kgBtn('Герои','kitPickHero(true)')}</div></div>`)
 }
 function kitInfo(id){
  const c=heroBy(id),t=kitStats(c),n=kitCounts(kitLoad(id))
@@ -4683,7 +4683,17 @@ function kgPresetAct(action,origin,key){
  const saved=state.kit.saved,team=key.startsWith('team/'),rows=saved[key]
  if(action==='apply'){
   if(origin==='raid'&&rows.length!==3)return alert('Для рейда нужны три персонажа')
-  const result=kitApply(rows,team)
+  const used=new Set(rows.flatMap(r=>r.slots).filter(Boolean)),changes=[]
+  const resolved=rows.map(({hero,slots})=>({hero,slots:slots.map(key=>{
+   if(!key||kitCopy(key))return key
+   const m=kitModel(key)
+   const other=kitCopies(m).map((a,i)=>kitKey(m,i)).find(k=>!used.has(k)&&!kitCopy(k).equippedBy)
+   if(!other)return key
+   used.add(other);changes.push(m.name+' · '+kitCopy(other).stars+'★')
+   return other
+  })}))
+  if(changes.length&&!confirm('Заменить недостающие экземпляры свободными копиями той же модели?\n'+changes.join('\n')))return
+  const result=kitApply(resolved,team)
   if(result===false)return alert('Сборка недоступна. Проверьте владельцев и копии, затем запишите её заново.')
   if(result){if(origin==='raid')raidGroup=rows.map(r=>r.hero);kgBack()}
   return
@@ -4702,7 +4712,7 @@ function kitCheat(){
 const kitPrices=[0,10,20,40,80],kitCoins=[0,2000,8000,32000,128000]
 let kgTarget='crown1',kgOffer=0
 function kitShop(id){
- if(id)kgTarget=id
+ if(id&&!kgChange(kitBy.get(id),true))return
  box35.close()
  if(byId('cardModal').classList.contains('open'))hideModal('cardModal')
  shopSection='kits';state.battleTab='shop';battlePositions.set('shop',0);switchTab('battle')
@@ -4713,15 +4723,19 @@ function kitGroup(m){
 function kgStarter(){return !state.kit.starter&&(state.tower.maxFloor>=1||state.tower.floor>1)}
 function kgSelect(rank,slot,target){
  const m=target?kitBy.get(target):kitItems.find(t=>t.rank==rank&&t.slot==slot)
- if(!m)return
+ kgChange(m,!!target)
+ chooseStock('kits')
+}
+function kgChange(m,explicit){
+ if(!m)return false
  const p=state.kit.pity[m.rank+'-'+m.slot]
  if(p&&p.target!==m.id&&p.miss){
-  if(confirm('Сменить цель и обнулить '+p.miss+' из 2 промахов?')){
-   if(!kitTransaction(()=>{p.target=m.id;p.miss=0}))return
-  }else if(target){chooseStock('kits');return}
-  else {kgTarget=p.target;chooseStock('kits');return}
+  if(!explicit){kgTarget=p.target;return true}
+  if(!confirm('Сменить цель и обнулить '+p.miss+' из 2 промахов?'))return false
+  if(!kitTransaction(()=>{p.target=m.id;p.miss=0}))return false
  }
- kgTarget=m.id;chooseStock('kits')
+ kgTarget=m.id
+ return true
 }
 function kitStore(tabs){
  const k=state.kit,d=kitDay(),m=kitBy.get(kgTarget),r=m.rank,group=kitGroup(m),p=k.pity[r+'-'+m.slot]
@@ -4765,6 +4779,7 @@ function kgBuy(mode,serial,day,n=1){
    let item=m
    if(mode==='chest'){
     const p=k.pity[key]??={target:m.id,miss:0}
+    if(!p.miss)p.target=m.id
     if(p.target!==m.id)return false
     item=p.miss===2?m:group[Math.floor(Math.random()*group.length)]
     p.miss=item===m?0:p.miss+1

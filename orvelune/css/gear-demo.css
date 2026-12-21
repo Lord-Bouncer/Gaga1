@@ -6009,3 +6009,11 @@ html body .bt-shop .stockTabs button{font-size:clamp(14px,4.2vw,20px);padding:0 
 @container(max-width:290px){.kgScroll .kgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:680px){#view-kits h2{display:none}#gearPane .kgHero{padding-block:3px}#gearPane .kgHero .kgFace{width:40px}#gearPane>.kg>.kgBtn{min-height:44px}}
 @media(prefers-reduced-motion:no-preference){.kgLines path{animation:litArc 1.9s ease-in-out infinite alternate}@keyframes litArc{from{opacity:.6}to{opacity:1}}}
+body.tab-kits{height:var(--screen);overflow:hidden}
+body.tab-kits .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--screen);min-height:0;padding-bottom:var(--bar)}
+body.tab-kits #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
+body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281511;text-shadow:none;clip-path:var(--facet)}
+.kgScene img.illustration{top:36%;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.kgScene .kgName small{margin:1px 0}
+.kgRoom .kgLinks .kgBtn{padding-inline:1px}
+@media(max-height:650px){.kgScene img.illustration{top:40%}}
