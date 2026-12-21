@@ -91,3 +91,7 @@ html body.tab-home #lobby .scene.soulHome img.survey[alt="Ивона"]{object-po
 #lobby:has(.survey[alt="Ивона"]) .shortcuts{left:1.5%;right:auto;top:15%}
 .kgScene img.survey[alt="Ивона"]{--side:59%;--sceneSize:124.4%}
 body .topbar:not(:has([aria-label="Тест"])){grid-template-columns:auto 44px 1fr 44px}
+html body.tab-home #lobby .scene.soulHome img.survey[alt="Лианора"]{object-position:50% 12%}
+#cardModalContent .sample img.survey[alt="Лианора"]{object-position:center 21%}
+#lobby:has(.survey[alt="Лианора"]) .shortcuts{top:12%}
+html body .kgFace[alt="Лианора"],html body .userSeal img.portrait[src*="/s36.webp"],html body #player .userSeal img.portrait[src*="/s36.webp"],html body #profileSubContent .userSeal img.portrait[src*="/s36.webp"]{object-position:center top}
