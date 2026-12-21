@@ -69,3 +69,7 @@ html body.tab-home #lobby .scene.soulHome img.survey{
  html body.tab-home #lobby .scene.soulHome img.survey[alt="Велисса"]{height:110%;top:-5%;object-position:49% 50%}
  #lobby:has(.survey[alt="Велисса"]) .shortcuts{top:21%}
 }
+#lobby:has(.survey[alt="Меркатия"]) .heroLine{flex-direction:row-reverse}
+@media(max-height:700px){
+ html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 42%}
+}
