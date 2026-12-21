@@ -56,7 +56,7 @@ function routeBack(){
  if(layer){
   if(layer.id==='battleModal')return
   if(layer.id==='soulBox'){backSoul();return}
-  if(layer.tagName==='DIALOG')layer.close()
+  if(layer===box35&&box35.classList.contains("inGear")&&kgBack)kgBack();else if(layer.tagName==="DIALOG")layer.close()
   else hideModal(layer.id)
  }else if(leagueReturn){
   leagueReturn=false

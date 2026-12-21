@@ -37,8 +37,22 @@ async function importGame(file){
   if(typeof p.roulette?.lastSpinDate==='string')clean.roulette.lastSpinDate=p.roulette.lastSpinDate
   if(!Number.isSafeInteger(clean.tower.floor)||clean.level<1||clean.level>100||!confirm('Заменить текущий прогресс сохранением из файла?'))return
   localStorage.setItem(STORAGE_KEY+'_backup',JSON.stringify(state))
-  clean.order=restoreOrder(p.order);initArms(clean,p);state=clean
-  saveState()
+  clean.order=restoreOrder(p.order);initArms(clean,p)
+  const previous=state
+  state=clean
+  if(!saveState()){state=previous;return}
   location.reload()
  }catch(e){console.error(e);showToast('Не удалось прочитать сохранение ORVELUNE')}
+}
+function restoreBeforeGear(){
+ if(isBusy)return
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY+'_beforeGear')
+  if(!raw||localStorage.getItem(STORAGE_KEY)!==lastProfile)return showToast('Проверьте профиль и перезагрузите игру')
+  const old=JSON.parse(raw)
+  if(!old.owned||old.kit||!confirm('Вернуться к прогрессу до появления снаряжения? Все более поздние изменения будут заменены. Сначала экспортируйте текущий профиль.'))return
+  localStorage.setItem(STORAGE_KEY+'_beforeRestore',lastProfile)
+  localStorage.setItem(STORAGE_KEY,raw)
+  location.reload()
+ }catch{showToast('Не удалось восстановить профиль')}
 }

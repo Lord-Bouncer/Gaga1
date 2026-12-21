@@ -160,18 +160,22 @@ function raidRun(){
  const type=s.day%5,me=g.members[0],tier=g.category
  const boss={hp:1e15,maxHp:1e15,isBoss:true,element:raidEls[type],base:[180,8500,85000][tier]}
  const party=raidGroup.map(id=>({...armFighter(heroBy(id)),c:heroBy(id)}))
- const aura=1+(party.find(x=>x.arm.id==='w4_astral')?.arm.e||0)*.10
- party.forEach(t=>{t.power=Math.round(t.arm.power*guildBuff('raid')*aura);t.maxHp=t.hp=Math.round(t.power*4.4)})
+ const raidAura=()=>1+(Math.max(0,...party.filter(x=>x.hp===undefined||x.hp>0).map(x=>x.arm.id==='w4_astral'?x.arm.e:0)))*.10
+ const initialAura=raidAura()
+ party.forEach(t=>{t.power=Math.round(t.arm.power*guildBuff('raid')*initialAura);t.maxHp=t.hp=Math.round(t.power*4.4)})
+ kitStart(party)
  let damage=0,steps=[]
  for(let r=1;r<=10&&party.some(t=>t.hp>0);r++){
   let critical=false
   let barrier=type===4&&r%3===0?boss.base:0
   for(const a of party.filter(t=>t.hp>0)){
-   const raw=a.power*.72*getElementMult(a.c.element,boss.element)*(r%3===0&&type===2?.8:1)*(type===3?.92:1)
-   const crit=Math.random()<.17+a.arm.crit+teamCrit(party,r)
+   const raw=a.power*(raidAura()/initialAura)*.72*getElementMult(a.c.element,boss.element)*(r%3===0&&type===2?.8:1)*(type===3?.92:1)
+   kitBegin(a,r)
+   const crit=Math.random()<kitCrit(a,party,r)
    critical ||= crit
-   const hit=armedHit(a,boss,raw,crit,party)
-   damage+=Math.max(0,hit-barrier);barrier=Math.max(0,barrier-hit)
+   boss.ward=barrier
+   const hit=armedHit(a,boss,raw,crit,party,false,true)
+   damage+=hit;barrier=boss.ward
   }
   if(type===3&&r%3===0)damage=Math.max(0,damage-Math.round(.2*boss.base))
   const weak=boss.weak||0
@@ -180,7 +184,7 @@ function raidRun(){
    if(!type&&r%3===0)a.arm.def*=.8
    boss.weak=weak
    const raw=[73,3500,35000][tier]*[1,1.1,1.2,1.3,1.4,1.65,1.9,2.15,2.4,2.65][r-1]*(type===1&&r>1?1.12:1)
-   a.hp=Math.max(0,a.hp-armedHit(boss,a,raw,false,[boss]))
+   kitTake(a,armedHit(boss,a,raw,false,[boss]))
    a.arm.def=def
   }
   steps.push({damage,critical,hp:party.map(x=>Math.ceil(x.hp*100/x.maxHp))})
@@ -191,6 +195,7 @@ function raidRun(){
  if(Math.floor(total/phaseHP)!==Math.floor((total+damage)/phaseHP))chron('Рейд · фаза '+(1+Math.floor((total+damage)/phaseHP)))
  s.badges.fights=(s.badges.fights||0)+1;s.badges['b'+type]=1;s.badges.bosses=raidNames.filter((_,i)=>s.badges['b'+i]).length
  s.raidTeam=raidGroup.slice();s.attempts++;s.last={day:s.day,damage,type,steps}
+ const forgeMarks=kitReward('raid')
  state.coins+=500;grantArm(armBy('w4_astral'),1)
  mission(s.attempts===1?'first':'second')
  saveState();renderTopbarAndIdle();renderLobby()
@@ -201,7 +206,7 @@ function raidRun(){
   Steel.play('win')
   sheet('Итоги рейда',`<section class="spoils">${achievementMedal(17)}<small>${raidNames[type]} · ${steps.length} из 10 раундов</small>
    <h3>${formatNum(damage)} урона</h3><p>Фаза ${1+Math.floor(total/phaseHP)}${Math.floor(total/phaseHP)===Math.floor((total+damage)/phaseHP)?'':' → '+(1+Math.floor((total+damage)/phaseHP))}</p>
-   <div><span>${stat('coin','+500')}</span><span>${achievementMedal(47)} +1 осколок Клинка</span></div><p>Осталось атак · ${2-s.attempts}</p>
+   <div><span>${stat('coin','+500')}</span><span>${achievementMedal(47)} +1 осколок Клинка</span></div><p>+${forgeMarks} знаков кузницы</p><p>Осталось атак · ${2-s.attempts}</p>
    ${act('К рейду',"guildUI('raid')",true,true)}</section>`)
  }
  let frame=0
@@ -289,14 +294,14 @@ function renderMuster(reset){
  const i=raidDay%5,boss=raidEls[i],g=guild()
  const weak=Object.values(ELEMENTS).filter(e=>e.beats===boss).map(e=>e.name).join(', ')
  const team=raidGroup.map(id=>armFighter(heroBy(id)).arm)
- const aura=(team.find(a=>a.id==='w4_astral')?.e||0)*.10
+ const aura=(Math.max(0,...team.map(a=>a.id==='w4_astral'?a.e:0)))*.10
  const power=a=>Math.round(a.power*guildBuff('raid')*(1+aura))
  const total=team.reduce((v,a)=>v+power(a),0)
  const damage=g.members.reduce((v,m)=>v+m.today,0)
  el.innerHTML=`
  <div class="scout">${raidArt(i)}<strong>${raidNames[i]} · ${ELEMENTS[boss].name}</strong>
  ${raidGauge(damage)}<small>Уязвимость · ${weak} +25%</small></div>
- <div class="musterLine"><span>Сила <b>${formatNum(total)}</b></span><button onclick="changeRaid('auto')">✦ Автоподбор</button></div>
+ <div class="musterLine"><span>Сила <b>${formatNum(total)}</b></span><button onclick="kitPresets('raid')">Сборки</button><button onclick="changeRaid('auto')">Авто</button></div>
  <div class="raidSquad">${[0,1,2].map(j=>`<div class="${raidSlot===j?'aimed':''}">${team[j]?renderFramedCard(heroBy(raidGroup[j]),{onclick:"changeRaid('slot',"+j+")"}):'<button class="vacant" onclick="changeRaid(\'slot\','+j+')">+</button>'}</div>`).join('')}</div>
  <small>Гильдия +${g.lvl}%${aura?' · Аура +'+Math.round(aura*100)+'%':''} · Замена карты №${raidSlot+1}</small>
  <nav>${[['power','Сила'],['rank','Ранг'],['element','Стихия']].map(([key,title])=>`<button aria-pressed="${raidSort===key}" onclick="changeRaid('sort','${key}')">${title}</button>`).join('')}</nav>

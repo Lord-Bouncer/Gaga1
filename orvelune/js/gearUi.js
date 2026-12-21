@@ -1,0 +1,243 @@
+function stopGearLoad(error){
+ document.body.textContent='Не удалось безопасно загрузить профиль. Исходные данные сохранены. Освободите место или откройте последнюю версию игры.'
+ throw error
+}
+const kitOwn=()=>CARDS_DB.filter(c=>state.owned[c.id]>0)
+const kitHero=()=>kitOwn().find(c=>c.id===state.kit.preferred)||kitOwn().find(c=>c.id===state.favorite)||kitOwn()[0]
+const kitFilter={slot:'',rank:'',set:'',search:'',status:''}
+const kitAvatar=c=>`<img class="kgFace" alt="${c.name}" src="${cardImage(c,false)}">`
+const kgBtn=(title,fn,primary=false,enabled=true)=>`<button class="kgBtn ${primary?'kgGold':''}" onclick="${fn}" ${enabled?'':'disabled'}>${title}</button>`
+const kgOptions=(rows,current)=>rows.map(([k,title])=>`<option value="${k}" ${current==k?'selected':''}>${title}</option>`).join('')
+let kgBack=null
+function kgSheet(title,html,back){
+ sheet(title,`<div class="kg">${html}</div>`)
+ box35.classList.add('inGear')
+ kgBack=back
+ if(back)box35.querySelector('header').insertAdjacentHTML('afterbegin','<button aria-label="Назад" onclick="kgBack()">‹</button>')
+}
+box35.addEventListener('cancel',e=>{
+ if(box35.classList.contains('inGear')&&kgBack){e.preventDefault();kgBack()}
+})
+function kitSummary(slots){
+ const n=kitCounts(slots)
+ const list=Object.keys(n).sort((a,b)=>n[b]-n[a])
+ return list.filter((s,i)=>!i||n[s]>=2).map(s=>kitSets.find(a=>a[0]===s)[1]+' · '+n[s]+'/4').join(' / ')||'Нет комплекта'
+}
+function kitIcon(m,on=false){
+ if(!m)return '<span class="kgOrb kgEmpty">+</span>'
+ return `<span class="kgOrb ${on?'resonate':''} metal${m.rank}">${m.slot?
+ `<i style="background-image:url(art/kits/${m.atlas}.webp);background-position:${m.tile%3*50}% ${Math.floor(m.tile/3)*100/3}%"></i>`:armArt(m,'kgSword')}</span>`
+}
+function kitCost(m,x){
+ const k=x.stars-1
+ return {d:[1,2,3,5][k],price:(m.slot?200:1000)*[1,3,8,20][m.rank-1]*[1,2.5,5,10][k]}
+}
+function kitCanRaise(m,x){
+ const {d,price}=kitCost(m,x)
+ return x.stars<5&&kitBook(m).duplicates>=d&&state.coins>=price
+}
+function kitFilterBar(){
+ const select=(name,label,opts)=>`<select aria-label="${label}" onchange="kitFilter.${name}=this.value;renderKit(true)">${kgOptions([['',label],...opts],kitFilter[name])}</select>`
+ return `<div class="kgFilters">${select('slot','Тип',kitSlots.slice(1).map((n,i)=>[i+1,n]))}${select('rank','Ранг',gradeW.slice(1).map((n,i)=>[i+1,n]))}${select('set','Комплект',[['none','Без комплекта'],...kitSets])}<button aria-label="Поиск и фильтры" onclick="kgSearch()">${ico('gear',18)}</button></div>`
+}
+function kgSearch(){
+ kgSheet('Поиск и фильтры',`<input id="kgQ" placeholder="Название или комплект" maxlength="60"><select id="kgState">${kgOptions(['Все','Получено','Свободно','Надето','Можно улучшить','Не получено'].map((n,i)=>[i,n]),kitFilter.status)}</select>`+
+ kgBtn('Показать',"kitFilter.search=byId('kgQ').value;kitFilter.status=byId('kgState').value;box35.close();renderKit(true)",true)+kgBtn('Сбросить','kgClear()'))
+ byId('kgQ').value=kitFilter.search
+}
+function kgClear(){Object.keys(kitFilter).forEach(k=>kitFilter[k]='');box35.close();renderKit(true)}
+function kitGrid(c,only=null){
+ const f=kitFilter,sets=c?kitCounts(kitLoad(c.id)):{}
+ const items=(only===0?arsenal:kitItems).map(m=>{
+  const copies=kitCopies(m),owned=copies.length>0,free=copies.filter(a=>!a.equippedBy).length
+  const i=copies.findIndex(a=>c&&a.equippedBy===c.id)
+  const priority=i>=0?0:free?1:owned?2:3
+  const idx=i>=0?i:free?copies.findIndex(a=>!a.equippedBy):0
+  return {m,copies,free,idx,priority,x:copies[idx]}
+ }).filter(({m,priority,free,copies})=>{
+  if(only!==null)return (m.slot||0)===only&&copies.length
+  return (!f.slot||m.slot==f.slot)&&(!f.rank||m.rank==f.rank)&&(!f.set||(m.set||'none')===f.set)&&m.name.toLowerCase().includes(f.search.trim().toLowerCase())&&
+   [true,priority<3,free,copies.length>free,copies.some(a=>kitCanRaise(m,a)),priority===3][+f.status]
+ }).sort((a,b)=>a.priority-b.priority||b.m.rank-a.m.rank||(b.x?.stars||0)-(a.x?.stars||0)||a.m.id.localeCompare(b.m.id))
+ if(!items.length)return only===null?kgBtn('Ничего не найдено · Сбросить','kgClear()'):'<p>Пока нет подходящих предметов</p>'
+ return '<div class="kgGrid">'+items.map(({m,x,idx,free,copies,priority})=>{
+  const wearer=heroBy(x?.equippedBy)
+  return `<button class="kgTile ${x?'':'kgLocked'}" onclick="kitDetail('${kitKey(m,idx)}','${c?.id||''}',${only!==null})" aria-label="${m.name} · ${wearer?.name||(x?'Свободно':'Не получено')}">
+  <b>${gradeW[m.rank]}</b>${kitIcon(m,priority===0&&sets[m.set]>=2)}${wearer?kitAvatar(wearer):''}
+  <span>${kitSlots[m.slot||0]}</span><small>${x?'★'.repeat(x.stars)+(copies.length>1?' · '+free+' своб.':''):Math.min(state.kit.marks,kitPrices[m.rank])+' / '+kitPrices[m.rank]+' ✧'}</small></button>`
+ }).join('')+'</div>'
+}
+function renderKit(reset=false){
+ const el=byId('gearPane'),c=kitHero(),y=reset?0:el.querySelector('.kgScroll')?.scrollTop||0
+ const book=byId('view-kits').querySelector('.book')
+ if(!book.children.length)book.innerHTML=byId('view-inventory').querySelector('.book').innerHTML
+ const slots=c?kitLoad(c.id):[],count=Math.max(0,...Object.values(kitCounts(slots)))
+ el.innerHTML=`<section class="kg"><button class="kgHero" onclick="${c?'kitPickHero()':"switchTab('packs')"}">${c?kitAvatar(c):''}<span>${c?.name||'Открыть пак'}<small>${kitSummary(slots)}</small></span><i>${[1,2,3,4].map(n=>n<=count?'✦':'✧').join('')}</i>›</button>
+ ${kitFilterBar()}<div class="kgScroll" id="kitList">${kitGrid(c)}<p>${kitItems.filter(m=>kitBook(m).owned).length}/60 · ${state.kit.marks} знаков кузницы</p></div>
+ ${c?kgBtn('Экипировка　›',`fittingRoom('${c.id}')`,true):''}</section>`
+ el.querySelector('.kgScroll').scrollTop=y
+}
+function kitPickHero(room=false){
+ kgSheet('Выбрать персонажа',`<input placeholder="Имя, ранг или стихия" oninput="kgFind(this.value,${room})"><div id="kgPeople"></div>`,room?()=>fittingRoom(kitHero().id):null)
+ kgFind('',room)
+}
+function kgFind(q,room){
+ byId('kgPeople').innerHTML=kitOwn().filter(c=>(c.name+' '+c.rank+' '+ELEMENTS[c.element].name).toLowerCase().includes(q.trim().toLowerCase())).map(c=>
+ kgBtn(kitAvatar(c)+c.name+' · '+c.rank,`state.kit.preferred='${c.id}';saveState();renderActiveView();${room?"fittingRoom('"+c.id+"')":"box35.close()"}`)).join('')||'Ничего не найдено'
+}
+function kgStats(t){
+ return `<div class="kgStats"><span>Сила<b>${formatNum(t.power)}</b></span><span>Крит<b>+${+(t.crit*100).toFixed(1)}%</b></span><span>Защита<b>${t.def}</b></span></div>`
+}
+function kitLines(slots){
+ const n=kitCounts(slots),pos=[[10,27],[10,53],[10,79],[90,27],[90,53],[90,79]]
+ return `<svg class="kgLines" viewBox="0 0 100 100" preserveAspectRatio="none">${Object.keys(n).filter(s=>n[s]>=2).map((s,i)=>{
+ const pts=[1,2,4,3].filter(j=>kitModel(slots[j])?.set===s).map(j=>pos[j])
+ return `<path d="M${pts.map((p,j)=>j&&p[0]!==pts[j-1][0]?'Q50 '+(110+i*8)+' '+p:p).join(' ')}" fill="none" stroke="${i?'#86f4ff':'#ffe69c'}" stroke-width=".45" ${i?'stroke-dasharray="2 1"':''}/>`
+ }).join('')}</svg>`
+}
+function fittingRoom(id,slot=0){
+ const c=heroBy(id)
+ if(!c||!state.owned[id])return
+ state.kit.preferred=id
+ const slots=kitLoad(id),t=kitStats(c),n=kitCounts(slots),key=slots[slot],m=kitModel(key)
+ const focus=c.male?soulForms.get(id).focus:portraitFocus[c.art]??.5
+ const eyes=c.male?soulForms.get(id).eye:c.art===31?33:fittingFocus[c.art]?.[1]||24
+ const size=Math.max(116,51/Math.min(focus,1-focus))
+ const selected=key?m.name+' · '+kitCopy(key).stars+'★':kitSlots[slot]+' · Свободно'
+ const pick=`kitPicker('${id}',${slot})`
+ kgSheet('Экипировка',`<div class="kgRoom"><section class="kgScene" style="--eye:${eyes}%;--side:${focus*100}%;--sceneSize:${size}%">${heroScene(c)}
+ <button class="kgName" onclick="kitPickHero(true)">${jewel(c.element)} ${c.name} ‹›<small>${c.rank} · Ур. ${getCardLevel(c.id)}</small></button>
+ ${kitLines(slots)}${slots.map((k,i)=>`<button aria-label="${kitSlots[i]} · ${kitModel(k)?.name||'Свободно'}" class="kgSlot ${i===slot?'chosen':''}" style="top:${27+i%3*26}%;left:${i<3?10:90}%" onclick="${slot===i?(k?`kitDetail('${k}','${id}',true)`:pick):`fittingRoom('${id}',${i})`}">${kitIcon(kitModel(k),n[kitModel(k)?.set]>=2)}</button>`).join('')}</section>
+ <button class="kgSetName" onclick="kitInfo('${id}')">${kitSummary(slots)}<small>${selected} ›</small></button>
+ ${kgStats(t)}
+ <div class="kgActions">${kgBtn(key?'Сменить':'Надеть',pick)}${kgBtn(key?(kitCopy(key).stars===5?'Свойства':'Улучшить'):'Сборки',key?`kitDetail('${key}','${id}',true)`:`kitPresets('${id}')`,true)}</div>
+ <div class="kgLinks">${key?kgBtn('Снять',`kitWear('${key}','${id}',true)`)+kgBtn('Сборки',`kitPresets('${id}')`):''}${kgBtn('Герои','kitPickHero(true)')}</div></div>`)
+}
+function kitInfo(id){
+ const c=heroBy(id),t=kitStats(c),n=kitCounts(kitLoad(id))
+ kgSheet('Бонусы',kgStats(t)+`<p>Сила от вещей +${formatNum(t.power-baseCardPower(c))} · ${(100*(t.power-baseCardPower(c))/t.power).toFixed(1)}% из 40%<br>Крит с базой ${+((.17+t.crit)*100).toFixed(1)}%</p>`+kitSets.filter(([k])=>n[k]).map(([k,name,,two,four])=>`<article>${name} · ${n[k]}/4<p>2/4 · ${two}</p><p>4/4 · ${four}</p></article>`).join(''),()=>fittingRoom(id))
+}
+function kitPicker(id,slot){
+ kgSheet(kitSlots[slot],kitGrid(heroBy(id),slot)+kgBtn('Перейти в лавку',slot?'kitShop()':'armShop()'),()=>fittingRoom(id,slot))
+}
+function kitWear(key,id,room){
+ const slots=kitLoad(id),slot=kitModel(key).slot||0
+ slots[slot]=slots[slot]===key?null:key
+ const ok=kitApply([{hero:id,slots}])
+ if(ok){if(room)fittingRoom(id,slot);else box35.close()}
+ else if(ok===false)showToast('Проверьте доступность предмета')
+}
+function kitDetail(key,id='',room=false){
+ const m=kitModel(key),slot=m.slot||0,a=kitBook(m),x=kitCopy(key),copies=kitCopies(m)
+ const c=heroBy(id),owner=heroBy(x?.equippedBy),on=c&&owner===c
+ const back=room?()=>fittingRoom(id,slot):null
+ const set=kitSets.find(s=>s[0]===m.set)
+ const stars=x?.stars||1
+ const args=`'${key}','${id}',${room}`
+ const source=({w4_astral:'Рейды гильдии',w4_valkyrie:'Топ Арены',w4_eclipse:'Топ Башни',w3_fire:'Колесо и Башня',w1_fire:'Первый этаж Башни'})[m.id]||'Лавка оружия'
+ let body=`<div class="kgDetail">${kitIcon(m)}<div>${gradeW[m.rank]} · ${x?'★'.repeat(stars):'Не получено'}<p>${slot?'Сила +'+Number((m.rank*kitFactor(stars)).toFixed(2))+'%':source+' · '+(ELEMENTS[m.element]?.name||'Все стихии')}</p>
+ ${x?(owner?'Носит · '+owner.name:'Свободно')+'<br>Дубли · '+a.duplicates:''}</div></div>`
+ if(copies.length>1)body+='<div class="kgLinks">'+copies.map((v,i)=>kgBtn((heroBy(v.equippedBy)?.name||'№'+(i+1))+' '+v.stars+'★',`kitDetail('${kitKey(m,i)}','${id}',${room})`,x===v)).join('')+'</div>'
+ body+=set?`<article>2/4 · ${set[3]}<p>4/4 · ${set[4]}</p></article>`:`<article>${slot?m.effect+' +'+ +(100*charmRate(m,stars)).toFixed(2)+'%':m.effect+' · ×'+armStats(c||{},m,1,stars).e+(c&&armStats(c,m,1,stars).r>1?' · Резонанс +20%':'')}</article>`
+ if(c&&x){
+  const before=kitLoad(id),after=before.slice()
+  after[slot]=key
+  const compare=kitStats(c,baseCardPower(c),after)
+  body+=`<p>${c.name} · ${formatNum(kitStats(c).power)} → ${formatNum(compare.power)}<br>${kitSummary(after)}</p>`+kgStats(compare)
+  if(owner&&!on){
+   const lost=kitLoad(owner.id)
+   lost[slot]=null
+   body+='<p>'+owner.name+' · '+formatNum(kitStats(owner).power)+' → '+formatNum(kitStats(owner,baseCardPower(owner),lost).power)+'<br>'+kitSummary(kitLoad(owner.id))+' → '+kitSummary(lost)+'</p>'
+  }
+  body+=kgBtn(on?'Снять':(before[slot]?'Заменить · ':'Надеть · ')+c.name,`kitWear(${args})`,!on)
+  if(!room)body+=kgBtn('Выбрать персонажа',`kgChooseOwner('${key}','${id}')`)
+ }
+ if(x&&stars<5){
+  const {price,d}=kitCost(m,x)
+  if(c){const next=kitLoad(id);next[slot]=key;body+='<p>После улучшения · '+(stars+1)+'★</p>'+kgStats(kitStats(c,baseCardPower(c),next,key))}
+  body+=kgBtn('Улучшить · '+a.duplicates+'/'+d+' дубл. · '+formatNum(price)+' мон.',`kgSpend('raise',${args})`,!!on,kitCanRaise(m,x))
+  if(state.coins<price)body+='<p>Не хватает '+formatNum(price-state.coins)+' мон.</p>'
+ }
+ if(copies.length===3)body+='<p>Достигнут предел · 3 копии</p>'
+ if(x&&copies.length<3)body+=kgBtn('Создать копию 1★ · 1 дубль',`kgSpend('copy',${args})`,false,a.duplicates>0)
+ if(copies.length===3&&copies.every(z=>z.stars===5))body+=kgBtn('Обменять дубль · +'+kgTrade(m)+' ✧',`kgSpend('trade',${args})`,false,a.duplicates>0&&kgTrade(m)>0)
+ if(!slot&&needW[m.rank])body+=kgBtn('Собрать · '+a.shards+'/'+needW[m.rank],`craftArm('${m.id}')`,false,a.shards>=needW[m.rank])
+ if(!room)body+=kgBtn('Лавка',slot?`kitShop('${m.id}')`:'armShop()')
+ if(room)body+=kgBtn('Сменить',`kitPicker('${id}',${slot})`)
+ kgSheet(m.name,body,back)
+}
+function kgChooseOwner(key,id){
+ kgSheet('Выбрать персонажа',kitOwn().map(c=>kgBtn(kitAvatar(c)+c.name,`kitDetail('${key}','${c.id}')`)).join(''),()=>kitDetail(key,id))
+}
+function kgTrade(m){return m.slot?Math.floor(kitPrices[m.rank]/4):Math.min(m.rank,10-kitDay().exchange)}
+function kgSpend(mode,key,id,room){
+ const m=kitModel(key),x=kitCopy(key),a=kitBook(m),copies=kitCopies(m)
+ if(!x)return
+ const {d,price}=kitCost(m,x),need=mode==='raise'?d:1
+ if(a.duplicates<need||mode==='raise'&&!kitCanRaise(m,x)||mode==='copy'&&copies.length>=3||
+  mode==='trade'&&(copies.length!==3||!copies.every(z=>z.stars===5)||!kgTrade(m)))return
+ const title=mode==='raise'?'Улучшить до '+(x.stars+1)+'★ за '+formatNum(price)+' мон.':mode==='copy'?'Создать отдельную копию 1★':'Обменять на знаки'
+ if(!confirm(title+'? '+m.name+' · №'+(copies.indexOf(x)+1)+' · '+(heroBy(x.equippedBy)?.name||'Свободно')+'\nОстанется дублей: '+(a.duplicates-need)+'. Действие необратимо.'))return
+ if(kitTransaction(()=>{
+  a.duplicates-=need
+  if(mode==='raise'){state.coins-=price;x.stars++}
+  else if(mode==='copy'){a.extra.push({stars:1,equippedBy:null});key=kitKey(m,copies.length)}
+  else{const n=kgTrade(m);state.kit.marks+=n;if(!m.slot)kitDay().exchange+=n}
+ }))kitDetail(key,id,room)
+}
+function kitPresets(origin,team=['raid','prep'].includes(origin)){
+ const id=kitHero()?.id
+ const ids=origin==='raid'?raidGroup:team?state.squadOrder:[origin]
+ const base=(team?'team':origin)+'/'
+ const back=origin==='raid'?()=>{sheet('Подготовка к рейду','<section id="muster"></section>');renderMuster(true)}:origin==='prep'?()=>{box35.close();renderPrepModal()}:()=>fittingRoom(origin)
+ let body=`<p>${ids.map(i=>heroBy(i)?.name).join(' · ')||'Сначала выберите отряд в подготовке к бою'}</p>`
+ if(!['raid','prep'].includes(origin))body+=kgBtn(team?'Личные сборки':'Сборки отряда',`kitPresets('${origin}',${!team})`)
+ kitNames.forEach((name,i)=>{
+  const key=base+i,rows=state.kit.saved[key]
+  const args=`'${origin}','${key}'`
+  body+=`<article>${name}<p>${rows?rows.map(r=>(heroBy(r.hero)?.name||'Недоступно')+' · '+kitSummary(r.slots)).join('<br>'):'Свободно'}</p><div class="kgLinks">${kgBtn('Записать',`kgPresetAct('save',${args})`,false,ids.length>0&&(!team||i!==2||ids.length===3))}${rows?kgBtn('Применить',`kgPresetAct('apply',${args})`,true)+kgBtn('Очистить',`kgPresetAct('clear',${args})`):''}</div></article>`
+ })
+ kgSheet('Сборки · '+(team?'отряд':heroBy(origin)?.name),body,back)
+}
+function kgPresetAct(action,origin,key){
+ const saved=state.kit.saved,team=key.startsWith('team/'),rows=saved[key]
+ if(action==='apply'){
+  if(origin==='raid'&&rows.length!==3)return alert('Для рейда нужны три персонажа')
+  const used=new Set(rows.flatMap(r=>r.slots).filter(Boolean)),changes=[]
+  const resolved=rows.map(({hero,slots})=>({hero,slots:slots.map(key=>{
+   if(!key||kitCopy(key))return key
+   const m=kitModel(key)
+   const other=kitCopies(m).map((a,i)=>kitKey(m,i)).find(k=>!used.has(k)&&!kitCopy(k).equippedBy)
+   if(!other)return key
+   used.add(other);changes.push(m.name+' · '+kitCopy(other).stars+'★')
+   return other
+  })}))
+  if(changes.length&&!confirm('Заменить недостающие экземпляры свободными копиями той же модели?\n'+changes.join('\n')))return
+  const result=kitApply(resolved,team)
+  if(result===false)return alert('Сборка недоступна. Проверьте владельцев и копии, затем запишите её заново.')
+  if(result){if(origin==='raid')raidGroup=rows.map(r=>r.hero);kgBack()}
+  return
+ }
+ if(rows&&!confirm(action==='save'?'Перезаписать сборку?':'Очистить только запись сборки?'))return
+ const ids=origin==='raid'?raidGroup:team?state.squadOrder:[origin]
+ if(kitTransaction(()=>{if(action==='save')saved[key]=kitRows(ids);else delete saved[key]}))kitPresets(origin,team)
+}
+function kitCheat(){
+ for(const m of kitItems){kitGrant(m);kitBook(m).duplicates+=36}
+ state.kit.marks+=2000
+ hideModal('cheatModal');switchTab('kits')
+}
+
+// Compare with the pre-equipment formula only during the first local migration.
+function kitMigrationSummary(){
+ const rates=[[3,4,5,6,8],[6,8,10,12,15],[10,13,16,20,25],[15,20,25,30,40]]
+ const rows=[]
+ for(const m of arsenal){
+  const a=kitBook(m),c=heroBy(a.equippedBy)
+  if(!c)continue
+  const b=baseCardPower(c),i=a.stars-1,f=[1,1.25,1.55,1.95,2.5][i]
+  const before=Math.round(b+(b*rates[m.rank-1][i]/100+Math.min(m.power*f,b*.3))*armStats(c,m,b,a.stars).r)
+  rows.push('<article>'+c.name+' · '+m.name+'<p>'+formatNum(before)+' → '+formatNum(getCardPower(c))+'</p></article>')
+ }
+ if(rows.length)kgSheet('Снаряжение','<p>Оружие, звёзды и владельцы сохранены. Теперь можно добавить четыре части брони и амулет. Вместе с оружием они дают до 40% итоговой силы.</p>'+rows.join('')+kgBtn('К снаряжению',"box35.close();switchTab('kits')",true))
+}

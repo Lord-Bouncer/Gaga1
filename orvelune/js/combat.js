@@ -492,6 +492,7 @@
         if (battle!==b || b.finished) return;
         if (atkCardEl) atkCardEl.classList.remove('lunge-up', 'lunge-down');
 
+        kitBegin(atkF,b.round)
         if (defF.shield) {
           defF.shield = false;
           Steel.play('block');
@@ -505,7 +506,7 @@
 
         const isUlt = atkF.ult >= 100;
         const elMult = getElementMult(atkF.element, defF.element);
-        const critChance = (atkF.arm?.crit||0)+teamCrit(atkSquad,b.round)+0.17 + (atkF.furyHits > 0 ? 0.40 : 0);
+        const critChance = kitCrit(atkF,atkSquad,b.round);
         const isCrit = Math.random() < critChance;
         let dmg = atkF.atk * (0.90 + Math.random() * 0.20) * elMult;
         if (atkF.furyHits > 0) { dmg *= 1.35; atkF.furyHits -= 1; }
@@ -515,14 +516,14 @@
           atkF.ult = 0;
           Steel.play('ult');
         } else {
-          atkF.ult = Math.min(100, atkF.ult + 34);
+          atkF.ult = Math.min(100, atkF.ult + 34 + [0,6,16][kitFx(atkF).time||0]);
           Steel.play(atkF.isBoss?'boss':isCrit?'crit':'hit',0,b.cfg.mode==='tower'?.87:1);
         }
-        dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad);
+        dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad,isUlt);
 
         const lost = Math.min(defF.hp, dmg)
-        defF.hp = Math.max(0, defF.hp - dmg);
-        defF.ult = Math.min(100, defF.ult + 22);
+        kitTake(defF,dmg);
+        if(!defF.rose)defF.ult = Math.min(100, defF.ult + 22);
 
         if (defCardEl) {
           defCardEl.classList.add('hit-flash');
@@ -541,7 +542,7 @@
         else if (isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">КРИТ!</span>`; col = '#fb7185'; }
         else if (elMult > 1) { tag = `-${formatCompact(lost)}<br><span style="font-size:10px;">+25%</span>`; col = ELEMENTS[atkF.element].color; }
 
-        spawnArenaFloat(defSlotId, tag, col);
+        spawnArenaFloat(defSlotId, defF.rose?'ФЕНИКС':tag, col);
         spawnElementImpact(defSlotId, atkF.element, isCrit || isUlt);
 
         if (defF.hp <= 0) {
@@ -612,8 +613,9 @@
             leagueBonus = `НОВАЯ ЛИГА: ${newLg.name}! Награда зачислена!`;
           }
           Steel.play('win'); haptic('success');
+          const marks=kitReward('arena')
           summaryHtml = battleResultHTML(true, 'Арена · победа', 'Победа на арене',
-            [`${ico('trophy', 12)} +${oldLg.winCup}`, `${ico('coin', 12)} +${formatNum(cfg.opp.rewardCoins)}`, `${ico('xp', 12)} +${cfg.opp.rewardXp} XP`],
+            [`${ico('trophy', 12)} +${oldLg.winCup}`, `${ico('coin', 12)} +${formatNum(cfg.opp.rewardCoins)}`, `${ico('xp', 12)} +${cfg.opp.rewardXp} XP`,...(marks?['+'+marks+' знаков']:[])],
             `Соперник ${cfg.enemyName} повержен.`, leagueBonus);
           currentArenaOpps = PvPAdapter.getOpponents(arenaRating(), getLeagueByTrophies());
         } else {
@@ -628,6 +630,7 @@
       } else {
         const td = cfg.td;
         if (isWin) {
+          const marks=td.floor>state.tower.maxFloor?kitReward('tower',td.floor):0
           state.tower.maxFloor = Math.max(state.tower.maxFloor, td.floor);
           state.tower.floor = td.floor + 1;const lootArm=armDrop(td.floor);
           state.coins += td.rewardCoins;
@@ -637,7 +640,7 @@
           Steel.play('win'); haptic('success');
           summaryHtml = battleResultHTML(true, 'Башня · победа', `Этаж ${td.floor} пройден`,
             [`${ico('coin', 12)} +${formatNum(td.rewardCoins)}`, `${ico('xp', 12)} +${formatNum(td.rewardXp)} XP`,
-             lootArm,...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
+             lootArm,...(marks?[' +'+marks+' знаков']:[]),...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
              ...(td.rewardItem ? [`${ico('potion', 12)} ${ITEMS_DB[td.rewardItem].name}`] : [])],
             'Следующий этаж уже открыт.');
         } else {
@@ -697,6 +700,7 @@
         };
       });
 
+      kitStart(mySquad)
       const enemySquad = cfg.enemySquad.map((s, i) => {
         const pow = s.power;
         const hpMult = s.isBoss ? 6.4 : 4.3;

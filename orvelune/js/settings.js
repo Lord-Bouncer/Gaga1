@@ -32,6 +32,7 @@
           </div>
         </div>
         <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
+        ${localStorage.getItem(STORAGE_KEY+"_beforeGear")?'<button class="btn" onclick="restoreBeforeGear()">Восстановить профиль до снаряжения</button>':""}
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }
@@ -71,7 +72,7 @@
         </div>
         <small>Повторная выдача добавит один дубль</small>
         <button onclick="testWeaponGrant('all')">Все ${arsenal.length} предметов + дубли</button>
-        <h3>Гильдия${g?' · Ур. '+g.lvl+' / 20':''}</h3>
+        <h3>Снаряжение</h3><button onclick="kitCheat()">60 предметов, дубли и знаки</button><h3>Гильдия${g?' · Ур. '+g.lvl+' / 20':''}</h3>
         ${!g?'<small>Для прокачки вступи в гильдию</small>':g.lvl>=20?'<small>Достигнут максимальный уровень</small>':
         `<div class="testRow"><button onclick="testGuildLevel('one')">+1 ур.</button>
           <button onclick="testGuildLevel('crest')">Герб · ур. ${5*(1+Math.floor(g.lvl/5))}</button>

@@ -71,6 +71,7 @@
       };
     }
 
+    let lastProfile=null;
     let state = loadState();
     let isBusy = false;
 
@@ -81,7 +82,9 @@
           raw=localStorage.getItem(PREV_STORAGE_KEY)||localStorage.getItem('waifu_gacha_tma_v12_part1');
           if(raw){JSON.parse(raw);localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem('orvelune_migrated',String(account))}
         }
+        lastProfile=raw
         if (!raw) return defaultState();
+        if(!JSON.parse(raw).kit&&!localStorage.getItem(STORAGE_KEY+'_beforeGear'))localStorage.setItem(STORAGE_KEY+'_beforeGear',raw)
         const p = JSON.parse(raw), b = defaultState();
         if(p.favorite==="c4")p.favorite=null;
         if(Array.isArray(p.squadOrder))p.squadOrder=p.squadOrder.filter(id=>id!=="c4");
@@ -99,10 +102,19 @@
           tower: { ...b.tower, ...(p.tower || {}) },
           stats: { ...b.stats, ...(p.stats || {}) }
         };
-      } catch { return defaultState(); }
+      } catch(error){stopGearLoad(error)}
     }
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...state,orvelune:true})); return true; }
+      try {
+        if((localStorage.getItem(STORAGE_KEY)||null)!==(lastProfile||null)){
+          showToast('Профиль обновлён в другой вкладке. Перезагрузите игру')
+          return false
+        }
+        const data=JSON.stringify({...state,orvelune:true})
+        localStorage.setItem(STORAGE_KEY,data)
+        lastProfile=data
+        return true
+      }
       catch { showToast('Не удалось сохранить игру на устройстве'); }
     }
 

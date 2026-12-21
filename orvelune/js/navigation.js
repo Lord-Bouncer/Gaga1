@@ -2,7 +2,7 @@
       const rate = renderTopbarAndIdle();
       if(state.activeTab==='home') renderLobby(rate); else if (state.activeTab === 'packs') renderPacksView();
       else if (state.activeTab === 'inventory') { renderFilterChips(); renderInventory(); }
-      else if(state.activeTab==='weapons')renderArsenal();else if (state.activeTab === 'upgrader') updateUpgraderUI();
+      else if(state.activeTab==='kits')renderKit();else if(state.activeTab==='weapons')renderArsenal();else if (state.activeTab === 'upgrader') updateUpgraderUI();
       else if (state.activeTab === 'battle') renderBattleHub();
       else if(state.activeTab==='guild')paintGuild();
       else if (state.activeTab === 'profile') renderProfileView();
@@ -15,8 +15,14 @@
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(`view-${tab}`)?.classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${['upgrader','weapons'].includes(tab)?'inventory':tab}"]`)?.classList.add('active');
-      window.scrollTo(0,0); renderActiveView(); saveState(); syncRoutes(); passportTip();
+      document.querySelector(`.nav-btn[data-tab="${['upgrader','weapons','kits'].includes(tab)?'inventory':tab}"]`)?.classList.add('active');
+      window.scrollTo(0,0); renderActiveView()
+      const book=byId('view-'+tab)?.querySelector('.book')
+      if(book&&['inventory','weapons','upgrader','kits'].includes(tab)){
+        for(const btn of book.children)btn.classList.toggle('kitCurrent',btn.getAttribute('onclick')?.includes("'"+tab+"'"))
+        book.scrollLeft=tab==='kits'||tab==='upgrader'?book.scrollWidth:0
+      }
+      saveState(); syncRoutes(); passportTip();
     }
 
     function hideModal(id) {
