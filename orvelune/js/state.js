@@ -83,6 +83,8 @@
         }
         if (!raw) return defaultState();
         const p = JSON.parse(raw), b = defaultState();
+        if(p.favorite==="c4")p.favorite=null;
+        if(Array.isArray(p.squadOrder))p.squadOrder=p.squadOrder.filter(id=>id!=="c4");
         const migratedTab = p.orvelune ? p.activeTab : 'home';
         return {
           ...b, ...p, souls:restoreSouls(p.souls),

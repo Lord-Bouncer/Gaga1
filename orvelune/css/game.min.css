@@ -5914,3 +5914,11 @@ html #lobby .scene.soulHome::after{
 /* Keep the small lotus above the nameplate visible on both card sizes. */
 body .fcard.collectible.r-A .print img.portrait[src^="art/souls/a2"]{mask-image:linear-gradient(#000 86%,transparent 96%)}
 body .fcard.collectible.r-A .print:has(img[src^="art/souls/a2"])::after{background:linear-gradient(transparent 78%,#09091a 96%)}
+
+html body.tab-home #lobby .scene.soulHome img.survey{
+ left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:none
+}
+@media(min-height:700px){
+ html body.tab-home #lobby .scene.soulHome img.survey[alt="Велисса"]{height:110%;top:-5%;object-position:49% 50%}
+ #lobby:has(.survey[alt="Велисса"]) .shortcuts{top:21%}
+}

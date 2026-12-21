@@ -30,6 +30,10 @@ const CARDS_DB = `Фрея|Капитан прилива|Человек|25
  const element='water light nature nature fire light water fire water fire dark light fire light nature fire water dark light nature light water fire nature light dark fire'.split(' ')[i]
  return {id:rank.toLowerCase()+(i%3+1),rank,name,role,age,race,element,title:role+' · '+race+' · '+age+' г.',art:i}
 })
+CARDS_DB.push({
+ id:'s4',art:31,name:'Велисса',role:'Переплётница ветров',race:'Сильфида',age:'94',
+ rank:'S',element:'nature',title:'Переплётница ветров · Сильфида · 94 г.'
+})
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){
