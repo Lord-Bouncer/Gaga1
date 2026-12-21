@@ -1,8 +1,11 @@
 // Alternate art belongs to the original collection ID. Preview copies never mutate it.
 const soulForms = new Map([
- ['f1', {name:'Фрей',role:'Капитан прилива',race:'Человек',eye:27,focus:.43}],
- ['a2', {name:'Мэйдзин',role:'Настоятель храма',race:'Человек',eye:27,focus:.47}],
- ['ur2',{name:'Никт',role:'Император бездны',race:'Дракон',eye:30,focus:.5}]
+ ['f1', {name:'Фрей',role:'Капитан прилива',race:'Человек',eye:27,focus:.43,lift:5}],
+ ['a2', {name:'Мэйдзин',role:'Настоятель храма',race:'Человек',eye:27,focus:.47,lift:1}],
+ ['ur2',{name:'Никт',role:'Император бездны',race:'Дракон',eye:30,focus:.5,lift:8}],
+ ['f4',{name:'Рунар',role:'Выдувающий рассвет',race:'Человек',eye:27,focus:.49,lift:7}],
+ ['d4',{name:'Виан',role:'Парфюмер снов',race:'Полуэльф',eye:30,focus:.46,lift:4}],
+ ['ur1',{name:'Селерион',role:'Лунный император',race:'Лунный бог',eye:22,focus:.49,lift:7}]
 ])
 const soulOriginals=new Map([...soulForms.keys()].map(id=>[id,{...heroBy(id)}]))
 function soulCard(id,male){
@@ -116,7 +119,7 @@ async function commitSoul(){
  status.textContent='Проверяем изображения…'
  try{
   const c=soulCard(id,male)
-  const paths=[cardImage(c,true),cardImage(c,false),...(male?['art/souls/'+id+'-home.webp','art/souls/'+id+'.svg','art/souls/'+id+'-title.svg']:['art/portraits/'+c.art+'.webp','art/nameplates/'+c.art+'.svg?v=2'])]
+  const paths=[cardImage(c,true),cardImage(c,false),...(male?['art/souls/'+id+'-home.webp','art/souls/'+id+'.svg','art/souls/'+id+'-title.svg']:['art/'+(c.art===24?'queen':'portraits/'+c.art)+'.webp','art/nameplates/'+c.art+'.svg?v=2'])]
   await Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=src})))
  }catch{status.textContent='Не удалось загрузить облик. Попробуйте ещё раз.';return}
  finally{v.busy=false}

@@ -110,3 +110,13 @@ html body .userSeal img.portrait,html body #player .userSeal img.portrait,html b
  object-position:center var(--avatar-y)
 }
 body .kgFace:is([alt="Вивьен"],[alt="Найра"],[alt="Мэй"],[alt="Руна"]){object-position:center 18%}
+html body.tab-home #lobby .scene.soulHome img.soulArt:is([alt="Рунар"],[alt="Селерион"],[alt="Виан"]){object-position:var(--focus,50%) 0}
+#lobby:has(.soulArt[alt="Виан"]) .shortcuts{top:12%}
+@media(max-height:680px){
+ #soulBox .soulPair{width:min(100%,43dvh)}
+ #soulBox .soulOption>span{margin:7px 0 0}
+ #soulBox .mirrorItem{margin-top:0;padding:1px}
+ #soulBox p{margin:4px 0}
+ #soulBox header{padding-bottom:4px}
+ #soulBox footer{padding-top:4px}
+}
