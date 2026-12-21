@@ -43,7 +43,6 @@
         <div class="top-quick-btns">
           <button class="icon-btn" id="btnTopHof" title="Зал Славы" onclick="openHallOfFameQuick()"></button>
           <button class="icon-btn" id="rouletteBtn" title="Ежедневная рулетка" onclick="openRouletteModal()"></button>
-          <button class="icon-btn gold-ring" id="btnTopCheat" title="Читы (Тест)" onclick="openCheatModal()"></button>
           <button class="icon-btn" id="btnTopSettings" title="Настройки" onclick="openSettingsModal()"></button>
         </div>
       </div>
@@ -199,7 +198,6 @@
   <div class="modal-backdrop" id="multiModal" onclick="if(event.target.id==='multiModal') hideModal('multiModal')"><div class="modal-card" id="multiModalContent"></div></div>
   <div class="modal-backdrop" id="rouletteModal" onclick="if(event.target.id==='rouletteModal' && !isBusy) hideModal('rouletteModal')"><div class="modal-card" id="rouletteModalContent" role="dialog" aria-modal="true" aria-label="Колесо фортуны"></div></div>
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') hideModal('settingsModal')"><div class="modal-card" id="settingsModalContent"></div></div>
-  <div class="modal-backdrop" id="cheatModal" onclick="if(event.target.id==='cheatModal') hideModal('cheatModal')"><div class="modal-card" id="cheatModalContent"></div></div>
   <div class="modal-backdrop" id="prepModal" onclick="if(event.target.id==='prepModal') hideModal('prepModal')"><div class="modal-card" style="max-width:410px;" id="prepModalContent"></div></div>
   <div class="modal-backdrop" id="battleModal"><div class="battle-modal-card" id="battleModalContent"></div></div>
 

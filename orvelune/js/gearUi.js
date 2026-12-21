@@ -222,12 +222,6 @@ function kgPresetAct(action,origin,key){
  const ids=origin==='raid'?raidGroup:team?state.squadOrder:[origin]
  if(kitTransaction(()=>{if(action==='save')saved[key]=kitRows(ids);else delete saved[key]}))kitPresets(origin,team)
 }
-function kitCheat(){
- for(const m of kitItems){kitGrant(m);kitBook(m).duplicates+=36}
- state.kit.marks+=2000
- hideModal('cheatModal');switchTab('kits')
-}
-
 // Compare with the pre-equipment formula only during the first local migration.
 function kitMigrationSummary(){
  const rates=[[3,4,5,6,8],[6,8,10,12,15],[10,13,16,20,25],[15,20,25,30,40]]
