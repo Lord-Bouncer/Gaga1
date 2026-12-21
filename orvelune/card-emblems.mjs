@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 const roster=readFileSync('js/roster.js','utf8')
 const elements=roster.match(/const element='([^']+)'/)[1].split(' ')
+elements.push('nature')
 const symbols=[], seen=new Set()
 for(const [i,el] of elements.entries()){
  const svg=readFileSync('art/nameplates/'+i+'.svg','utf8')
