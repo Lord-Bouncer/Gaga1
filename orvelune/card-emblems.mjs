@@ -2,9 +2,11 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 const roster=readFileSync('js/roster.js','utf8')
 const elements=roster.match(/const element='([^']+)'/)[1].split(' ')
-elements.push('nature')
+const extra=[...roster.matchAll(/art:(\d+),name:.*\n rank:'\w+',element:'(\w+)'/g)]
+for(const [,art,element] of extra)elements[Number(art)]=element
 const symbols=[], seen=new Set()
 for(const [i,el] of elements.entries()){
+ if(!el)continue
  const svg=readFileSync('art/nameplates/'+i+'.svg','utf8')
  const name=svg.match(/<g id="lettersPath" ([\s\S]*?)<\/g><\/g><\/g>/)[1]
  symbols.push(`<symbol id="name${i}" viewBox="189 74 376 86"><g ${name}</g></g></symbol>`)

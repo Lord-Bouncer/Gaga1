@@ -1,12 +1,14 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
+from concurrent.futures import ThreadPoolExecutor
 n,id,name,rank=sys.argv[1:5]
 folder=Path('../staging/new'+n+'/qa')
 folder.mkdir(exist_ok=True,parents=True)
-with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
- for w,h in [(360,580),(390,844),(360,640),(430,932)]:
+def check(size):
+ with sync_playwright() as pw:
+  b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+  w,h=size
   p=b.new_page(viewport=dict(width=w,height=h));p.set_default_timeout(3400)
   p.route('https://**',lambda route:route.abort())
   errors=[]
@@ -46,4 +48,7 @@ with sync_playwright() as pw:
   print(w,h,errors,p.locator('.folio-head strong,.folio-head small,.ancestry,.ancestry span').evaluate_all("els=>els.map(e=>[e.innerText,e.scrollWidth-e.clientWidth])"),flush=True)
   assert not errors
   p.close()
- b.close()
+  b.close()
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+ list(pool.map(check,[(360,580),(390,844),(360,640),(430,932)]))

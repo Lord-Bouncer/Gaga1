@@ -35,6 +35,10 @@ CARDS_DB.push({
  id:'c4',art:27,name:'Ортана',role:'Мерщик ущелий',race:'Кентаврида',age:'43',
  rank:'C',element:'nature',title:'Мерщик ущелий · Кентаврида · 43 г.'
 })
+CARDS_DB.push({
+ id:'s4',art:31,name:'Велисса',role:'Переплётница ветров',race:'Сильфида',age:'94',
+ rank:'S',element:'nature',title:'Переплётница ветров · Сильфида · 94 г.'
+})
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 function renderCharacterArt(c,hq=false){
