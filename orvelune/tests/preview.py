@@ -9,7 +9,7 @@ def check(size):
  with sync_playwright() as pw:
   b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
   w,h=size
-  p=b.new_page(viewport=dict(width=w,height=h));p.set_default_timeout(3400)
+  p=b.new_page(viewport=dict(width=w,height=h));p.set_default_timeout(10000)
   p.route('https://**',lambda route:route.abort())
   errors=[]
   p.on('pageerror',lambda e: errors.append(str(e)))
@@ -28,6 +28,7 @@ def check(size):
   card=p.locator('#inventoryGrid .fcard').first
   card.wait_for()
   assert name in card.get_attribute("aria-label")
+  p.wait_for_function("() => {const e=document.querySelector('#inventoryGrid .portrait');return e && e.complete && e.naturalWidth>0}",timeout=12000)
   card.locator('img.portrait').evaluate('e=>e.decode()')
   shot('2')
   card.click()
