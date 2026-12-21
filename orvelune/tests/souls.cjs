@@ -7,7 +7,9 @@ o.window=o
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
 vm.runInContext(`(async()=>{
-assert.equal(CARDS_DB.length,29)
+assert.equal(CARDS_DB.length,30)
+assert.deepEqual(['a4','d5','s4'].map(id=>heroBy(id).art),[34,33,31])
+assert.equal(heroBy('c4'),undefined)
 const ids=['f1','a2','ur2']
 assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрея','Мэй','Никта'])
 assert.equal(soulButton(heroBy('f1')),'')

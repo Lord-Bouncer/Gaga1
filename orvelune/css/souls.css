@@ -73,3 +73,6 @@ html body.tab-home #lobby .scene.soulHome img.survey{
 @media(max-height:700px){
  html body.tab-home #lobby .scene.soulHome img.survey[alt="Меркатия"]{object-position:50% 42%}
 }
+@media(max-height:700px){
+ html body.tab-home #lobby .scene.soulHome img.survey[alt="Дорсена"]{object-position:50% 12%}
+}
