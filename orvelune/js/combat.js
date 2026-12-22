@@ -675,7 +675,8 @@
 
       const endP = document.getElementById('bEndPanel');
       const endOv = document.getElementById('bEndOverlay');
-      if (endP) endP.innerHTML = summaryHtml;
+      const riftReward=battle.surrendered?'':earnRift(cfg.mode);
+      if (endP) endP.innerHTML = summaryHtml+(riftReward?`<small class="riftReward">${riftReward}</small>`:"");
       focusBattlePanel(endOv,true);
       saveState();
     }

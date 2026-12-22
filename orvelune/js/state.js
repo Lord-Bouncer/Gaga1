@@ -51,7 +51,8 @@
         owned: {}, souls:restoreSouls(),
         cardLevels: {},
         squadOrder: [],
-        packInventory: { F: 5, E: 0, D: 0, C: 0, A: 0, S: 0, SS: 0, SSS: 0, UR: 0 },
+        packInventory: { F: 5, E: 0, D: 0, C: 0, A: 0, S: 0, SS: 0, SSS: 0, UR: 0, SP: 0 },
+        rift:restoreRift(),
         items: { heal: 2, shield: 1, fury: 1, ult: 1, revive: 0 },
         selectedPackId: 'F',
         activeTab: 'home',
@@ -138,7 +139,7 @@ function powerLookup(){
         if(Array.isArray(p.squadOrder))p.squadOrder=p.squadOrder.filter(id=>id!=="c4")
         const migratedTab = p.orvelune ? p.activeTab : 'home';
         return {
-          ...b, ...p, ...lobbyPreferences(p), souls:restoreSouls(p.souls),
+          ...b, ...p, rift:restoreRift(p.rift), ...lobbyPreferences(p), souls:restoreSouls(p.souls),
           activeTab: migratedTab,
           settings: { ...b.settings, music:p.settings?.uiSounds??true, battleSounds:p.settings?.uiSounds??true, ...(p.settings || {}) },
           packInventory: { ...b.packInventory, ...(p.packInventory || {}) },

@@ -9,7 +9,7 @@ vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
 vm.runInContext(`(async()=>{
 gameQuestionBox=async()=>true
-assert.equal(CARDS_DB.length,35)
+assert.equal(CARDS_DB.length,37)
 assert.equal(heroBy('e4').art,28)
 assert.equal(heroBy('ss4').art,29)
 assert.equal(heroBy('f4').art,30)
@@ -18,7 +18,7 @@ assert.equal(heroBy('sss4').art,35)
 assert.equal(heroBy('ur4').art,36)
 const ids=[...soulForms.keys()]
 assert(heroScene({id:'s4',art:31,male:true}).includes('s4-home.webp'))
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Леона','Тория','Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
 assert.equal(soulButton(heroBy('f1')),'')
 state.settings.uiSounds=false;state.settings.packSounds=false
 for(const id of ids){state.owned[id]=3;state.cardLevels[id]=7}
@@ -43,7 +43,7 @@ for(const id of ids){
  }
 }
 console.log('forms, preview, lobby, repeated switching, balance OK')
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Леонард','Торин','Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
 state.settings.heroAvatar=true
 assert(accountPortrait().includes(state.favorite+'-small'))
 assert(soulSearch(heroBy('a2')).includes('Мэйдзин'))
@@ -72,6 +72,53 @@ for(const [anim,count] of [[false,1],[true,1],[true,5],[false,5]]){
 }
 await resetDemo();assert.equal(typeof applyCheat,expectedControls)
 console.log('animated and instant packs, duplicates, multi, release controls OK')
+assert.equal(RANK_KEYS.length,10)
+assert.equal(CARDS_DB.filter(c=>c.rank==='SP').length,2)
+assert.deepEqual(['dark','nature','water','light','fire'].map(el=>CARDS_DB.filter(c=>c.element===el).length),[7,7,7,8,8])
+for(const id of ['sp1','sp2']){
+ const c=heroBy(id)
+ assert.equal(baseCardPower(c,100),750000)
+ assert.equal(getCardIncomeHr(c,100),30000)
+ assert.equal(starCount(c,100),5)
+}
+assert.equal(getTowerFloorData(100).rewardPack,'UR')
+assert.equal(getTowerFloorData(200).rewardPack,'UR')
+assert(PACKS.filter(p=>p.id!=='SP').every(p=>!p.weights.SP))
+for(const key of ['arena','tower','first','second'])for(let n=0;n<6;n++)earnRift(key)
+assert.equal(state.packInventory.SP,1)
+assert.equal(state.rift.shards,0)
+state.rift.day--
+earnRift('tower')
+assert.equal(state.rift.shards,20)
+state.selectedPackId='SP'
+state.settings.packAnimation=false
+state.packInventory.SP=40
+Math.random=()=>0
+openPacks(19)
+hideModal('multiModal')
+assert.equal(loadState().rift.misses,19)
+assert.equal(loadState().rift.shards,20)
+assert.equal(loadState().packInventory.SP,21)
+assert.equal(state.owned.sp1||0,0)
+openPacks(1)
+assert.equal(state.owned.sp1,1)
+assert.equal(state.rift.misses,0)
+leaveSoul()
+openPacks(20)
+hideModal('multiModal')
+assert.equal(state.owned.sp2,1)
+assert.equal(state.packInventory.SP,0)
+assert.equal(state.rift.misses,0)
+leaveSoul()
+Math.random=()=>.99
+const special=PACKS.find(p=>p.id==='SP')
+state.rift.misses=5
+assert.equal(drawPackCard(PACKS[0]).rank!=='SP',true)
+assert.equal(state.rift.misses,5)
+assert.equal(drawPackCard(special).rank,'SP')
+assert.equal(state.rift.misses,0)
+await resetDemo()
+console.log('SP elements, caps, standard pools, rollover, shard limits, batches, new cards and guarantee OK')
 let cases=0
 for(const id of ids){
  const c=heroBy(id)
@@ -90,7 +137,7 @@ console.log(cases,'paired loadouts and levels OK')
 for(const id of ids)for(const male of [true,false]){
  state.souls.forms[id]={male};applySouls()
  const c=heroBy(id);openCardModal(id)
- assert(byId('cardModalContent').innerHTML.includes('art/backs/'+c.rank+'.webp'))
+ assert(byId('cardModalContent').innerHTML.includes('art/backs/'+(c.rank==='SP'?c.id:c.rank)+'.webp'))
  assert(byId('cardModalContent').innerHTML.includes(cardImage(c,true)))
  const scene=document.querySelector('#cardModal .spinspace'),slab=scene.querySelector('.slab')
  const flip=scene.parentElement.querySelector('[data-flip]')

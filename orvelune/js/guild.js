@@ -197,6 +197,7 @@ function raidRun(){
  s.raidTeam=raidGroup.slice();s.attempts++;s.last={day:s.day,damage,type,steps}
  const forgeMarks=kitReward('raid')
  state.coins+=500;grantArm(armBy('w4_astral'),1)
+ const riftReward=earnRift(s.attempts===1?"first":"second")
  mission(s.attempts===1?'first':'second')
  saveState();renderTopbarAndIdle();renderLobby()
  function showRaidResult(){
@@ -206,7 +207,7 @@ function raidRun(){
   Steel.play('win')
   sheet('Итоги рейда',`<section class="spoils">${achievementMedal(17)}<small>${raidNames[type]} · ${steps.length} из 10 раундов</small>
    <h3>${formatNum(damage)} урона</h3><p>Фаза ${1+Math.floor(total/phaseHP)}${Math.floor(total/phaseHP)===Math.floor((total+damage)/phaseHP)?'':' → '+(1+Math.floor((total+damage)/phaseHP))}</p>
-   <div><span>${stat('coin','+500')}</span><span>${achievementMedal(47)} +1 осколок Клинка</span></div><p>+${forgeMarks} знаков кузницы</p><p>Осталось атак · ${2-s.attempts}</p>
+   <div><span>${stat('coin','+500')}</span><span>${achievementMedal(47)} +1 осколок Клинка</span></div><p>+${forgeMarks} знаков кузницы</p><p>${riftReward}</p><p>Осталось атак · ${2-s.attempts}</p>
    ${act('К рейду',"guildUI('raid')",true,true)}</section>`)
  }
  let frame=0

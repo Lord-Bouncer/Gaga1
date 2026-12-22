@@ -65,11 +65,11 @@ function portraitPosition(card){
 }
 function renderLobby(rate){
  const c=favorite()
- byId('lobby').innerHTML=`<div class="scene${c?.male||c?.art>=27?' soulHome':''}" style="${portraitPosition(c)}">
+ byId('lobby').innerHTML=`<div class="scene${c?.rank==="SP"?" riftScene "+c.id:""}${c?.male||c?.art>=27?' soulHome':''}" style="${portraitPosition(c)}">
  ${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
- <div id="wheelShortcut" class="shortcuts" ${canSpinRoulette()?"":"hidden"} style="${(c?.male?['a2','ur1'].includes(c.id):[4,5,6,8,17,19,22].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge">!</em></button></div>
+ <div id="wheelShortcut" class="shortcuts" ${canSpinRoulette()?"":"hidden"} style="${(c?.male?['a2','ur1','sp2'].includes(c.id):[4,5,6,8,17,19,22,38].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge">!</em></button></div>
  <div class="lobby-bottom">
  ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg?v=nikt':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`

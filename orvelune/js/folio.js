@@ -8,7 +8,8 @@ const editions=[
  ['S','Солнце','#fff29a','#c16a12','M2 18L6 15V7L18 2H82L94 7V15L98 18V132L94 135V143L82 148H18L6 143V135L2 132Z'],
  ['SS','Рубин','#ff98aa','#961339','M2 16L16 2H84L98 16V134L84 148H16L2 134Z'],
  ['SSS','Созвездие','#99ffff','#977aff','M2 18Q12 12 18 2H82Q88 12 98 18V132Q88 138 82 148H18Q12 138 2 132Z'],
- ['UR','Небесные врата','#ffe599','#bd69de','M2 22Q14 20 14 8L22 2H78L86 8Q86 20 98 22V128Q86 130 86 142L78 148H22L14 142Q14 130 2 128Z']
+ ['UR','Небесные врата','#ffe599','#bd69de','M2 22Q14 20 14 8L22 2H78L86 8Q86 20 98 22V128Q86 130 86 142L78 148H22L14 142Q14 130 2 128Z'],
+ ['SP','Разлом миров','#ffe3aa','#5361d9','M2 14L14 2H86L98 14V136L86 148H14L2 136Z']
 ]
 function levelSeal(lvl,stars,large){
  const progress=large?[0,1,2,3,4].map(i=>{
@@ -25,10 +26,10 @@ function renderFramedCard(card,opts={}){
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}, звёзд ${stars} из 5" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
  <span class="print" style="--lift:${card.male?soulForms.get(card.id).lift:[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,10,8,6][card.art]??card.lift??(card.art===33?9:5)}%;--bleed:url(${new URL(".",document.baseURI).href}${cardImage(card,opts.size==="lg")})">${renderCharacterArt(card,opts.size==='lg')}</span>
- <img class="rankFrame" alt="" src="art/frames/${rank}.webp">
+ <img class="rankFrame" alt="" src="art/frames/${rank}.${rank==='SP'?'svg':'webp'}">
  <span class="cardPlinth">
-  <span class="elementSeal" role="img" aria-label="${el.name}" title="${el.name}"><svg aria-hidden="true" viewBox="0 0 104 104"><use href="art/card-emblems.svg?v=36#gem-${card.element}"/></svg></span>
-  ${card.male?`<img class="cardTitle" alt="" src="art/souls/${card.id}-title.svg?v=nikt">`:`<svg class="cardTitle" viewBox="0 0 376 86" aria-hidden="true"><use href="art/card-emblems.svg?v=36#name${card.art}" fill="url(#cardLetterGold)"/></svg>`}
+  <span class="elementSeal" role="img" aria-label="${el.name}" title="${el.name}"><svg aria-hidden="true" viewBox="0 0 104 104"><use href="art/card-emblems.svg?v=sp1#gem-${card.element}"/></svg></span>
+  ${card.male?`<img class="cardTitle" alt="" src="art/souls/${card.id}-title.svg?v=nikt">`:`<svg class="cardTitle" viewBox="0 0 376 86" aria-hidden="true"><use href="art/card-emblems.svg?v=sp1#name${card.art}" fill="url(#cardLetterGold)"/></svg>`}
   ${levelSeal(lvl,stars,opts.size==='lg')}
  </span>
  ${opts.showDup&&count>1?`<span class="stockFlag" aria-label="Дубли: ${count-1}">${ico('cards',11)}${count-1}</span>`:''}</${tag}>`
@@ -37,7 +38,7 @@ function viewer(c){
  const i=RANK_KEYS.indexOf(c.rank)
  return `<div class="exhibit"><div class="spinspace" aria-label="Проведи пальцем, чтобы повернуть карту">
  <div class="slab" style="--metal:${editions[i][2]};--jewel:${editions[i][3]}"><div class="recto">${renderFramedCard(c,{forceUnlocked:true,size:'lg'})}</div>
- <div class="verso"><img decoding="async" alt="Рубашка ${c.rank} · ORVELUNE" src="art/backs/${c.rank}.webp"></div>
+ <div class="verso"><img decoding="async" alt="Рубашка ${c.rank} · ORVELUNE" src="art/backs/${c.rank==='SP'?c.id:c.rank}.webp"></div>
  <i class="core"></i></div></div>
  <div class="inspect"><button data-flip>↻ Перевернуть</button>${soulButton(c)}</div></div>`
 }
@@ -79,7 +80,7 @@ function openCardModal(id){
  const panel=byId('cardModalContent')
  panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong><small>${c.role}&nbsp;·&nbsp;${c.rank}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <section class="folio-scroll">${viewer(c)}
- ${qty?armSlot(c):""}<div class="ancestry">${c.race} · ${c.age} г.<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
+ ${qty?armSlot(c):""}<div class="ancestry">${c.race}${c.age?' · '+c.age+' г.':''}<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
  <div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('income','В час',formatNum(getCardIncomeHr(c)))}${metric('cards','Дубли',Math.max(0,qty-1))}</div>
  <div class="levelLine"><i style="width:${100*lvl/r.maxLvl}%"></i></div><div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(getCardPower(c,r.maxLvl))}</span></div>
  ${qty&&!maxed?`<div class="price"><strong>${formatNum(getCardPower(c))} → ${formatNum(getCardPower(c,lvl+1))} <em>+${formatNum(getCardPower(c,lvl+1)-getCardPower(c))}</em></strong>

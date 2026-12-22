@@ -56,7 +56,7 @@ getCardPower=c=>{calls++;return originalPower(c)}
 const sortBy=powerLookup()
 const expected=CARDS_DB.slice().sort((a,b)=>originalPower(b)-originalPower(a))
 assert.deepEqual(CARDS_DB.slice().sort((a,b)=>sortBy(b)-sortBy(a)),expected)
-assert.equal(calls,35)
+assert.equal(calls,CARDS_DB.length)
 getCardPower=originalPower
 console.log('Retired slots, preserved gear, quota, saved squads, reload, import, write conflict and sort OK')
 })()`,o).catch(e=>{console.error(e);process.exitCode=1})

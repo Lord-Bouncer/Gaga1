@@ -328,7 +328,6 @@ body #view-battle #battleSubTabs button.active,body #view-profile #profileSubTab
 #profileSubContent .hof-filters .btn-primary:before{display:none}
 
 
-:nth-last-child(2)){min-width:38px}
 #cheatModalContent .btn{font-size:13px;border-radius:4px 10px}
 #cheatModalContent .btn:not(.btn-primary){border-color:#b4a07c;background:linear-gradient(#1b2549,#0d132a)}
 #inventoryGrid .collectible .print:after{inset:62% 0 0;background:linear-gradient(transparent,#1315313d 25%,#101128e8 61%,#0e122c)}

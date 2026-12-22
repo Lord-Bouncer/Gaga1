@@ -15,7 +15,7 @@
           for(const share of [.37,.53,1]){
             const target=Math.max(100,remaining*share)
             const distance=rank=>Math.max(0,RANKS[rank].basePower-target,target-RANKS[rank].maxPower)
-            const rank=[...RANK_KEYS].sort((a,b)=>distance(a)-distance(b))[0]
+            const rank=[...STANDARD_RANKS].sort((a,b)=>distance(a)-distance(b))[0]
             const pool=CARDS_DB.filter(c=>c.rank===rank&&!squad.some(x=>x.card.id===c.id))
             const card=pool[Math.floor(Math.random()*pool.length)]
             const r=RANKS[rank]
