@@ -21,8 +21,7 @@ function kitSummary(slots){
 function kitIcon(m,on=false){
  if(m?.set)return kitMini(m,null,on)
  if(!m)return '<span class="kgOrb kgEmpty">+</span>'
- return `<span class="kgOrb ${on?'resonate':''} metal${m.rank}">${m.slot?
- `<i style="background-image:url(art/kits/${m.atlas}.webp);background-position:${m.tile%3*50}% ${Math.floor(m.tile/3)*100/3}%"></i>`:armArt(m,'kgSword')}</span>`
+ return `<span class="kgOrb metal${m.rank}">${armArt(m,'kgSword')}</span>`
 }
 function kitCost(m,x){
  const k=x.stars-1
@@ -40,7 +39,7 @@ function shelfFilter(weapon){
  const select=(name,label,opts)=>`<label>${label}<select name="${name}">${kgOptions(opts,f[name])}</select></label>`
  const rank=select('rank','Ранг',gradeW.map((n,i)=>[i||'',n||'Все ранги']))
  const type=weapon?select('element','Стихия',[['','Любая'],...Object.entries(ELEMENTS).map(([k,e])=>[k,e.name]),['all','Универсальное']]):
- select('slot','Тип',[['','Все типы'],...kitSlots.slice(1).map((n,i)=>[i+1,n])])+select('set','Комплект',[['','Все комплекты'],['none','Без комплекта'],...kitSets])
+ select('slot','Тип',[['','Все типы'],...kitSlots.slice(1).map((n,i)=>[i+1,n])])+select('set','Комплект',[['','Все комплекты'],...kitSets])
  kgSheet('Поиск и фильтры',`<form class="shelfFilters" onsubmit="event.preventDefault();applyShelf(this,${weapon})">
  <input name="search" aria-label="Поиск" placeholder="Название предмета" maxlength="60">
  ${type}${rank}${select('status','Наличие',['Все','Получено','Свободно','Надето','Можно улучшить','Не получено','На выбранном герое'].map((n,i)=>[i||'',n]))}
@@ -113,22 +112,20 @@ function kgStats(t){
 }
 function kitMini(m,x,on=false){
  const art=m.set?`<img loading="lazy" decoding="async" alt="" src="art/gear-fronts/${m.id}.webp">`:kitIcon(m)
- return `<span class="miniPlate metal${m.rank}${on?' attuned':''}"><span class="miniGrade">${gradeW[m.rank]}</span>${art}<span class="miniFoot">${kitSlots[m.slot||0]}${x?'<span>'+'★'.repeat(x.stars)+'</span>':''}</span></span>`
+ return `<span class="miniPlate gilded ${m.set?"palace":"cosmos"} metal${m.rank}${on?' attuned':''}"><span class="miniGrade">${gradeW[m.rank]}</span>${art}<span class="miniFoot">${kitSlots[m.slot||0]}${x?'<span>'+'★'.repeat(x.stars)+'</span>':''}</span></span>`
 }
-// Eye centres measured on the full lobby art, independently of collection crops.
-const fittingEyes=[
- [40,30],[54,36],[47,21],[46,26],[52,24],[58,27],[41,28],
- [50,35],[68,25],[51,26],[53,25],[61,35],[48,15],[46,28],
- [57,40],[50,34],[56,25],[64,27],[48,22],[45,32],[50,25],
- [54,20],[52,24],[48,36],[53,23],[41,30],[52,28],null,
- [44,39],[54,43],[52,25],[48,33],[46,25],[54,33],null,[64,30],[54,31]
-]
-const maleEyes={a2:[47,28],d4:[45,32],f1:[43,28],f4:[52,29],ur1:[45,27],ur2:[50,31]}
-function fittingPosition(c){
- const [x,y]=(c.male?maleEyes[c.id]:fittingEyes[c.art])||[50,26]
- // All source images are at least 16:9 portrait. Keep the sky above the eyes in frame.
- const w=Math.max(102,5050/Math.min(x,100-x),Math.min(146,2280/y))
- return `--side:${x}%;--eye:${y}%;--sceneSize:${w}%;--eyeLine:${Math.min(42,w*1.77*y/100)}cqw`
+function relicNotice(){
+ const note=box35.querySelector('.relicNotice')
+ if(!note)return
+ note.hidden=false
+ clearTimeout(relicNotice.timer)
+ relicNotice.timer=setTimeout(()=>{note.hidden=true},1800)
+}
+function constellation(slots){
+ return '<svg class="threads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+[0,1,2,5,3,4].map((i,j)=>{
+  const y=22+j%3*25,end=36+j%3*14
+  return `<g transform="${j<3?'translate(0 0)':'translate(100 0) scale(-1 1)'}" class="${slots[i]?'lit':''}"><path d="M20 ${y} C26 ${y} 26 ${end} 33 ${end}"/><path d="M20 ${y-1.1}l1.1 1.1 -1.1 1.1 -1.1 -1.1Z"/></g>`
+ }).join('')+'</svg>'
 }
 function fittingRoom(id){
  const c=heroBy(id)
@@ -141,11 +138,15 @@ function fittingRoom(id){
  const active=kitSets.filter(([k])=>n[k]).sort((a,b)=>n[b[0]]-n[a[0]])
  const bonuses=active.map(([k,name,,two,four])=>`<div class="vaultSet"><b>${name}</b>　${n[k]}/4<small>${n[k]===4?four:n[k]>=2?two:'За 2 предмета · '+two}</small></div>`).join('')
  kgSheet('Экипировка',`<div class="kgRoom vaultRoom">
- <button class="switchWearer" onclick="kitPickHero(true)">${kitAvatar(c)}<span>${c.name} · ${c.rank}<small>Ур. ${getCardLevel(c.id)}</small></span><b>Сменить персонажа ▾</b></button>
- <section class="kgScene" style="${fittingPosition(c)}">${heroScene(c)}
+ <button class="switchWearer" onclick="kitPickHero(true)">Сменить персонажа ▾</button>
+ <section class="kgScene observatory">${constellation(slots)}
+ <div class="starHero">${renderFramedCard(c,{size:'md'})}</div>
+ <div role="status" hidden class="relicNotice">soon</div>
  ${[0,1,2,5,3,4].map((i,j)=>{
- const k=slots[i],piece=kitModel(k),action=k?`kitDetail('${k}','${id}',true)`:`kitPicker('${id}',${i})`
- return `<button aria-label="${kitSlots[i]} · ${piece?.name||'Свободно'}" class="kgSlot" style="top:${17+j%3*33}%;left:${j<3?11:89}%" onclick="${action}">${piece?kitMini(piece,kitCopy(k)):'<span class="miniPlate emptyPlate">＋</span>'}<span class="slotCaption">${kitSlots[i]}</span></button>`
+ const k=slots[i],piece=kitModel(k),label=kitSlots[i]||'Реликвия'
+ const action=i===5?'relicNotice()':k?`kitDetail('${k}','${id}',true)`:`kitPicker('${id}',${i})`
+ const empty=i===5?'<span class="miniPlate gilded sealed"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="none" stroke="#ffe0a2" stroke-width="4" d="M9 22V15a11 11 0 0 1 22 0v7"/><rect x="3" y="19" width="34" height="26" rx="5" fill="#efb95f"/><path fill="#39203b" d="M18 34a4 4 0 1 1 4 0l1 6h-6Z"/></svg></span>':'<span class="miniPlate emptyPlate">＋</span>'
+ return `<button aria-label="${label} · ${piece?.name||(i===5?'Закрыто':'Свободно')}" class="kgSlot" style="top:${22+j%3*25}%;left:${j<3?12:88}%" onclick="${action}">${piece?kitMini(piece,kitCopy(k)):empty}<span class="slotCaption">${label}</span></button>`
  }).join('')}</section>
  <button class="roomPower" onclick="kitInfo('${id}')">Сила　${formatNum(t.power)}<span>Характеристики ›</span></button>
  ${bonuses||'<p>'+(slots.some(Boolean)?'Нет комплекта':'Снаряжение отсутствует')+'</p>'}
@@ -168,7 +169,7 @@ async function kitWear(key,id,room){
 const weaponBacks=new Map(arsenal.map(m=>[m.id,{src:'art/weapon-backs/'+m.id+'.webp',ratio:2/3}]))
 function kitTurn(m,x){
  const back=m.set?{src:'art/gear-backs/'+m.set+'.webp',ratio:[504/862,494/864,496/806,558/844][m.rank-1]}:
- m.slot===5?{src:'art/backs/'+['','F','A','SS','UR'][m.rank]+'.webp',ratio:2/3}:weaponBacks.get(m.id)
+ weaponBacks.get(m.id)
  if(!back)return '<div class="vaultStill">'+kitMini(m,x)+'</div>'
  return `<div class="vaultViewer"><div class="spinspace" style="aspect-ratio:${back.ratio||2/3}" aria-label="Проведите пальцем, чтобы повернуть карту">
  <div class="slab" style="--metal:#e4bb70;--jewel:#575087"><div class="recto">${kitMini(m,x)}</div>
@@ -186,7 +187,7 @@ function kitDetail(key,id='',room=false){
  let body=`${kitTurn(m,x)}<div class="vaultMeta"><div>${gradeW[m.rank]} · ${x?'★'.repeat(stars):'Не получено'}<p>${slot?'Сила +'+Number((m.rank*kitFactor(stars)).toFixed(2))+'%':source+' · '+(ELEMENTS[m.element]?.name||'Все стихии')}</p>
  ${x?(owner?'Носит · '+owner.name:'Свободно')+'<br>Дубли · '+a.duplicates:''}</div></div>`
  if(copies.length>1)body+='<div class="kgLinks">'+copies.map((v,i)=>kgBtn((heroBy(v.equippedBy)?.name||'№'+(i+1))+' '+v.stars+'★',`kitDetail('${kitKey(m,i)}','${id}',${room})`,x===v)).join('')+'</div>'
- body+=set?`<article>2/4 · ${set[3]}<p>4/4 · ${set[4]}</p></article>`:`<article>${slot?m.effect+' +'+ +(100*charmRate(m,stars)).toFixed(2)+'%':m.effect+' · ×'+armStats(c||{},m,1,stars).e+(c&&armStats(c,m,1,stars).r>1?' · Резонанс +20%':'')}</article>`
+ body+=set?`<article>2/4 · ${set[3]}<p>4/4 · ${set[4]}</p></article>`:`<article>${m.effect+' · ×'+armStats(c||{},m,1,stars).e+(c&&armStats(c,m,1,stars).r>1?' · Резонанс +20%':'')}</article>`
  if(c&&x){
   const before=kitLoad(id),after=before.slice()
   after[slot]=on?null:key
@@ -282,5 +283,5 @@ function kitMigrationSummary(){
   const before=Math.round(b+(b*rates[m.rank-1][i]/100+Math.min(m.power*f,b*.3))*armStats(c,m,b,a.stars).r)
   rows.push('<article>'+c.name+' · '+m.name+'<p>'+formatNum(before)+' → '+formatNum(getCardPower(c))+'</p></article>')
  }
- if(rows.length)kgSheet('Снаряжение','<p>Оружие, звёзды и владельцы сохранены. Теперь можно добавить четыре части брони и амулет. Вместе с оружием они дают до 40% итоговой силы.</p>'+rows.join('')+kgBtn('К снаряжению',"box35.close();switchTab('kits')",true))
+ if(rows.length)kgSheet('Снаряжение','<p>Оружие, звёзды и владельцы сохранены. Теперь можно добавить четыре части брони. Вместе с оружием они дают до 40% итоговой силы.</p>'+rows.join('')+kgBtn('К снаряжению',"box35.close();switchTab('kits')",true))
 }

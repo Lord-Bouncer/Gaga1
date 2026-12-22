@@ -105,3 +105,63 @@ html[data-tone] body :is(#view-weapons,#view-kits).active>h2{
 }
 @media(min-height:701px){html[data-tone] body :is(#view-weapons,#view-kits).active>h2{display:flex}}
 @media(max-height:700px){html[data-tone] body :is(#view-weapons,#view-kits).active>h2{display:none}}
+
+/* Continuous painted faces, with the same silhouette on the reverse. */
+.kg .miniPlate.gilded{
+ display:grid;grid-template:100% / 100%;position:relative;isolation:isolate;overflow:visible;
+ aspect-ratio:3/4;border:1px solid var(--ring,#fed687);border-radius:8%/6%;
+ background:#10132b url(../art/palace.webp) center/100% 100% no-repeat
+}
+.kg .miniPlate.gilded.cosmos{background-image:url(../art/cosmos.webp)}
+.kg .miniPlate.gilded:after{content:"";position:absolute;inset:0;transform:none;border:0;background:url(../art/jewel-frame.svg) center/100% 100% no-repeat;z-index:2;pointer-events:none}
+.kg .miniPlate.gilded:before{content:none}
+.kg .miniPlate.gilded>img{
+ position:absolute;inset:0;object-fit:contain;mask-image:linear-gradient(transparent,#000 22% 78%,transparent);
+ border-radius:inherit
+}
+.kg .miniPlate.gilded .kgOrb{display:grid;place-items:center;width:92%;aspect-ratio:auto;height:82%;background:none;box-shadow:none;border:0;mix-blend-mode:screen}
+.kg .miniPlate.gilded .kgOrb svg.kgSword{width:100%;height:100%;margin:0}
+.kg .miniPlate.gilded .miniGrade{
+ position:absolute;top:-2%;left:50%;transform:translateX(-50%);width:29%;height:24cqw;z-index:3;
+ display:grid;place-items:center;padding:0;background:var(--ring);color:var(--ring);font:700 14cqw/1 var(--royal);
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)
+}
+.gilded .miniGrade:before{content:"";position:absolute;inset:6%;clip-path:inherit;background:#0a1027;z-index:-1}
+.kg .miniPlate.gilded .miniFoot{position:absolute;bottom:7%;height:auto;width:100%;padding:0;left:0;background:none;font-size:0;z-index:3;pointer-events:none}
+.kg .miniPlate.gilded .miniFoot span{font:700 13cqw/1 serif;letter-spacing:0;color:#ffdc75;text-shadow:0 1px 2px #441c02,0 0 4px #391908}
+.kg .vaultViewer .slab .miniPlate.gilded{aspect-ratio:auto;height:100%}
+.vaultGrid .kgTile{padding-top:4px}
+.kg .vaultRoom .switchWearer{width:90%;margin:5px auto;min-height:38px;justify-content:center;border:1px solid #dcb06a;border-radius:7px;background:#0d1832;color:#ffe098;font:600 clamp(16px,5cqw,22px) var(--royal)}
+.kg .vaultRoom .kgScene.observatory{height:96cqw;background:#0c1432 url(../art/observatory.webp) center/cover}
+.observatory .starHero{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:35%;filter:drop-shadow(0 0 7px #fbb55866)}
+.observatory .starHero .fcard{width:100%;height:auto;margin:0;max-width:none;aspect-ratio:2/3}
+.observatory .threads{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.threads g{fill:none;stroke:#f3be6c;stroke-width:.35;opacity:.46}
+.threads g.lit{opacity:1;stroke:#ffefb5;filter:drop-shadow(0 0 .7px #f93)}
+.threads g.lit path+path{fill:#ffbf65}
+@media(prefers-reduced-motion:no-preference){.threads g.lit{animation:litThread .55s ease-out}}
+@keyframes litThread{from{opacity:.42}60%{stroke-width:.65}}
+.kg .observatory button.kgSlot{width:16%;display:block;padding:0;aspect-ratio:1;overflow:visible}
+.kg .observatory .kgSlot .miniPlate{width:100%;height:auto;aspect-ratio:1}
+.kg .observatory .kgSlot .miniPlate>img{mask-image:none}
+.kg .observatory .slotCaption{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:transparent;color:#fff4db;font:700 clamp(12px,3.8cqw,18px)/1.1 var(--royal);text-shadow:0 1px 4px #000,0 0 5px #030923}
+.kg .observatory .miniPlate.sealed{background:radial-gradient(#473526,#0b1021 66%)}
+.sealed svg{width:46%;height:55%}
+.relicNotice{position:absolute;z-index:5;left:50%;top:77%;transform:translateX(-50%);background:#07112a;border:1px solid #f4c772;color:#fff1b7;border-radius:18px;padding:5px 25px}
+.forgeBanner{display:grid;align-items:center;width:100%;aspect-ratio:3;flex:none;background:#071129 url(../art/forge.webp) center/cover;border-block:1px solid #d5ab73;container-type:inline-size}
+#battleSubContent .forgeBanner h2{color:#ffe19e;text-shadow:0 2px 6px #030416;font:italic 700 6.9cqw/.96 var(--royal);text-align:center;letter-spacing:0;margin:0 0 0 1%;width:43%;padding:0}
+.forgeBanner h2:before,.forgeBanner h2:after{content:'✦';font-size:3cqw;display:block;margin:1.6cqw auto;width:64%;background:linear-gradient(90deg,transparent,#fdc46d 40%,transparent 42% 58%,#fdc46d 60%,transparent) center/100% 1px no-repeat}
+.kg.forgeShop{padding:0 3% 20px}
+.forgeShop .markRow,.forgeRow{display:grid;grid-template-columns:1fr 30%;gap:3%;align-items:center;padding:2.2% 0;border-bottom:1px solid #bc985b80}
+.forgeShop .markRow button:first-child,.forgeShop .forgeInspect{background:none;color:#ffe6ad;border:0;text-align:left;padding:0;font:700 clamp(14px,4.4cqw,21px)/1.05 var(--royal);min-height:40px}
+.forgeShop .kgFilters{margin:2% 0;gap:3%}
+.forgeShop .forgeInspect{display:grid;align-items:center;grid-template-columns:30% 1fr;gap:4%;color:#fff3d4;font-size:clamp(16px,5cqw,24px)}
+.forgeInspect small{display:block;color:#d4d7ec;font:500 clamp(11px,3.15cqw,15px)/1.2 var(--ledger);margin-top:5px}
+.forgeShop .forgeInspect .miniPlate{aspect-ratio:1}
+.forgeShop .forgeInspect .miniPlate>img{mask-image:none}
+.forgeShop button.kgBtn{min-height:40px;font-size:clamp(13px,4.3cqw,20px);padding:3px;clip-path:none;margin:0}
+.forgeShop .forgePrices button:not(.kgGold){background:none;border:0;box-shadow:none;font-size:clamp(12px,3.9cqw,18px)}
+.forgeShop .forgePrices .kgGold{color:#291407}
+.forgeShop .forgeChest{border:1px solid #af8d57;border-radius:8px;margin-top:3%;padding:2%}
+.forgeChest summary{cursor:pointer;line-height:2;color:#ffdf93;font-size:clamp(16px,5cqw,23px)}
+.forgeChest select{background:#121730;color:#ffe9af;padding:8px;margin-left:4px;max-width:62%}

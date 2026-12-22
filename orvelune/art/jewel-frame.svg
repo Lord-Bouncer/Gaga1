@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="none">
+<defs>
+<linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#fffad3"/><stop offset=".18" stop-color="#d89644"/><stop offset=".36" stop-color="#ffefae"/><stop offset=".51" stop-color="#9f551b"/><stop offset=".74" stop-color="#ffe4a0"/><stop offset=".9" stop-color="#ac6023"/><stop offset="1" stop-color="#fff4b7"/></linearGradient>
+<radialGradient id="ruby" cx=".28" cy=".21" r=".8"><stop stop-color="#fff"/><stop offset=".26" stop-color="#ff3760"/><stop offset=".61" stop-color="#850332"/><stop offset="1" stop-color="#410021"/></radialGradient>
+<g id="c" stroke="url(#gold)" stroke-width="2.4" fill="#331b28">
+<path d="M5 67Q9 32 19 29Q27 29 24 39Q14 29 5 67M67 5Q32 9 29 19Q29 27 39 24Q29 14 67 5"/>
+<path d="M6 6Q30 3 28 28Q3 30 6 6Z" fill="url(#ruby)"/><path d="M10 19L16 10L24 15L19 24Z" stroke="#fd63717a" stroke-width="1" fill="#d20936"/>
+<path d="M24 24l12 6 -6 6Z" fill="#ffdb88"/>
+</g></defs>
+<rect x="3" y="3" width="294" height="394" rx="19" fill="none" stroke="url(#gold)" stroke-width="4"/>
+<rect x="8" y="8" width="284" height="384" rx="16" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<use href="#c"/><use href="#c" transform="translate(300 0) scale(-1 1)"/><use href="#c" transform="translate(300 400) scale(-1 -1)"/><use href="#c" transform="translate(0 400) scale(1 -1)"/>
+<path d="M69 381L144 380L150 374L156 380L231 381L156 382L150 389L144 382Z" fill="url(#gold)"/>
+</svg>
