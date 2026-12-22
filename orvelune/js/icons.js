@@ -58,8 +58,6 @@
 
       document.getElementById('idleTitleRow').innerHTML = ico('spark', 13, 'var(--gold)') + ' Пассивный доход';
       document.getElementById('dockTitleRow').innerHTML = ico('pack', 14, 'var(--gold)') + ' Твои паки';
-      document.getElementById('upgArrowIcon').innerHTML = ico('arrowRight', 21, 'var(--gold)');
-      document.getElementById('upgTitleHead').innerHTML = ico('wheel', 17, 'var(--gold)') + ' Апгрейдер карт';
 
       const navItems = [
         { id: 'home', icon: 'tower', label: 'Дом' },

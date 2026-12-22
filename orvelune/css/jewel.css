@@ -45,7 +45,7 @@
 
 
 body :is(.btn,.btn-challenge,.sub-tab-btn,.book button,.arena-ctrl-btn,.btn-refresh-gold,#battleSubTabs button){display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:4px;padding:8px 6px;min-width:0;line-height:1.12;border:1px solid #deb877;border-radius:10px 3px;background:linear-gradient(180deg,#4861a2,#253f7e 46%,#142a61 51%,#172752);color:#fff4d8;box-shadow:inset 0 0 0 2px #131c42,inset 0 0 0 3px #f4cb8059,0 2px 6px #0006;text-shadow:0 1px 3px #091333}
-body :is(.btn.btn-primary,.btn-challenge,.sub-tab-btn.active,.arena-ctrl-btn.is-on,#battleSubTabs button.active,.tab-inventory .book button:first-child,.tab-upgrader .book button:last-child){background:linear-gradient(112deg,#9b531e66,transparent 30%,#fff5b866 45%,transparent 66%,#8c461c55),linear-gradient(#fff0af,#ffc854 49%,#e09a32 51%,#ffd986);color:#311708;border:1px solid #ffe6aa;box-shadow:inset 0 0 0 2px #b66f30,inset 0 0 0 3px #ffefad,0 2px 10px #ffbc4644;text-shadow:0 1px #fff3bd}
+body :is(.btn.btn-primary,.btn-challenge,.sub-tab-btn.active,.arena-ctrl-btn.is-on,#battleSubTabs button.active,.tab-inventory .book button:first-child){background:linear-gradient(112deg,#9b531e66,transparent 30%,#fff5b866 45%,transparent 66%,#8c461c55),linear-gradient(#fff0af,#ffc854 49%,#e09a32 51%,#ffd986);color:#311708;border:1px solid #ffe6aa;box-shadow:inset 0 0 0 2px #b66f30,inset 0 0 0 3px #ffefad,0 2px 10px #ffbc4644;text-shadow:0 1px #fff3bd}
 body .btn.btn-danger{background:linear-gradient(#973d64,#49102a)}
 body button:disabled{opacity:.55}
 #profileSubTabs,#battleSubTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border:var(--line);background:#08122bec}
@@ -172,8 +172,8 @@ img.portrait{width:100%;height:100%;object-fit:cover;object-position:top}
 :root{--cut:polygon(0 50%,9% 0,91% 0,100% 50%,91% 100%,9% 100%);--facet:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px));--foil:linear-gradient(115deg,#9a5c1f,#ffec9f 13%,#ffe8b6 19%,#cd8c33 41%,#fff5b4 60%,#a1692b 82%,#ffe9a7);--navy:linear-gradient(110deg,#090e24f7,#1c2850ee,#0c1028fa)}
 body :is(.btn,.btn-challenge,.sub-tab-btn,.book button,.arena-ctrl-btn,.btn-refresh-gold,#battleSubTabs button,.records button,.heroLine button:first-child){position:relative;isolation:isolate;clip-path:var(--facet);background:var(--foil)!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#fff4d6}
 body :is(.btn,.btn-challenge,.sub-tab-btn,.book button,.arena-ctrl-btn,.btn-refresh-gold,#battleSubTabs button,.records button,.heroLine button:first-child):before{content:'';position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(114deg,#101631,#243056 42%,#161e3c 59%,#0b1027);box-shadow:inset 0 0 7px #c28a4b44;pointer-events:none}
-body :is(.btn.btn-primary,.btn-challenge,.sub-tab-btn.active,.arena-ctrl-btn.is-on,#battleSubTabs button.active,.tab-inventory .book button:first-child,.tab-upgrader .book button:last-child){clip-path:var(--cut);color:#281000!important;background:linear-gradient(100deg,#ffc04d,#fff9d1 42%,#bb7731,#ffefa5)!important;text-shadow:0 1px 0 #fff6cf}
-body :is(.btn.btn-primary,.btn-challenge,.sub-tab-btn.active,.arena-ctrl-btn.is-on,#battleSubTabs button.active,.tab-inventory .book button:first-child,.tab-upgrader .book button:last-child):before{inset:2px;background:linear-gradient(110deg,#955219,#ffd778 19%,#fff3c9 48%,#ffd677 77%,#af661b);box-shadow:inset 0 0 0 2px #af641d,inset 0 0 0 3px #fff3ae,inset 0 0 11px #8e3f09}
+body :is(.btn.btn-primary,.btn-challenge,.sub-tab-btn.active,.arena-ctrl-btn.is-on,#battleSubTabs button.active,.tab-inventory .book button:first-child){clip-path:var(--cut);color:#281000!important;background:linear-gradient(100deg,#ffc04d,#fff9d1 42%,#bb7731,#ffefa5)!important;text-shadow:0 1px 0 #fff6cf}
+body :is(.btn.btn-primary,.btn-challenge,.sub-tab-btn.active,.arena-ctrl-btn.is-on,#battleSubTabs button.active,.tab-inventory .book button:first-child):before{inset:2px;background:linear-gradient(110deg,#955219,#ffd778 19%,#fff3c9 48%,#ffd677 77%,#af661b);box-shadow:inset 0 0 0 2px #af641d,inset 0 0 0 3px #fff3ae,inset 0 0 11px #8e3f09}
 body .btn.btn-danger:before{background:#631d32}
 .bottom-nav,.topbar{background:linear-gradient(105deg,#192341,#080f22 50%,#16213e);border-block:1px solid #eac585;box-shadow:inset 0 0 0 3px #0e1329,inset 0 0 0 4px #dbad6440,0 0 12px #090b22}
 .bottom-nav:before,.bottom-nav:after{content:'── ✧ ──';font:13px Georgia;color:#ffdf9a;position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
@@ -260,15 +260,15 @@ body .btn.btn-danger:before{background:#631d32}
 #rouletteModal .roulette-hub{background:none;border:none;box-shadow:none;width:24%;height:24%}
 #rouletteModal .roulette-pin{top:-17px;border-top:36px solid #ffd96c;filter:drop-shadow(0 3px 2px #511950)}
 #rouletteModal .roulette-pin:before{content:'♦';position:absolute;left:-7px;top:-45px;color:#9426f3;font-size:26px}
-#spinRouletteBtn,#upgSpinBtn,.path .btn{width:80%!important;font:bold 22px Georgia;min-height:48px}
+#spinRouletteBtn,.path .btn{width:80%!important;font:bold 22px Georgia;min-height:48px}
 #rouletteModal .btn-secondary{width:54%!important}
-#view-upgrader .wheel-wrap{width:min(65vw,29dvh);height:auto;aspect-ratio:1;background:repeating-conic-gradient(#edb46e77 0 .4deg,transparent .4deg 30deg),radial-gradient(#13173da1 53%,#6618b39c 60%,#120935a1 65%,#f8cb6c 66%,transparent 67%);border:1px solid #eabc7a}
-#view-upgrader .wheel-center .target-art{width:min(22vw,10dvh);height:auto;aspect-ratio:2/3}
-#view-upgrader .upgrader-stage{background:#09113859}
-#view-upgrader .tiny{width:30px;height:44px}
-#upgSpinBtn{margin:auto}
-#view-upgrader .section-head{display:none}
-#view-inventory h2,#view-upgrader h2,#view-packs h2,#profileSubContent h2,.btab-ranks h2{font:clamp(25px,7vw,34px) Georgia;color:#ffebc1;padding:7px 0}
+
+
+
+
+
+
+#view-inventory h2,#view-packs h2,#profileSubContent h2,.btab-ranks h2{font:clamp(25px,7vw,34px) Georgia;color:#ffebc1;padding:7px 0}
 #inventoryGrid .collectible .lv{display:none}
 .collectible .rank-tag{clip-path:none;inset:0 auto auto 0;border-radius:5% 22% 55% 22%;border-color:#ffe8a0;border-width:.9cqw;font:normal 13cqw Georgia;color:#fff2c2;min-width:24%;height:18%;padding:0 2%;box-shadow:0 0 3cqw #fff1b67a;background:radial-gradient(var(--jewel),#0b0c23 75%)}
 .collectible .gem{width:21%;right:4%;bottom:13%;border:1cqw solid #fff1ae;background:radial-gradient(#111932,var(--element) 160%)}

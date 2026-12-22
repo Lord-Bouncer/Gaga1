@@ -27,3 +27,49 @@ for(let slot=0;slot<6;slot++)fittingRoom('ur4',slot)
 console.log('48 armor cards, 12 backs, copy stars and 6 equipped slots OK')
 `)
 for(const url of run("kitItems.filter(m=>m.set).flatMap(m=>['art/gear-fronts/'+m.id+'.webp','art/gear-backs/'+m.set+'.webp'])"))assert(fs.existsSync(url),url)
+run(`
+assert(!ACHIEVEMENTS.some(a=>a.type==='upg'))
+console.log(ACHIEVEMENTS.length,'achievements')
+for(const tab of ['weapons','kits']){
+ state.activeTab=tab
+ const panel=byId(tab==='kits'?'gearPane':'armory')
+ chooseKitHero('ur4',false,'')
+ assert.equal((panel.innerHTML.match(/Надето · /g)||[]).length,6)
+ assert(panel.innerHTML.includes('Сменить персонажа'))
+ chooseKitHero('f1',false,'')
+ assert(panel.innerHTML.includes('Снаряжение отсутствует'))
+ assert(!panel.innerHTML.includes('Надето · '))
+ assert.equal(kitHero().id,'f1')
+ const count=tab==='kits'?60:20
+ assert.equal((panel.innerHTML.match(/kgCardTile/g)||[]).length,count)
+ const filter=shelves[+(tab==='weapons')]
+ filter.status='6'
+ renderActiveView()
+ assert(panel.innerHTML.includes('Ничего не найдено'))
+ resetShelf(tab==='weapons')
+}
+for(const m of kitItems){
+ kitDetail(kitKey(m),'ur4')
+ assert(box35.innerHTML.includes('data-flip'))
+ const scene=box35.querySelector('.vaultViewer .spinspace')
+ const slab=scene.querySelector('.slab')
+ scene.parentElement.querySelector('[data-flip]').onclick()
+ assert(slab.style.transform.includes('rotateY(180deg)'))
+ scene.clientWidth=200;scene.setPointerCapture=()=>{}
+ scene.onpointerdown({isPrimary:true,clientX:0,clientY:100})
+ scene.onpointermove({isPrimary:true,clientX:140,clientY:100})
+ scene.onlostpointercapture()
+ assert(slab.style.transform.includes('rotateY(360deg)'))
+}
+for(const m of arsenal)assert(!kitTurn(m,kitBook(m)).includes('data-flip'))
+weaponBacks.set(arsenal[0].id,{src:'sample.webp'})
+assert(kitTurn(arsenal[0],kitBook(arsenal[0])).includes('data-flip'))
+weaponBacks.clear()
+for(const c of CARDS_DB){
+ assert(fittingEyes[c.art])
+ fittingRoom(c.id)
+ assert.equal((box35.innerHTML.match(/slotCaption/g)||[]).length,6)
+}
+for(const id of soulForms.keys())assert(maleEyes[id])
+console.log('Shared hero, empty slots, filters, 60 interactive backs, 20 weapon fronts, 41 anchors OK')
+`)

@@ -14,6 +14,7 @@
 }
 </style>
 <link rel="stylesheet" href="css/regalia.css"><link rel="stylesheet" href="css/hall.css"><link rel="stylesheet" href="css/sanctum.css"><link rel="stylesheet" href="css/eclipse.css"><link rel="stylesheet" href="css/forge.css"><link rel="stylesheet" href="css/souls.css"><link rel="stylesheet" href="css/gear.css">
+<link rel="stylesheet" href="css/vault.css">
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
@@ -94,10 +95,10 @@
     </section>
 
     <!-- VIEW 2: INVENTORY -->
-    <section class="view" id="view-inventory"><h2>Коллекция</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
+    <section class="view" id="view-inventory"><h2>Персонажи</h2><div class="book"><button onclick="switchTab('inventory')">Персонажи</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button></div>
       <div class="section-head">
         <div>
-          <div class="section-title">Коллекция (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
+          <div class="section-title">Персонажи (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
           <div class="section-sub">Огонь → Природа → Вода → Огонь (+25%) • Свет ↔ Тьма (+25%)</div>
         </div>
       </div>
@@ -110,7 +111,7 @@
       </div>
       <dialog id="albumDialog" aria-labelledby="filterTitle">
         <header class="folio-head"><strong id="filterTitle">Фильтры</strong><button class="dismiss" onclick="byId('albumDialog').close()" aria-label="Закрыть">×</button></header>
-        <label>Коллекция<select id="ownership"><option value="all">Все карты</option><option value="owned">Получены</option><option value="missing">Не собраны</option></select></label>
+        <label>Персонажи<select id="ownership"><option value="all">Все карты</option><option value="owned">Получены</option><option value="missing">Не собраны</option></select></label>
         <label>Сортировка          <select aria-label="Сортировка" class="select-field" id="sortSelect" >
             <option value="rankDesc">Ранг (UR → F)</option>
             <option value="powerDesc">Сила (макс)</option>
@@ -125,59 +126,8 @@
       <div class="cards-grid" id="inventoryGrid"></div>
     </section>
 
-    <!-- VIEW 3: UPGRADER -->
-    <section class="view" id="view-kits"><h2>Снаряжение</h2><div class="book"></div><div id="gearPane"></div></section><section class="view" id="view-weapons"><h2>Оружие</h2><div class="book"></div><div id="armory"></div></section><section class="view" id="view-upgrader"><h2>Апгрейд</h2><div class="book"><button onclick="switchTab('inventory')">Коллекция</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button><button onclick="switchTab('upgrader')">Апгрейд</button></div>
-      <div class="section-head">
-        <div>
-          <div class="section-title" id="upgTitleHead">Апгрейдер карт</div>
-          <div class="section-sub">Ставь до 5 дублей. Последняя копия всегда остаётся у тебя.</div>
-        </div>
-      </div>
-
-      <div class="upgrader-stage">
-        <div class="wheel-wrap">
-          <svg class="wheel-svg" viewBox="0 0 180 180">
-            <circle class="wheel-track" cx="90" cy="90" r="76"></circle>
-            <circle class="wheel-chance" id="wheelChanceArc" cx="90" cy="90" r="76" stroke-dasharray="477.5" stroke-dashoffset="477.5"></circle>
-          </svg>
-          <div class="wheel-pointer-wrap" id="wheelPointerWrap"><div class="wheel-pointer"></div></div>
-          <div class="wheel-center">
-            <div class="wheel-pct" id="upgChanceText">0%</div>
-            <div class="wheel-sub" id="upgStatusText">Выбери карты</div>
-          </div>
-        </div>
-
-        <div class="upg-slots">
-          <button class="upg-slot-box" id="upgInputSlot" onclick="openUpgraderDrawer('my')"></button>
-          <div id="upgArrowIcon"></div>
-          <button class="upg-slot-box" id="upgTargetSlot" onclick="openUpgraderDrawer('target')"></button>
-        </div>
-
-        <div class="autopick-bar">
-          <span style="font-size:11px;font-weight:800;color:var(--text-dim);">Автоподбор</span>
-          <div style="display:flex;gap:5px;">
-            <button class="autopick-btn" onclick="autoPickDuplicates(25)">~25%</button>
-            <button class="autopick-btn" onclick="autoPickDuplicates(50)">~50%</button>
-            <button class="autopick-btn" onclick="autoPickDuplicates(75)">~75%</button>
-          </div>
-        </div>
-
-        <div class="upg-boost-row">
-          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
-            <span>Доплата монетами</span>
-            <span style="color:var(--gold-bright);" id="upgCoinBoostVal">0</span>
-          </div>
-          <input type="range" aria-label="Доплата монетами" id="upgCoinSlider" min="0" max="100" value="0" step="1" oninput="updateUpgraderUI()" style="width:100%;accent-color:var(--gold);" />
-        </div>
-
-      </div>
-        <div class="ritual-actions">
-          <button class="btn btn-secondary" onclick="clearUpgrader()">Сброс</button>
-          <button class="btn btn-primary" style="flex:1;" id="upgSpinBtn" onclick="spinUpgrader()" disabled>Усилить</button>
-        </div>
-    </section>
-
-    <!-- VIEW 4: BATTLE HUB (ARENA 16 LEAGUES + ENDLESS TOWER + ITEM SHOP) -->
+    <!-- Equipment catalogues -->
+    <section class="view" id="view-kits"><h2>Снаряжение</h2><div class="book"></div><div id="gearPane"></div></section><section class="view" id="view-weapons"><h2>Оружие</h2><div class="book"></div><div id="armory"></div></section>    <!-- VIEW 4: BATTLE HUB (ARENA 16 LEAGUES + ENDLESS TOWER + ITEM SHOP) -->
     <section class="view" id="view-battle">
       <div class="sub-tabs t3" id="battleSubTabs"></div>
       <div id="battleSubContent" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -202,26 +152,6 @@
   <div class="modal-backdrop" id="cheatModal" onclick="if(event.target.id==='cheatModal') hideModal('cheatModal')"><div class="modal-card" id="cheatModalContent"></div></div>
   <div class="modal-backdrop" id="prepModal" onclick="if(event.target.id==='prepModal') hideModal('prepModal')"><div class="modal-card" style="max-width:410px;" id="prepModalContent"></div></div>
   <div class="modal-backdrop" id="battleModal"><div class="battle-modal-card" id="battleModalContent"></div></div>
-
-  <!-- UPGRADER BOTTOM-SHEET DRAWER -->
-  <div class="drawer-backdrop" id="upgraderDrawer" onclick="if(event.target.id==='upgraderDrawer') closeUpgraderDrawer()">
-    <div class="drawer-sheet">
-      <div style="width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,0.2);margin:0 auto;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div style="font-size:14.5px;font-weight:900;color:var(--gold-bright);" id="drawerTitle">Выбор карт</div>
-        <button class="btn btn-sm btn-primary" onclick="closeUpgraderDrawer()">Готово</button>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input type="text" class="input-field" id="drawerSearch" placeholder="Поиск по имени..." oninput="renderDrawerGrid()" />
-        <label id="drawerDupsWrap" style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;">
-          <input type="checkbox" id="drawerDupsOnly" checked onchange="renderDrawerGrid()" style="accent-color:var(--gold);width:14px;height:14px;" />
-          Дубли
-        </label>
-      </div>
-      <div class="chips-scroll" id="drawerRankChips"></div>
-      <div class="drawer-grid" id="drawerGrid"></div>
-    </div>
-  </div>
 
 <script src="js/icons.js"></script>
 <script src="js/rules.js"></script>

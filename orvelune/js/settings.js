@@ -86,9 +86,7 @@
       const duplicate=bag(pick).owned
       if(all)for(const w of arsenal){grantArm(w);bag(w).duplicates+=11}
       else grantArm(pick)
-      armRank=armEl=''
-      armState='all'
-      selectedArm=pick.id
+      resetShelf(true)
       hideModal('cheatModal')
       switchTab('weapons')
       byId('armory').scrollTop=0

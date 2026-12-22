@@ -1,0 +1,107 @@
+/* One compact inventory for both item types. */
+html[data-tone] body :is(#view-inventory,#view-weapons,#view-kits)>.book{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;border-bottom:1px solid #dcb77155;background:none
+}
+html[data-tone] body :is(#view-inventory,#view-weapons,#view-kits)>.book button{
+ min-width:0;width:100%;margin:0;padding:0 1px;min-height:44px;font:600 clamp(14px,4.2vw,20px)/1 var(--royal);
+ color:#d5dcf4;background:none;clip-path:none;box-shadow:none;border:0;text-shadow:0 1px 3px #050921
+}
+html[data-tone] body :is(#view-inventory,#view-weapons,#view-kits)>.book button:before,
+html[data-tone] body :is(#view-inventory,#view-weapons,#view-kits)>.book button:after{content:none}
+html[data-tone] body :is(#view-inventory,#view-weapons,#view-kits)>.book button.kitCurrent{
+ color:#ffdf9c;background:linear-gradient(transparent,#f7cd8422);box-shadow:inset 0 -2px #f4cd85
+}
+html[data-tone] body :is(#view-kits,#view-weapons).active{
+ background:linear-gradient(#050a1c33,#080f2699),url(../art/vault.webp) center/cover!important;
+ display:flex;flex-direction:column;overflow:hidden;padding-inline:clamp(10px,4vw,20px);gap:3px
+}
+#view-weapons #armory,#view-kits #gearPane{display:flex;flex:1 1 0;min-height:0;overflow:hidden;padding:0;margin:0}
+#armory>.vault,#gearPane>.vault{display:flex;flex-direction:column;min-height:0;gap:0;container-type:inline-size}
+.vaultOwner,.vaultTools,.wornList,.vaultEmpty,.vaultShop{flex:none;display:flex;align-items:center}
+.vaultOwner{justify-content:space-between;padding:6px 0}
+.vaultOwner button:first-child,.kg .switchWearer{display:flex;align-items:center;gap:9px;text-align:left;min-height:46px;font-size:clamp(18px,5.7cqw,26px)}
+.kg .vaultOwner small,.kg .switchWearer small{margin:1px 0 0;color:#ffdf9c;font-size:clamp(12px,3.55cqw,16px)}
+.kg .vaultOwner button:last-child,.kg button.vaultShop,.vaultRoom .kgActions button.kgGold{
+ background:linear-gradient(#fff0bd,#d7a663);border:1px solid #ffe6af;box-shadow:inset 0 0 0 2px #dca765,inset 0 0 0 3px #8f6c39;
+ color:#291807;min-height:44px;border-radius:9px;font:700 clamp(16px,4.8cqw,20px)/1 var(--royal);padding-inline:10px;clip-path:none
+}
+.kg .vaultOwner .kgFace,.kg .switchWearer .kgFace{width:clamp(36px,11cqw,48px);height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:50%;border:1px solid #f5cd85}
+.vaultEmpty,.wornList{border-block:1px solid #bca07054;background:#09112ab8;padding:5px 0;min-height:44px;gap:1.55cqw;font:500 clamp(12px,3.4cqw,16px) var(--ledger);color:#e1e4f6;justify-content:center}
+.wornList{justify-content:flex-start}
+.wornList button{width:12.3cqw;min-height:44px}
+.wornList>span{width:16cqw;text-align:center}
+.kg .vaultTools{justify-content:space-between;gap:3px;font:500 clamp(12px,3.6cqw,16px)/1.2 var(--ledger);color:#dee5f8}
+.kg .vaultTools :is(button,select){min-height:44px;margin:0;padding:0 2px;width:auto;border:none;box-shadow:none;background:none;color:#ffdf9c;font:inherit}
+.vaultTools option,.shelfFilters option{background:#121730}
+.shelfFilters label{display:block;text-align:left;font-size:17px}
+.shelfFilters :is(select,input){display:block;width:100%;margin-bottom:10px}
+.kg button.vaultShop{justify-content:center;background:#0b1532f2;color:#ffe1a0;box-shadow:none;border-color:#ad905c99;margin:5px 0}
+.kg .kgScroll{padding:3px 3px 10px}
+.kg .kgGrid.vaultGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2.7cqw,14px)}
+.vaultGrid .kgTile{display:block;min-height:0;min-width:0}
+.vaultGrid .kgTile.kgLocked .miniPlate{filter:saturate(.42) brightness(.66)}
+.vaultGrid .kgLocked:after{content:"Не получено";position:absolute;bottom:2%;left:0;right:0;font:500 clamp(9px,2.6cqw,12px)/1.5 var(--ledger);color:#fff;background:#060b21dc}
+.vaultGrid .kgTile .kgFace,.vaultGrid .kgTile i.vaultCheck,.vaultGrid .kgTile i.vaultCopies{position:absolute;right:3px;top:3px;width:25%;aspect-ratio:1;display:grid;place-items:center;z-index:3;font:600 13px var(--ledger);border-radius:50%;background:#0b102b;border:1px solid #edcb8c;color:#ffe198}
+.vaultGrid .kgTile i.vaultCopies{top:auto;bottom:20%;font-size:11px}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate:not(.emptyPlate){
+ background:#070b1f;aspect-ratio:3/4;border:1px solid var(--ring);border-radius:9% / 7%;grid-template:100% / 100%;position:relative
+}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate:before,
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate:after{content:none}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniGrade{
+ position:absolute;z-index:1;top:0;left:0;width:auto;padding:3% 6%;background:#080e23ea;border-radius:0 0 5px 0;font:700 clamp(10px,15cqw,19px)/1 var(--royal);color:var(--ring)
+}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate .miniFoot{position:absolute;bottom:0;left:0;width:100%;height:23%;background:linear-gradient(transparent,#05091cef 64%);font-size:0;align-content:end;padding-bottom:4%;margin:0}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate .miniFoot span{font:500 clamp(8px,14cqw,20px)/1 var(--ledger);color:#ffdc82;letter-spacing:0}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate>img{mask-image:none;object-fit:contain}
+:is(.vaultGrid,.wornList,.vaultRoom,.vaultViewer,.vaultStill) .miniPlate .kgOrb{width:94%;height:96%;border:0;box-shadow:none;background:none}
+.miniPlate .kgOrb svg.kgSword{width:100%;height:89%;margin-bottom:8%}
+.wornList .miniPlate :is(.miniGrade,.miniFoot){display:none}
+.vaultRoom .kgScene{height:108cqw}
+.vaultRoom .kgScene img.illustration{top:var(--eyeLine);width:var(--sceneSize);height:auto;left:50%;transform:translate(calc(0% - var(--side)),calc(0% - var(--eye)));filter:none}
+.vaultRoom .kgScene:after{background:linear-gradient(90deg,#05092299,transparent 28% 72%,#05092299)}
+.vaultRoom .kgScene button.kgSlot{aspect-ratio:auto;width:17%;gap:3px}
+.vaultRoom .kgScene .emptyPlate{aspect-ratio:3/4;display:grid;grid-template:100% / 100%;border:1px dashed #e6ca88}
+.vaultRoom .slotCaption{font:500 clamp(11px,3.1cqw,15px)/1.3 var(--ledger);text-shadow:0 1px 4px #000;background:#070c24d9;white-space:nowrap;border-radius:6px;padding:2px 4px;color:#fff4db}
+.kg .switchWearer,.kg .roomPower{width:100%;justify-content:space-between;padding:6px 12px}
+.kg .switchWearer span{flex:1}
+.kg .switchWearer b,.kg .roomPower span{font:500 clamp(12px,3.6cqw,16px) var(--ledger);color:#ffda8b}
+.kg .roomPower{display:flex;align-items:center;min-height:48px;font-size:21px;border-bottom:1px solid #ccac7055}
+.vaultRoom .kgActions,.vaultSet{padding:6px 12px;text-align:left}
+.vaultSet small{margin:3px 0}
+.vaultRoom .kgActions{gap:10px;position:sticky;bottom:0;background:#0a1026fa;z-index:2}
+.vaultViewer .spinspace,.vaultStill{width:min(50vw,28dvh,215px);margin:14px auto 4px}
+.vaultViewer .spinspace{touch-action:none;perspective:920px}
+.vaultViewer .spinspace img{-webkit-user-drag:none;pointer-events:none}
+.vaultViewer .slab .miniPlate,.vaultStill .miniPlate{width:100%;height:100%;aspect-ratio:auto}
+.vaultStill .miniPlate{aspect-ratio:3/4;height:auto}
+.vaultViewer .slab .verso img{object-fit:contain}
+.vaultViewer .slab .verso{background:#080e23}
+.vaultViewer [data-flip]{min-height:44px;padding:5px 20px;color:#ffe2a5;border:1px solid #be995c;border-radius:9px;margin:5px}
+.vaultMeta{margin:6px auto}
+.vaultMeta p{margin:2px auto}
+@media(max-height:650px){
+ .vaultOwner{padding:2px 0}
+ .wornList{padding:1px}
+ .wornList button{width:min(12cqw,34px)}
+ .vaultRoom .kgScene{height:98cqw}
+}
+@media(prefers-reduced-motion:reduce){.vaultViewer .slab{transition:none}}
+.vaultRoom .kgScene img.illustration{mask-image:none}
+.vaultExtras summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px}
+.vaultExtras summary:after{content:'＋'}
+.vaultExtras[open] summary:after{content:'−'}
+.vaultViewer .slab .miniFoot{font-size:clamp(14px,10cqw,20px)}
+.vaultViewer .slab .miniGrade{font-size:clamp(14px,12cqw,23px)}
+.vaultRoom .kgScene .slotCaption{max-width:22cqw}
+/* Avoid inheriting colours and type from the old weapon showcase. */
+#armory .vaultOwner button:first-child{font-size:clamp(18px,5.7cqw,26px)}
+#armory .vaultOwner button:last-child{color:#291807;font:700 clamp(16px,4.8cqw,20px)/1 var(--royal);text-shadow:none}
+html[data-tone] body :is(#view-weapons,#view-inventory,#view-kits).view.active>.book button.kitCurrent{
+ background:var(--royal-action)!important;color:#291707!important;filter:var(--alloy);text-shadow:none!important;box-shadow:none
+}
+html[data-tone] body :is(#view-weapons,#view-kits).active>h2{
+ font:600 clamp(25px,7vw,34px)/1.15 var(--royal);padding:8px 0;margin:0 auto;align-items:center;justify-content:center;gap:12px
+}
+@media(min-height:701px){html[data-tone] body :is(#view-weapons,#view-kits).active>h2{display:flex}}
+@media(max-height:700px){html[data-tone] body :is(#view-weapons,#view-kits).active>h2{display:none}}

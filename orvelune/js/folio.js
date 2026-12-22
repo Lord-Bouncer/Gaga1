@@ -44,8 +44,8 @@ function viewer(c){
 function lowMotion(){
  return state.settings.light || matchMedia('(prefers-reduced-motion: reduce)').matches
 }
-function mountViewer(){
- const scene=document.querySelector('#cardModal .spinspace'),slab=scene.querySelector('.slab'),wrap=scene.parentElement
+function mountViewer(scene=document.querySelector('#cardModal .spinspace')){
+ const slab=scene.querySelector('.slab'),wrap=scene.parentElement
  let angle=0,drag=null
  function draw(tilt=0,glint=50){
    const back=Math.cos(angle*Math.PI/180)<0
@@ -54,7 +54,7 @@ function mountViewer(){
    slab.style.setProperty('--beam',glint+'%')
  }
  scene.onpointerdown=e=>{
-  if(drag||!e.isPrimary||lowMotion())return
+  if(drag||!e.isPrimary||e.button>0)return
   scene.setPointerCapture(e.pointerId)
   slab.classList.add('held')
   drag={x:e.clientX,y:e.clientY,a:angle}
@@ -62,8 +62,8 @@ function mountViewer(){
  scene.onpointermove=e=>{
   if(!drag||!e.isPrimary)return
   const dx=(e.clientX-drag.x)/scene.clientWidth
-  angle=drag.a+dx*245
-  draw(Math.max(-14,Math.min(14,(drag.y-e.clientY)*.38)),Math.max(0,Math.min(100,50+dx*100)))
+  angle=drag.a+(lowMotion()?(Math.abs(dx)>.22?Math.sign(dx)*180:0):dx*245)
+  draw(lowMotion()?0:Math.max(-14,Math.min(14,(drag.y-e.clientY)*.38)),Math.max(0,Math.min(100,50+dx*100)))
  }
  scene.onlostpointercapture=()=>{
    drag=null;slab.classList.remove('held')

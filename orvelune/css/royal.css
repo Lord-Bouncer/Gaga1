@@ -185,7 +185,7 @@
 }
 .tab-home .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--screen)}
 .tab-home #view-home,.tab-home #lobby{min-height:0;height:100%}
-body:is(.tab-home,.tab-inventory,.tab-upgrader,.tab-packs) .bottom-nav{top:calc(var(--screen) - var(--bar));bottom:auto}
+body:is(.tab-home,.tab-inventory,.tab-packs) .bottom-nav{top:calc(var(--screen) - var(--bar));bottom:auto}
 #rouletteModal{height:var(--screen)}
 #lobby .scene{overflow:hidden}
 #lobby .scene .illustration{display:block;position:absolute;left:var(--portrait-left,0%);width:var(--portrait-width,100%);max-width:none;object-position:50% 0}

@@ -55,12 +55,10 @@ html[data-tone] body .view>.book button.kitCurrent{background:var(--metalwash);c
 .kgScene{position:relative;width:100%;height:clamp(92cqw,calc(var(--visible-height,100dvh) - 300px),137cqw);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#493891,#0a0c24 74%)}
 .kgScene img.illustration{position:absolute;z-index:-2;width:var(--sceneSize,116%);max-width:none;height:auto;left:50%;top:36%;transform:translate(calc(0% - var(--side)),calc(0% - var(--eye)));object-fit:cover;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 .kgScene:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#090c23e8,transparent 23%,transparent 78%,#090c23)}
-.kgScene .kgName{font:600 clamp(24px,8cqw,39px)/1 var(--royal);position:absolute;top:2%;left:0;width:100%;text-shadow:0 2px 6px #000;color:#ffe9b8;z-index:1}
 .kgName .facetGem{width:25px;height:25px;display:inline-grid}
 .kgName small{margin:1px 0;color:#ffe2ab}
 .kgScene .kgSlot{position:absolute;transform:translate(-50%,-50%);width:18%;display:grid;place-items:center;aspect-ratio:1}
 .kgSlot .kgOrb{width:95%}
-.kgSlot.chosen:after{content:'◆';font-size:15px;position:absolute;bottom:-12%;color:#efb9ff;text-shadow:0 0 6px #f937ff}
 .kgLines{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 3px #ff8e47);pointer-events:none}
 .kgRoom .kgSetName{width:100%;font-size:clamp(17px,5.5cqw,25px);margin:0 0 4px;min-height:44px}
 .kgSetName small{margin:2px auto}
@@ -72,8 +70,6 @@ html[data-tone] body .view>.book button.kitCurrent{background:var(--metalwash);c
 .kgLinks .kgBtn{flex:1;font-size:clamp(14px,4.1cqw,19px)}
 .kgRoom .kgLinks .kgBtn{background:none;border:none;box-shadow:none;margin:0;min-height:42px}
 .kg article{border:1px solid #be95557d;border-radius:10px;padding:10px;margin:9px 0;background:linear-gradient(110deg,#161b3aee,#181538ed)}
-.kgDetail{display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:8px 0}
-.kgDetail .kgOrb{width:30%;flex:none}
 .kgShop{padding:6px 3% 30px}
 .kgMerchant{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:4px;min-height:26cqw;padding:4%;border:1px solid #b5a063;background:linear-gradient(90deg,#0a092bee,#100c2266),url(../art/armory-shop.webp) center/cover;border-radius:10px}
 .kgMerchant strong{font:600 6.4cqw var(--royal);text-shadow:1px 2px 5px #000}
@@ -89,7 +85,6 @@ body.tab-kits .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);heig
 body.tab-kits #bottomNav{top:calc(var(--screen) - var(--bar));bottom:auto}
 body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281511;text-shadow:none;clip-path:var(--facet)}
 
-.kgScene .kgName small{margin:1px 0}
 .kgRoom .kgLinks .kgBtn{padding-inline:1px}
 @media(max-height:650px){.kgScene img.illustration{top:40%}}
 #prepModalContent .bt-prep-bar{flex-wrap:wrap}
@@ -102,17 +97,7 @@ body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281
 }
 
 /* Keep rank and level legible over bright lobby art. */
-.kgScene .kgName small{width:max-content;margin:2px auto 0;padding:2px 14px;line-height:1.15;background:linear-gradient(90deg,transparent,#0b0d27ed 14% 86%,transparent);color:#fff1cf;text-shadow:0 1px 2px #060616;font-weight:600}
 
-.kgDetail .kitTurn{display:block;width:45%;flex:none;perspective:800px;padding:0;background:none;color:#fadd9d;font:600 16px var(--royal);border:0}
-.kitTurn .kitSpin{display:grid;transform-style:preserve-3d;transition:transform .48s}
-.kitTurn[aria-pressed=true] .kitSpin{transform:rotateY(180deg)}
-.kitSpin>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;width:100%;height:100%;object-fit:contain}
-.kitSpin>img{transform:rotateY(180deg);border-radius:4%}
-.kitSpin>.kitFront{background:radial-gradient(#382562,#08091d);border-radius:4%;border:1px solid #deb973;display:grid;place-items:center;transform:rotateY(0)}
-.kgDetail .kitSpin .kgOrb{width:85%}
-.kitTurn>span:last-child{display:block;padding:7px 0}
-@media(prefers-reduced-motion:reduce){.kitTurn .kitSpin{transition:none}}
 .kgGrid:has(.kgCardTile){grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 6px}
 @media(max-width:359px){.kgGrid:has(.kgCardTile){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kg .kgTile.kgCardTile,.inGear .kgTile.kgCardTile{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;background:none;padding:0;border:none;box-shadow:none;min-width:0;gap:3px;position:relative}
@@ -131,24 +116,13 @@ body #view-kits .book button:nth-child(3){background:var(--metalwash);color:#281
 .kgShop .kgTile>.miniPlate{width:90%}
 .kgRoom .kgScene{height:clamp(102cqw,calc(var(--visible-height,100dvh) - 342px),120cqw)}
 .kgScene button.kgSlot{width:17.3%;padding:0;aspect-ratio:2/3;border-radius:6%;background:none}
-.kgScene .kgSlot.chosen:after{display:none}
 .kgScene .miniPlate{box-shadow:0 1px 9px #04031b}
 .kgScene .emptyPlate{grid-template-rows:minmax(0,1fr) 24%;grid-template-columns:100%;font:400 clamp(18px,6cqw,30px)/1 var(--royal);background:linear-gradient(#111329cc,#0a0a23ec);color:#f3d09f}
 .kgScene .emptyPlate .miniFoot{font-size:16cqw}
 .kgRoom button.activePiece{display:block;width:100%;min-height:44px;font:600 clamp(16px,5.1cqw,22px) var(--royal);background:linear-gradient(90deg,#090b21,#372046,#090b21);border-block:1px solid #b39262;color:#ffe4a8}
 .kgRoom button.kgSetName{padding:5px 0;font-size:clamp(16px,4.7cqw,21px)}
 .kgRoom .kgStats{background:linear-gradient(90deg,#11132a,#1b203e,#11132a)}
-.kitSpin>.miniPlate{aspect-ratio:auto;min-width:0;min-height:0;transform:rotateY(0)}
-.kitSpin{grid-template:100%/100%}
-.kitSpin img{min-width:0;min-height:0}
-.kgDetail>div{min-width:0;overflow-wrap:anywhere}
 .miniPlate:after{background:radial-gradient(closest-side,#fffbd4,#f7bd4c 42%,#9a5522 65%,transparent 93%) 3% 2%/8% 5.4% no-repeat,radial-gradient(closest-side,#fffbd4,#f7bd4c 42%,#9a5522 65%,transparent 93%) 97% 2%/8% 5.4% no-repeat}
 .kgScene .emptyPlate{background:linear-gradient(135deg,#14132bcc,#10102bef),radial-gradient(ellipse,#44346d,#100e23)}
-.kgScene .kgSlot.chosen .emptyPlate{background:radial-gradient(ellipse,#41316c,#141128 78%)}
 .kgScene .emptyPlate .miniFoot{width:100%;margin:0}
 .kgScene .kgSlot .miniPlate{grid-template-columns:100%}
-.kgDetail .kitTurn{min-width:0}
-.kgDetail .kitSpin,.kgDetail .kitSpin>.miniPlate{width:100%}
-.kgDetail .kitSpin>.miniPlate{grid-template-columns:100%}
-@media(max-width:359px){#armory .relicGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#armory .relicCard{aspect-ratio:2/3}

@@ -37,16 +37,16 @@ body .userSeal>img,body #profileSubContent .userSeal img.portrait,body #player .
 #cardModalContent .actions button{min-height:46px;font-size:clamp(16px,5vw,22px)}
 /* Balanced ambient light, keep text and content icons independent. */
 body.tab-inventory{--lightness:.69}
-body.tab-upgrader,body.tab-profile{--lightness:.8}
+body.tab-profile{--lightness:.8}
 body.tab-packs{--lightness:.87}
 body.tab-home{--lightness:1.12}
 #view-profile #profileSubContent,#view-battle #battleSubContent,#battleModal #bStageEl,#prepModal #prepModalContent,#rouletteModalContent,#cardModal #cardModalContent:not(:has(.sample)){background-color:rgb(8 11 31 / clamp(0%,calc(100% - var(--brightness)*var(--lightness)*95%),75%));background-blend-mode:normal,multiply}
-#cardModalContent .spinspace:before,.mini-orbit:before,.bt-map .bt-node.is-current:before,.wheel-wrap:before{opacity:var(--shine)}
+#cardModalContent .spinspace:before,.mini-orbit:before,.bt-map .bt-node.is-current:before{opacity:var(--shine)}
 body .nav-btn.active{filter:drop-shadow(0 0 calc(6px * var(--shine)) #d5aa668c)}
 /* Separate ambience for each hall. Surfaces use a common pair of materials. */
 body{--hue:228;--ink:hsl(var(--hue) 52% 9%);--silk:hsl(var(--hue) 40% 19%);--trim:#c5a274;--paper:#f5e6ca;--metalwash:linear-gradient(112deg,#9b6036,#e4b979 16%,#f7e1ae 49%,#ddb06c 82%,#965b35);--veil:linear-gradient(145deg,var(--silk),var(--ink) 80%);--blue:var(--ink);--metal:var(--trim);--text-main:var(--paper)}
 body.tab-packs{--hue:252}
-body.tab-upgrader{--hue:265}
+
 body.tab-profile{--hue:218}
 body.btab-arena{--hue:239}
 body.btab-shop{--hue:278}
@@ -57,7 +57,7 @@ html[data-tone="2"] body{--hue:296;--trim:#dea98a;--paper:#ffedda;--metalwash:li
 body .topbar,body .bottom-nav,body .book,body #profileSubTabs,body #battleSubTabs{background:linear-gradient(90deg,transparent,#ffffff06,transparent),var(--veil);border-color:var(--trim);color:var(--paper)}
 body :is(#battleSubTabs,#profileSubTabs,.book) button:not(.active){color:var(--paper)}
 body :is(.book,#battleSubTabs,#profileSubTabs) button{padding-inline:0;text-align:center;justify-content:center;letter-spacing:0}
-body :is(.book,#battleSubTabs,#profileSubTabs) button.active,body.tab-inventory .book button:first-child,body.tab-upgrader .book button:last-child,body .btn.btn-primary{color:#281805;background-color:var(--trim);filter:saturate(.77) brightness(.95);text-shadow:0 1px #fff5}
+body :is(.book,#battleSubTabs,#profileSubTabs) button.active,body.tab-inventory .book button:first-child,body .btn.btn-primary{color:#281805;background-color:var(--trim);filter:saturate(.77) brightness(.95);text-shadow:0 1px #fff5}
 body :is(.bt-shop-item,.bt-opp,.numbers,.passport,.comfort,.levelLine,.price,.ach-row,.bt-prep-tools){background:var(--veil);border-color:var(--trim);color:var(--paper)}
 body .nav-btn{color:var(--paper)}
 body .nav-btn.active{color:#ffe0a6}
@@ -108,6 +108,6 @@ body .book button{font-size:clamp(15px,4.7vw,21px);padding-inline:0;flex:1}
 #armory{padding-bottom:100px}
 #ledgerBox select,#ledgerBox input,#ledgerBox textarea{width:100%;border:1px solid #b79767;background:#101329;color:#ffe7c0;padding:10px;border-radius:9px;font:16px var(--ledger);margin:5px auto}
 #ledgerBox progress{accent-color:#d6b574;max-width:100%}
-body.tab-weapons #view-weapons .book button:not(:nth-child(2)),body.tab-inventory #view-inventory .book button:not(:first-child),body.tab-upgrader #view-upgrader .book button:not(:last-child){background:var(--veil);color:var(--paper);box-shadow:none;text-shadow:none;filter:none}
+body.tab-weapons #view-weapons .book button:not(:nth-child(2)),body.tab-inventory #view-inventory .book button:not(:first-child){background:var(--veil);color:var(--paper);box-shadow:none;text-shadow:none;filter:none}
 body.tab-weapons #view-weapons .book button:nth-child(2){background:var(--metalwash);color:#281511;text-shadow:none}
 .armTile span svg{width:16px;height:16px}

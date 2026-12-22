@@ -135,59 +135,6 @@ function jewel(id){
  const el=ELEMENTS[id]
  return `<span class="facetGem" title="${el?.name||'Все стихии'}" style="--shineGem:${el?.color||'#ffd982'}">${el?cardGem(el):'<svg viewBox="0 0 32 32" role="img" aria-label="Все стихии"><path fill="#fff5c3" d="M16 0L20 12 32 16 20 20 16 32 12 20 0 16 12 12Z"/><path fill="#e1a553" d="M16 0V16L12 12M32 16H16L20 12M16 32V16L20 20M0 16H16L12 20"/></svg>'}</span>`
 }
-function relicInfo(w){
- return `<span class="relicInfo"><b>${gradeW[w.rank]}</b>${jewel(w.element)}<span>${'★'.repeat(bag(w).stars)}</span></span>`
-}
-function showRelic(w){
- const a=bag(w),c=heroBy(kitCopies(w).find(x=>x.equippedBy)?.equippedBy)
- return `<button class="ownedRelic" data-weapon="${w.id}" onclick="armDetail('${w.id}')">${armArt(w,'showArt')}
- <span class="showCopy"><strong>${w.name}</strong>${relicInfo(w)}
- <span class="wearer">${c?renderCharacterArt(c)+c.name:'Не надето'}<span>${canRaise(w)?'↑ ':''}›</span></span></span></button>`
-}
-let armRank='',armEl='',armState='all',selectedArm=''
-const armTabs={all:'Все',worn:'Надето',free:'Свободно',raise:'К улучшению'}
-function weaponEntry(w){
- const a=bag(w),n=needW[w.rank]
- const status=a.owned?'★'.repeat(a.stars):n?(a.shards>=n?'Собрать':a.shards+'/'+n):'Детали'
- const selection=a.owned?`data-arm="${w.id}" aria-pressed="${selectedArm===w.id}"`:''
- return `<button class="relicCard ore${w.rank}" ${selection} aria-label="${w.name}, ${gradeW[w.rank]}, ${status}" onclick="${a.owned?'selectArm':'armDetail'}('${w.id}')">
- <b>${gradeW[w.rank]}</b>${jewel(w.element)}${armArt(w,'relicArt')}
- <small>${status}</small></button>`
-}
-function selectArm(id){
- const w=armBy(id)
- if(!w||!bag(w).owned)return
- selectedArm=id
- byId('showcase').innerHTML=showRelic(w)
- for(const tile of byId('armory').querySelectorAll('[data-arm]')){
-  tile.setAttribute('aria-pressed',String(tile.dataset.arm===id))
- }
-}
-function renderArsenal(reset=false){
- const panel=byId('armory'),scroll=reset?0:panel.scrollTop
- byId('view-weapons').querySelector('.book').innerHTML=document.querySelector('#view-inventory .book').innerHTML
- const opts=(rows,v)=>rows.map(([k,n])=>`<option value="${k}" ${v==k?'selected':''}>${n}</option>`).join('')
- const list=arsenal.filter(w=>(!armRank||w.rank==armRank)&&(!armEl||w.element===armEl)).reverse()
- const owned=list.filter(w=>{
-  const a=bag(w)
-  return a.owned&&(armState==='all'||(armState==='worn'&&kitCopies(w).some(x=>x.equippedBy))||(armState==='free'&&kitCopies(w).some(x=>!x.equippedBy))||(armState==='raise'&&canRaise(w)))
- })
- const locked=armState==='all'?list.filter(w=>!bag(w).owned):[]
- const current=owned.find(w=>w.id===selectedArm)||owned[0]
- selectedArm=current?.id||''
- byId('armory').innerHTML=`<button class="gearEntry" onclick="openEquipment()">${navigationEmblem('battle')} Экипировка <span>›</span></button>
- <div class="relicTools"><strong>${arsenal.filter(w=>bag(w).owned).length}/${arsenal.length}</strong>
- <select aria-label="Ранг" onchange="armRank=this.value;renderArsenal(true)">${opts(gradeW.map((n,i)=>[i||'',n||'Ранг']),armRank)}</select>
- <select aria-label="Стихия" onchange="armEl=this.value;renderArsenal(true)">${opts([['','Стихия'],...Object.entries(ELEMENTS).map(([k,e])=>[k,e.name]),['all','Все стихии']],armEl)}</select>
- </div>
- <div class="armFocus">
- <div id="showcase" aria-live="polite">${current?showRelic(current):''}</div>
- <div class="armTabs">${Object.entries(armTabs).map(([key,title])=>`<button aria-pressed="${armState===key}" onclick="armState='${key}';renderArsenal(true)">${title}</button>`).join('')}</div>
- </div>
- ${owned.length?`<div class="relicGrid">${owned.map(weaponEntry).join('')}</div>`:'<p class="stockTime">Нет подходящего оружия</p>'}
- ${locked.length?`<h3 class="goldRule">Не получено</h3><div class="relicGrid">${locked.map(weaponEntry).join('')}</div>`:''}`
- panel.scrollTop=scroll
-}
 journeys.arms=['Оружие']
 for(const [k,n] of [1,3,5,10,15,20,1,3,5,1,3,5].entries()){
  const desc=k<6?'Собери оружие':k<9?'Надень оружие':'Улучши до 5★'
@@ -205,19 +152,5 @@ function awardStandings(week){
   if(place<=3)mailReward('ladder-'+key+week,0,place===1?0:35,null,id,place===1)
  }
 }
-// Full lobby art. Each entry is [width in % of the stage, eye line in % of the original].
-// Anchor eyes at (69%,36%) regardless of the phone's aspect ratio.
-const fittingFocus=[
- [104,29],[88,36],[108,21],[96,26],[102,23],[110,27],
- [100,28],[88,35],[110,24],[106,25],[100,24],[99,34],
- [95,15],[138,28],[90,40],[94,34],[95,25],[100,25],
- [100,21],[100,32],[99,25],[105,20],[102,24],[92,35],
- [97,25],[102,28],[97,26]
-]
-function openEquipment(){
- const current=armBy(selectedArm)
- const wearer=current&&heroBy(kitCopies(current).find(x=>x.equippedBy)?.equippedBy)
- const c=wearer||favorite()||CARDS_DB.find(card=>state.owned[card.id])
- if(c)fittingRoom(c.id)
- else showToast('Сначала получи карту из пака')
-}
+
+function renderArsenal(reset=false){renderShelf(true,reset)}
