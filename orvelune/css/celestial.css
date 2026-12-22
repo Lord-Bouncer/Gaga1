@@ -23,19 +23,19 @@
 #lobby .logo{font-size:clamp(27px,5.2dvh,47px);margin-top:1dvh}
 #lobby .logo:first-letter{font-size:1.15em}
 #lobby .lobby-bottom{bottom:2.4%}
-.tab-profile:before,.tab-inventory:before,.tab-upgrader:before,.btab-ranks:before,.btab-shop:before,.btab-arena:before{background:linear-gradient(#05092c48,#060c2e94 52%,#090f28b3),url(../art/palace.webp) center/cover}
+.tab-profile:before,.tab-inventory:before,.btab-ranks:before,.btab-shop:before,.btab-arena:before{background:linear-gradient(#05092c48,#060c2e94 52%,#090f28b3),url(../art/palace.webp) center/cover}
 #profileSubTabs,#battleSubTabs,.book{box-shadow:0 4px 16px #050921ab}
-#view-upgrader .upg-slots{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:5px}
-#upgInputSlot,#upgTargetSlot{display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:100%;height:clamp(126px,19dvh,176px);padding:8px 2px;gap:3px;border:1px solid #f2ce91;background:radial-gradient(ellipse,#38346c,#101631 82%);border-radius:11px;box-shadow:inset 0 0 0 3px #090e27,inset 0 0 0 4px #ad8e5c7a;font-size:14px}
-.upg-slots small{font-size:12px;color:#eddfcd}
+
+
+
 .offering{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
 .offering .collectible{width:min(65cqh,46cqw);flex:none}
 .offering .collectible+.collectible{margin-left:clamp(-40cqw,calc((93cqw - var(--n)*min(65cqh,46cqw)) / (var(--n) - 1)),0px)}
-#upgArrowIcon{display:grid;place-items:center}
-#upgChanceText{font:700 clamp(28px,6dvh,50px) Georgia;color:#fff4bb;text-shadow:0 0 16px #cf87ff}
-#upgStatusText{font:15px Georgia;color:#e3ddfe}
-#view-upgrader .wheel-wrap{background:radial-gradient(circle,#111332 0 45%,transparent 46%),repeating-conic-gradient(#dbb870 0 .4deg,transparent .4deg 15deg),radial-gradient(#13173da1 53%,#6618b39c 60%,#120935a1 65%,#f8cb6c 66%,transparent 67%)}
-#view-upgrader .upgrader-stage{background:linear-gradient(#09123044,#0b1132cf);border-block:var(--line)}
+
+
+
+
+
 /* Inlaid rank crest, foil rim and star rail */
 .fcard.collectible{background:linear-gradient(135deg,#fffad7,var(--metal) 9%,var(--jewel) 20%,#fff5b4 35%,var(--jewel) 55%,#fff8cd 75%,var(--metal) 90%,#ffea97);border-radius:6% / 4%}
 .collectible .print{inset:1.4% 2%;width:96%;height:97%;border-radius:5% / 3.5%}
@@ -118,7 +118,7 @@
 .matchBar small{color:#d7c5ac;font-size:13px}
 .matchBar span:not(.ico-svg,.stat){display:block;font:13px Georgia;color:#ffe5a5}
 .matchBar .btn{padding:7px 14px;min-height:39px}
-@media(max-width:375px){#player{gap:4px;font-size:13px}#player small{font-size:9px}#player .avatar{width:32px;height:32px}#cash{font-size:12px;padding:3px 4px}#leagueShortcut{min-width:30px;width:32px}#leagueShortcut .rank-emblem-box{width:35px!important;height:35px!important}.topbar button{min-width:25px}#player i{margin-top:0}.honour{gap:4px}.honour strong{font-size:14px}.honour small{font-size:12px}.honour .btn{font-size:12px;padding:5px 7px}.honour .loot{gap:3px;font-size:11px}.offering .collectible{width:min(62cqh,42cqw)}#upgInputSlot,#upgTargetSlot{font-size:12px}.matchBar{font-size:16px}.matchBar .btn{font-size:13px}}
+@media(max-width:375px){#player{gap:4px;font-size:13px}#player small{font-size:9px}#player .avatar{width:32px;height:32px}#cash{font-size:12px;padding:3px 4px}#leagueShortcut{min-width:30px;width:32px}#leagueShortcut .rank-emblem-box{width:35px!important;height:35px!important}.topbar button{min-width:25px}#player i{margin-top:0}.honour{gap:4px}.honour strong{font-size:14px}.honour small{font-size:12px}.honour .btn{font-size:12px;padding:5px 7px}.honour .loot{gap:3px;font-size:11px}.offering .collectible{width:min(62cqh,42cqw)}.matchBar{font-size:16px}.matchBar .btn{font-size:13px}}
 
 #rouletteModalContent{grid-template-columns:minmax(0,1fr)}
 body:has(#rouletteModal.open){overflow:hidden;overscroll-behavior:none}

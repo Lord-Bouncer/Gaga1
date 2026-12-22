@@ -93,8 +93,8 @@ body .topbar{gap:0;display:grid;grid-template-columns:auto 44px 1fr 44px 44px;ju
 #lobby #collect{min-height:46px;font-size:clamp(20px,5.8vw,26px)}
 #lobby .treasury small{font-size:clamp(10px,2.95vw,13px)}
 #rouletteModal .roulette-hub{filter:drop-shadow(0 1px 6px #f4ba75)}
-#view-upgrader .wheel-wrap{box-shadow:0 0 0 1px #ffdc94,0 0 0 3px #593826,0 0 0 4px #f2c37a88}
-#view-upgrader .offering{background:linear-gradient(145deg,#222e55ec,#0a1028ed);border-radius:5px 15px}
+
+
 /* Summon stage */
 #stageBox #stagePackOdds span b{color:var(--rank-light)}
 #stageBox #stageRankPill,#stageBox #stageQtyPill{font:600 12px var(--ledger);text-transform:none;border-radius:0;clip-path:var(--facet);border-block:1px solid #d1ac69}
@@ -110,4 +110,4 @@ body .topbar{gap:0;display:grid;grid-template-columns:auto 44px 1fr 44px 44px;ju
 @media(min-width:390px){#packStrip{--visible:5}}
 @media(max-height:600px){#view-packs.active{min-height:380px}#view-packs h2{display:none}#view-packs.active{grid-template-rows:minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-html.light :is(.slab,.collectible,.mini-orbit,.bt-node,.bt-impact,.bt-path-spark,.spinspace,.arena-card-box,.flight,.spark-dot,.arena-hp-fill,.wheel-pointer-wrap),html.light .slab *{animation:none!important;transition:none!important}
+html.light :is(.slab,.collectible,.mini-orbit,.bt-node,.bt-impact,.bt-path-spark,.spinspace,.arena-card-box,.flight,.spark-dot,.arena-hp-fill),html.light .slab *{animation:none!important;transition:none!important}

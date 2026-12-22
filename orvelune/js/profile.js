@@ -7,7 +7,6 @@
        case 'packs':return state.stats.packsOpened
        case 'wins':return state.arena.wins
        case 'tower':return state.tower.maxFloor
-       case 'upg':return state.stats.upgWins
        case 'unique':return getUniqueCount()
        case 'stars':return CARDS_DB.reduce((n,c)=>n+(state.owned[c.id]?starCount(c):0),0)
        case 'rare':return CARDS_DB.filter(c=>state.owned[c.id]&&c.rank===a.rank).length
@@ -45,7 +44,7 @@
         <button onclick="switchTab('battle')">${ico('swords',26)} Сила отряда <b>${formatNum(getSquadPower())}</b></button>
         <button onclick="switchTab('home')">${ico('coin',26)} Доход в час <b>${formatNum(getIncomePerHour())}</b></button></div>
         <button class="leagueSeal" onclick="passportLeague()">${renderRankBadgeImg(lg.id,92)}<span>${lg.name}　${stat('trophy',state.arena.trophies)}</span></button>
-        <details class="profileMore"><summary>Подробнее</summary><div class="numbers">${metric('pack','Открыто',state.stats.packsOpened)}${metric('star','Апгрейды',state.stats.upgWins)}</div>
+        <details class="profileMore"><summary>Подробнее</summary><div class="numbers">${metric('pack','Открыто',state.stats.packsOpened)}</div>
         </details><div class="actions"><button class="btn" onclick="openSettingsModal()">${ico('gear')} Настройки</button><button class="btn" onclick="switchProfileTab('ach')">Награды ›</button></div>
         <details><summary>Управление прогрессом</summary><button class="btn btn-danger" onclick="resetDemo()">Сбросить прогресс</button></details>`
       } else if (state.profileTab === 'hof') {

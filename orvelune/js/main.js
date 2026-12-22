@@ -9,7 +9,7 @@ initStaticIcons()
 document.querySelector('.topbar').innerHTML=`<button id="player" onclick="openPassport()"></button><button id="leagueShortcut" onclick="state.battleTab='ranks';switchTab('battle')"></button><span id="cash"></span><button class="tool" aria-label="Настройки" onclick="openSettingsModal()">${ico('gear',22)}</button>`
 if (tg) {try {tg.ready();tg.expand()}catch{}}
 if(tg?.disableVerticalSwipes){try{if(!tg.isVersionAtLeast||tg.isVersionAtLeast("7.7"))tg.disableVerticalSwipes()}catch{}}
-if(!['home','inventory','packs','battle','guild','kits','weapons','upgrader','profile'].includes(state.activeTab))state.activeTab='home'
+if(!['home','inventory','packs','battle','guild','kits','weapons','profile'].includes(state.activeTab))state.activeTab='home'
 if(!['main','hof','ach'].includes(state.profileTab))state.profileTab='main'
 initRoutes()
 switchTab(state.activeTab)

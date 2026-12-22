@@ -41,7 +41,7 @@
 .slab .verso{background-color:#131127}
 .slab .verso:after{opacity:var(--shine)}
 /* All tab captions occupy identical boxes even when icons are hidden. */
-body #view-battle #battleSubTabs button,body #view-profile #profileSubTabs button,#view-inventory .book button,#view-upgrader .book button{
+body #view-battle #battleSubTabs button,body #view-profile #profileSubTabs button,#view-inventory .book button{
  display:flex!important;align-items:center;justify-content:center;text-align:center;padding:0!important;gap:0;line-height:1;letter-spacing:0;min-width:0;text-indent:0}
 #battleSubTabs .ico-svg,#profileSubTabs .ico-svg{display:none!important}
 #profileSubContent .honour .insignia{display:grid;place-items:center;mask:none;filter:none;background:none;mix-blend-mode:screen;overflow:hidden;padding:4%}
@@ -57,7 +57,7 @@ body #view-battle #battleSubTabs button,body #view-profile #profileSubTabs butto
 /* Premium Dark. Filter the scenery independently from the portrait windows. */
 :root{--brightness:.8;--saturation:.87;--shine:.55;--gold:#e5c28a;--gold-bright:#fbe5be;--lightness:1;--ambience:brightness(calc(var(--brightness)*var(--lightness))) saturate(var(--saturation))}
 body.tab-inventory{--lightness:.73}
-body.tab-upgrader,body.tab-profile{--lightness:.83}
+body.tab-profile{--lightness:.83}
 body.tab-battle{--lightness:.9}
 body.tab-home{--lightness:1.13}
 body:before,.bt-tower .bt-map-art,.bt-arena-hero .bt-arena-art,.bt-shop-hero .bt-shop-scene,#profileArt,.host img{filter:var(--ambience)}
@@ -66,10 +66,10 @@ html body.tab-home #lobby .scene img.illustration{filter:brightness(clamp(.57,ca
  background-color:rgb(5 10 31 / clamp(0%,calc(100% - var(--brightness)*var(--lightness)*95%),75%));background-blend-mode:normal,multiply}
 #battleModal #bStageEl{--lightness:.68}
 #view-profile #profileSubContent{--lightness:.78}
-body .btn-primary:enabled,body #battleSubTabs button.active,body #profileSubTabs button.active,#lobby #collect:enabled,#view-inventory .book button:first-child,#view-upgrader .book button:last-child{filter:saturate(.72) brightness(.94)}
+body .btn-primary:enabled,body #battleSubTabs button.active,body #profileSubTabs button.active,#lobby #collect:enabled,#view-inventory .book button:first-child{filter:saturate(.72) brightness(.94)}
 body .fcard.collectible:is(.r-SS,.r-SSS,.r-UR){box-shadow:0 0 calc(10px * var(--shine)) color-mix(in srgb,var(--jewel) 68%,transparent)}
 #lobby .mini-orbit,.bt-node.is-current,.fcard.collectible .jewelMark{box-shadow:0 0 calc(9px * var(--shine)) #d3a6ff99}
-.bt-tower .bt-path-spark,.bt-tower .bt-map-path,.arena-center-zone:before,.wheel-wrap:after,.roulette-wrap:after,.exhibit:before{opacity:var(--shine)}
+.bt-tower .bt-path-spark,.bt-tower .bt-map-path,.arena-center-zone:before,.roulette-wrap:after,.exhibit:before{opacity:var(--shine)}
 .night body:after{content:'';position:fixed;inset:0;pointer-events:none;background:#1a102338;z-index:2147483647}
 html.calm body *,html.calm body *:before,html.calm body *:after{animation:none!important}
 @media(prefers-reduced-motion:reduce){.foil{animation:none}}

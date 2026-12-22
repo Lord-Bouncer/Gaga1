@@ -67,7 +67,7 @@
         tower: { floor: 1, maxFloor: 0 },
         battleSpeed: 1,
         claimedAchievements: {},
-        stats: { packsOpened: 0, totalDrops: 0, upgWins: 0, upgLosses: 0 }
+        stats: { packsOpened: 0, totalDrops: 0 }
       };
     }
 
@@ -148,7 +148,7 @@ function powerLookup(){
           roulette: { ...b.roulette, ...(p.roulette || {}) },
           arena: { ...b.arena, ...(p.arena || {}), claimedLeagues: { 0: true, ...(p.arena?.claimedLeagues || {}) } },
           tower: { ...b.tower, ...(p.tower || {}) },
-          stats: { ...b.stats, ...(p.stats || {}) }
+          stats: { packsOpened:p.stats?.packsOpened??0, totalDrops:p.stats?.totalDrops??0 }
         };
       } catch(error){stopGearLoad(error)}
     }

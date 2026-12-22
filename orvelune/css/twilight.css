@@ -10,7 +10,7 @@ html[data-tone] body{
  --navy:var(--ink);--gold:var(--gilt);--gold-bright:var(--paper);--line:1px solid var(--grain)
 }
 html[data-tone] body.tab-packs{--silk:#27264e;--wash:#6059a947}
-html[data-tone] body.tab-upgrader{--silk:#302751;--wash:#675eaa36}
+
 html[data-tone] body.btab-tower{--silk:#153449;--wash:#4c87913b}
 html[data-tone] body.btab-shop{--silk:#332641;--wash:#97699a30}
 html[data-tone="1"] body[class]{--silk:#193653;--ink:#061529;--paper:#dce8f6;--gilt:#c8daee;--grain:#6d849e;--trim:#9db7cf;--wash:#428fac3d;--alloy:grayscale(.91) sepia(.18) hue-rotate(164deg) saturate(1.7) brightness(.91)}
@@ -27,7 +27,7 @@ html[data-tone] .bottom-nav button.nav-btn .nav-gold,html[data-tone] .topbar :is
 html[data-tone] body .bottom-nav .nav-btn.active{background:radial-gradient(ellipse,var(--wash),transparent 73%);color:var(--gilt)}
 html[data-tone] body :is(.bottom-nav .nav-btn.active .nav-gold){filter:var(--alloy) drop-shadow(0 0 calc(6px * var(--shine-soft)) var(--trim))}
 html[data-tone] body :is(.bt-arena-hero .bt-arena-art,.bt-shop-hero .bt-shop-scene,#profileArt,.host img,.bt-tower .bt-map-art){filter:brightness(calc(var(--brightness)*1.05)) saturate(calc(.84 * var(--saturation))) contrast(.94)}
-html[data-tone] :is(#battleSubContent,#profileSubContent,#view-inventory,#view-upgrader,#view-packs,#rouletteModalContent,#prepModalContent,#bStageEl,#cardModalContent){box-shadow:inset 0 0 0 160vmax var(--wash)}
+html[data-tone] :is(#battleSubContent,#profileSubContent,#view-inventory,#view-packs,#rouletteModalContent,#prepModalContent,#bStageEl,#cardModalContent){box-shadow:inset 0 0 0 160vmax var(--wash)}
 html[data-tone] body :is(.bt-arena .bt-opp,.bt-shop-list .bt-shop-item,.honour,.hof-row,.passport,.scorebox,.bt-prep-tools,.rune,#cardModalContent .numbers,#cardModalContent .price,.bt-tower .bt-floor-panel){background:var(--veil)!important;border-color:color-mix(in srgb,var(--grain),transparent 26%)!important;color:var(--paper);box-shadow:inset 0 1px #ffffff0f,0 4px 12px #03061940}
 html[data-tone] body :is(#profileSubTabs,#battleSubTabs,.book) button:not(.active):before,html[data-tone] body .btn:not(.btn-primary):before{background:var(--veil)!important;box-shadow:none}
 html[data-tone] body :is(#profileSubTabs,#battleSubTabs,.book) button:not(.active){background:var(--ink)!important;color:var(--paper)}
@@ -37,12 +37,12 @@ html[data-tone] body .fcard.collectible .foil{opacity:var(--shine-soft)}
 html[data-tone] :is(#inventoryGrid,.bt-opp-squad,.bt-prep-shelf,.raidSquad) .fcard.collectible .print{filter:brightness(.91) saturate(.82)}
 html[data-tone] #inventoryGrid .locked .print{filter:saturate(.25) brightness(.56)}
 html[data-tone] :is(#inventoryGrid,.bt-prep-shelf) .engraving{filter:brightness(.91) saturate(.84)}
-html[data-tone] :is(.bt-shop-glow,.bt-map-path,.exhibit:before,.wheel-wrap:after,.roulette-wrap:after,.mini-orbit:before,.bt-map .bt-node.is-current:before){opacity:var(--shine-soft)}
+html[data-tone] :is(.bt-shop-glow,.bt-map-path,.exhibit:before,.roulette-wrap:after,.mini-orbit:before,.bt-map .bt-node.is-current:before){opacity:var(--shine-soft)}
 html[data-tone] body :is(.roulette-wheel,.roulette-hub,.mini-orbit){filter:saturate(.74) brightness(.88)}
 html[data-tone] body .bt-arena .bt-opp .bt-cta,html[data-tone] .bt-shop-item .btn{background:var(--veil)!important;clip-path:var(--facet);color:var(--gilt)!important;border:1px solid var(--trim)!important;filter:none}
 html[data-tone] .bt-shop-item .btn:before,html[data-tone] .bt-opp .bt-cta:before{display:none}
 /* Quiet lists and bright points of interaction */
-html[data-tone] body:is(.tab-inventory,.tab-weapons,.tab-upgrader,.tab-battle,.tab-profile):before{background:radial-gradient(ellipse at 75% 12%,var(--silk),var(--ink) 70%);opacity:1;filter:none}
+html[data-tone] body:is(.tab-inventory,.tab-weapons,.tab-battle,.tab-profile):before{background:radial-gradient(ellipse at 75% 12%,var(--silk),var(--ink) 70%);opacity:1;filter:none}
 html[data-tone] body #view-profile #profileSubContent,html[data-tone] body #view-battle #battleSubContent,html[data-tone] #view-inventory,html[data-tone] #view-weapons,html[data-tone] #prepModal #prepModalContent{background:radial-gradient(ellipse at top,var(--silk),var(--ink) 80%)!important;box-shadow:none}
 html[data-tone] body :is(.bt-arena .bt-opp,.bt-shop-list .bt-shop-item,.honour,.hof-row,.scorebox,.bt-prep-tools,.rune,#cardModalContent .numbers){background:linear-gradient(112deg,#ffffff09,transparent),color-mix(in srgb,var(--silk) 70%,var(--ink))!important;border-color:#98a6c63b!important;box-shadow:none!important;border-radius:6px}
 html[data-tone] body :is(.hof-row,.honour,.bt-shop-item,.bt-opp) small,html[data-tone] body .bt-shop-list .bt-shop-desc{color:#bec6db}
@@ -57,9 +57,9 @@ html[data-tone] #view-inventory .collectible .print img{filter:saturate(.91)}
 html[data-tone] .bottom-nav .nav-btn:not(.active) .nav-gold{filter:grayscale(.45) saturate(.72) brightness(.93)}
 html[data-tone] .fcard.collectible .foil{animation:none}
 html[data-tone] #view-profile .honour.complete{opacity:.77}
-html[data-tone] body :is(#view-profile #profileSubTabs,#view-battle #battleSubTabs) button.active,html[data-tone] body.tab-inventory #view-inventory .book button:first-child,html[data-tone] body.tab-upgrader #view-upgrader .book button:last-child,html[data-tone] body.tab-weapons #view-weapons .book button:nth-child(2){
+html[data-tone] body :is(#view-profile #profileSubTabs,#view-battle #battleSubTabs) button.active,html[data-tone] body.tab-inventory #view-inventory .book button:first-child,html[data-tone] body.tab-weapons #view-weapons .book button:nth-child(2){
  background:url(../art/royal/action.svg) center/100% 100% no-repeat!important;color:#22170d!important;filter:var(--alloy);text-shadow:none!important;clip-path:none}
-html[data-tone] body :is(#profileSubTabs,#battleSubTabs) button.active:before,html[data-tone] body.tab-inventory #view-inventory .book button:first-child:before,html[data-tone] body.tab-upgrader #view-upgrader .book button:last-child:before,html[data-tone] body.tab-weapons #view-weapons .book button:nth-child(2):before{display:none!important}
+html[data-tone] body :is(#profileSubTabs,#battleSubTabs) button.active:before,html[data-tone] body.tab-inventory #view-inventory .book button:first-child:before,html[data-tone] body.tab-weapons #view-weapons .book button:nth-child(2):before{display:none!important}
 html[data-tone] body :is(#profileSubTabs,#battleSubTabs,.book){padding-block:3px}
 #lobby .shortcuts .orderButton{position:relative;display:grid;place-items:center;margin:10px auto 0;background:none;color:var(--paper)}
 #lobby .orderButton img{width:clamp(46px,8dvh,68px);border:1px solid var(--trim);border-radius:50%;filter:saturate(.75)}
