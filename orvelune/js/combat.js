@@ -534,6 +534,7 @@
 
         const lost = Math.min(defF.hp, dmg)
         kitTake(defF,dmg);
+        if(isMyTurn && b.cfg.gift===1)kitHeal(atkF,lost*.08,b.round)
         if(!defF.rose)defF.ult = Math.min(100, defF.ult + 22);
 
         if (defCardEl) {
@@ -644,6 +645,7 @@
           const marks=td.floor>state.tower.maxFloor?kitReward('tower',td.floor):0
           state.tower.maxFloor = Math.max(state.tower.maxFloor, td.floor);
           state.tower.floor = td.floor + 1;const lootArm=armDrop(td.floor);
+          ascentWon(td)
           state.coins += td.rewardCoins;
           addXP(td.rewardXp);
           if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
@@ -712,6 +714,7 @@
       });
 
       kitStart(mySquad)
+      if(cfg.mode==="tower")ascentStart(cfg,mySquad)
       const enemySquad = cfg.enemySquad.map((s, i) => {
         const pow = s.power;
         const hpMult = s.isBoss ? 6.4 : 4.3;

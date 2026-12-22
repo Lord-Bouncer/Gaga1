@@ -48,6 +48,7 @@ function overlayTop(){
  return document.querySelector('#gameQuestion[open]')||document.querySelector('dialog[open]')||Array.from(document.querySelectorAll('.modal-backdrop.open')).pop()
 }
 function canReturn(){
+ if(inAscent())return true
  return state.activeTab==='guild'||state.activeTab==='profile'||leagueReturn||!!overlayTop()
 }
 function gameQuestionBox(message,kind='confirm'){
@@ -81,7 +82,7 @@ function routeBack(){
   if(layer.id==='soulBox'){backSoul();return}
   if(layer===box35&&box35.classList.contains("inGear")&&kgBack)kgBack();else if(layer.tagName==="DIALOG")layer.close()
   else hideModal(layer.id)
- }else if(leagueReturn){
+ }else if(inAscent()){ascentBack()}else if(leagueReturn){
   leagueReturn=false
   returning=true
   try{switchTab('profile')}finally{returning=false}

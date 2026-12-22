@@ -1,0 +1,84 @@
+/* Reference canvas is 508 × 1024. Keep sprites proportional on shorter screens. */
+.ascScene{position:fixed;overflow:hidden;inset:var(--top) 0 auto;height:calc(min(var(--screen),100dvh) - var(--top) - var(--safe));z-index:53;display:grid;grid-template:100% / 100%;place-items:center;background:#080d24;container-type:size}
+.ascScene.asc-home{height:calc(min(var(--screen),100dvh) - var(--top) - var(--bar));z-index:39}
+.ascScene>.ascCanvas{position:absolute;inset:0;margin:0 auto;width:min(100%,59cqh,540px);height:100%;overflow:hidden;container-type:size;background:#131834;color:#fff0c8;text-align:center;text-shadow:0 2px 4px #06051b;font:500 4cqw/1.2 var(--ledger)}
+.ascCanvas button,.ascSquad button{appearance:none;cursor:pointer;background:transparent no-repeat;color:inherit;padding:0;border:none;font:inherit}
+.ascCanvas button:active{filter:brightness(1.25)}
+.ascVista,.ascTemple,.ascAltar,.ascCoast,.ascZone{position:absolute;inset:0 0 auto;width:100%;background-repeat:no-repeat}
+.ascVista{height:81%;mask-image:linear-gradient(black 95%,transparent);overflow:hidden}
+.ascVista:before,.ascVista:after{content:'';position:absolute;left:-30%;top:20%;width:80%;height:25%;background:radial-gradient(ellipse,#ffe2f080,transparent 65%);animation:ascCloud 22s linear infinite}
+.ascVista:after{top:39%;animation-delay:-13s}
+.ascVista i{position:absolute;top:56%;left:24%;height:8%;width:3%;background:linear-gradient(transparent,#fff,transparent);filter:blur(2px);animation:ascWater 1.65s linear infinite}
+.ascVista i:nth-child(2){left:67%;top:65%;animation-delay:-.7s}
+.ascVista i:nth-child(3){left:61%;top:71%;animation-delay:-.3s}
+.ascCanvas .ascBack,.ascCanvas .ascInfo{position:absolute;top:1.55%;left:3.5%;width:9%;border-radius:50%;z-index:4}
+.ascBack:before,.ascInfo:before{content:'';position:absolute;inset:-20%}
+.ascCanvas .ascInfo{left:auto;right:3.5%;aspect-ratio:1}
+.ascIntro{position:absolute;bottom:0;width:100%;height:22%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:.7cqh;background:linear-gradient(transparent,#19193dec 20%,#080d27);padding-bottom:1%}
+.ascIntro strong,.ascMapTitle,.ascEffect strong{font:600 min(7.7cqw,4.4cqh)/1 var(--royal);display:block}
+.ascIntro strong:after,.ascMapTitle small:before,.ascEffect strong:after{content:'';display:block;margin:.7cqh auto .1cqh;height:2px;width:70%;background:linear-gradient(90deg,transparent,#ffdf94,transparent)}
+.ascIntro small,.ascMapTitle small,.ascEffect{display:block;font:500 min(4.3cqw,2.4cqh)/1.35 var(--ledger)}
+.ascGauge{width:66%;height:1.25cqh;background:#05091a;border:1px solid #ffdc96;transform:skew(-22deg)}
+.ascGauge span{display:block;height:100%;background:linear-gradient(#fff5b2,#ffa226);position:relative}
+.ascGauge span:after{content:'';position:absolute;right:-4px;top:-2px;height:110%;aspect-ratio:1;transform:skew(22deg) rotate(45deg);background:#81321c;border:2px solid #ffde89}
+.ascIntro button{width:min(68%,36cqh);clip-path:polygon(0 45%,9% 0,91% 0,100% 45%,92% 91%,54% 92%,50% 100%,45% 92%,7% 91%)}
+.ascTemple{height:33%}
+.ascAltar{inset:auto 0 0;height:22%;mask-image:linear-gradient(transparent,#000 16%)}
+.ascDeck{position:absolute;inset:34% 3% auto;height:27%;display:flex;justify-content:space-between;align-items:center}
+.ascDeck button{position:relative;width:min(30.8%,15cqh);border-radius:8%;transition:transform .2s}
+.ascDeck button[aria-pressed=true]{transform:scale(1.07);box-shadow:0 0 3px 2px #fff3ae,0 0 15px 3px #f5982d}
+.ascDeck button[aria-pressed=true]:after{content:'✓';position:absolute;left:40%;bottom:-6%;width:20%;border-radius:50%;background:#492311;border:2px solid #ffdf87;color:white;box-shadow:0 0 10px #ffc656;font:600 4cqw/1.25 var(--ledger)}
+.ascEffect{position:absolute;top:66%;width:100%;z-index:1}
+.ascEffect strong{margin-bottom:1cqh}
+.ascCanvas .ascAccept{position:absolute;left:16%;width:68%;top:85.7%;height:7.8%}
+.ascZone{height:100%;background-size:cover;background-position:center}
+.ascMapTitle{position:absolute;top:0;width:100%;padding:1% 0 7%;background:linear-gradient(#0b102b,#0d1934ce,transparent);font-size:min(7cqw,3.8cqh)}
+.ascCoast{height:86%}
+.ascRoad{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;filter:drop-shadow(0 2px 3px #120718)}
+.ascRoad g:first-child{stroke:#302341;stroke-width:2}
+.ascRoad g:first-child .lit{stroke:#ff9315;filter:drop-shadow(0 0 1px #ffbd24)}
+.ascRoad g+g{stroke:#fff4de;stroke-width:.8;stroke-dasharray:1 2}
+.ascRoad g+g .lit{stroke:#fffac2;stroke-width:1.2;animation:ascPath 1.5s linear infinite}
+.ascCanvas .ascNode,.ascBase{position:absolute;translate:-50% -50%;width:15%;border-radius:50%;filter:drop-shadow(0 3px 3px #100920)}
+.ascNode span{display:block;width:100%;clip-path:ellipse(46% 48%)}
+.ascNode.chest span,.ascNode.spring span,.ascNode.fight span{clip-path:polygon(4% 88%,2% 72%,12% 58%,13% 29%,25% 7%,52% 1%,81% 9%,92% 27%,92% 63%,99% 75%,93% 92%,50% 100%,20% 96%)}
+.ascCanvas .ascNode.ready{width:21%;aspect-ratio:1;animation:ascPulse 2.8s ease-in-out infinite}
+.ascCanvas .ascNode.boss{width:min(32%,16cqh);aspect-ratio:1}
+.ascNode.boss.ready{width:46%}
+.ascNode.boss span{aspect-ratio:1;clip-path:polygon(0 100%,0 30%,17% 27%,30% 10%,50% 0,70% 10%,82% 28%,100% 30%,100% 100%)}
+.ascNode.boss .creature{clip-path:circle(48%)}
+.ascNode.boss b,.ascCanvas .ascStatus{display:block;white-space:nowrap;position:absolute;left:50%;translate:-50% -40%;background:#13122be8;border:1px solid #ffda84;padding:.45cqh 2.3cqw;border-radius:20px;font:500 3.65cqw/1.1 var(--ledger)}
+.ascCanvas .ascStatus{left:3%;top:10%;translate:0 0;padding:1cqh 2cqw}
+.ascBase{left:49%;top:77%;width:30%;clip-path:ellipse(49% 42% at 50% 45%)}
+.ascTraveler{pointer-events:none;position:absolute;width:15.75%;left:38%;bottom:22.3%;clip-path:polygon(0 71%,38% 55%,56% 42%,37% 40%,53% 24%,60% 4%,78% 0,88% 26%,100% 58%,84% 73%,83% 98%,67% 98%,62% 78%,44% 88%,18% 80%,6% 85%);filter:drop-shadow(0 0 4px gold)}
+.ascTeam{position:absolute;bottom:0;inset-inline:0;height:14%;display:flex;align-items:center;justify-content:space-evenly;background:linear-gradient(#202548,#080e29);border:2px ridge #e2bb79;border-radius:9cqw 9cqw 0 0}
+.ascTeam button{width:min(20%,10cqh);aspect-ratio:1;border:3px double #f4cb83;border-radius:50%;position:relative;font-size:5cqw;background:#111225}
+.ascTeam img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 21%}
+.ascTeam button:has(img):after{content:'';position:absolute;inset:auto 5% -5%;height:10%;border-radius:20px;background:linear-gradient(#77ffeb,#038697);border:2px ridge #f4cb83}
+.ascTeam button:last-child{border-radius:20%;font:500 4cqw var(--ledger);width:20%;aspect-ratio:1.35}
+.ascTeam button:last-child{display:flex;flex-direction:column;align-items:center;justify-content:center}.ascTeam svg{display:block;margin:0}
+.ascSquad{margin:auto;width:min(94vw,430px);background:#101531;border:1px solid #efd18f;color:#ffe4aa;border-radius:16px;text-align:center;font:500 16px var(--ledger);padding:14px}
+.ascSquad::backdrop{background:#050a20ba}
+.ascSquad section{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:62dvh;overflow:auto;margin:12px auto}
+.ascSquad button{font-size:12px;overflow-wrap:anywhere;border-radius:8px;padding:4px;border:1px solid #524561}
+.ascSquad button[aria-pressed=true],.ascSquad>button{background:#f8d299;color:#18122b}
+.ascSquad>button{padding:10px 24px;font-size:16px}
+.ascSquad img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%}
+.ascSpark{position:absolute;pointer-events:none;width:3px;height:3px;background:#fffcef;border-radius:50%;box-shadow:0 0 6px 2px #ffe284;animation:ascFly 6s ease-in-out infinite}
+@keyframes ascFly{0%,100%{opacity:0}45%{opacity:.94}100%{transform:translate(15px,-95px)}}
+@keyframes ascWater{from{transform:translateY(-40%);opacity:0}50%{opacity:.8}to{transform:translateY(50%);opacity:0}}
+@keyframes ascCloud{from{transform:translateX(-50%)}to{transform:translateX(165%)}}
+@keyframes ascPath{to{stroke-dashoffset:-6}}
+@keyframes ascPulse{50%{filter:drop-shadow(0 0 7px #ffce4d)}}
+.ascCanvas.still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.ascCanvas *{animation:none!important;transition:none!important}.ascSpark{display:none}}
+body:has(#view-battle.active .ascScene) .topbar,body:has(#view-battle.active .ascScene:not(.asc-home)) #bottomNav{visibility:hidden}
+body:has(#view-battle.active .ascScene){background:#080d24}
+#view-battle.active:has(.ascScene) #battleSubTabs{visibility:hidden}
+.ascNode.boss .creature{position:relative;inset:auto}
+.ascNode.boss b{top:100%}
+.ascCoast~.ascTraveler{opacity:0}
+.ascCoast~.ascTraveler.moving{opacity:1;filter:brightness(2) drop-shadow(0 0 6px gold)}
+.ascSquad .ascOptions{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.ascSquad .ascOptions button{font:500 14px var(--ledger);color:#171023;background:#ffdea6;padding:10px}
+.ascSquad .ascOptions button:last-child{color:#ffdea6;background:#171023}

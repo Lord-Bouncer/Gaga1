@@ -64,7 +64,7 @@
         accumulatedCoins: 0,
         roulette: { lastSpinDate: null },
         arena: { energy: 5, maxEnergy: 5, lastEnergyAt: Date.now(), wins: 0, losses: 0, trophies: 0, peakTrophies: 0, claimedLeagues: { 0: true } },
-        tower: { floor: 1, maxFloor: 0 },
+        tower: { floor: 1, maxFloor: 0, giftChapter: 0, gift: 0, spring: 0 },
         battleSpeed: 1,
         claimedAchievements: {},
         stats: { packsOpened: 0, totalDrops: 0 }
