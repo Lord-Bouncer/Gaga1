@@ -48,7 +48,7 @@ for(const tab of ['weapons','kits']){
  assert(panel.innerHTML.includes('Ничего не найдено'))
  resetShelf(tab==='weapons')
 }
-for(const m of kitItems){
+for(const m of kitAll){
  kitDetail(kitKey(m),'ur4')
  assert(box35.innerHTML.includes('data-flip'))
  const scene=box35.querySelector('.vaultViewer .spinspace')
@@ -61,15 +61,14 @@ for(const m of kitItems){
  scene.onlostpointercapture()
  assert(slab.style.transform.includes('rotateY(360deg)'))
 }
-for(const m of arsenal)assert(!kitTurn(m,kitBook(m)).includes('data-flip'))
-weaponBacks.set(arsenal[0].id,{src:'sample.webp'})
-assert(kitTurn(arsenal[0],kitBook(arsenal[0])).includes('data-flip'))
-weaponBacks.clear()
+assert.equal(new Set([...weaponBacks.values()].map(b=>b.src)).size,20)
 for(const c of CARDS_DB){
  assert(fittingEyes[c.art])
  fittingRoom(c.id)
  assert.equal((box35.innerHTML.match(/slotCaption/g)||[]).length,6)
 }
 for(const id of soulForms.keys())assert(maleEyes[id])
-console.log('Shared hero, empty slots, filters, 60 interactive backs, 20 weapon fronts, 41 anchors OK')
+console.log('Shared hero, empty slots, filters, 80 interactive backs, 41 anchors OK')
 `)
+const backs=run("arsenal.map(m=>weaponBacks.get(m.id).src)")
+assert.equal(new Set(backs.map(p=>fs.readFileSync(p,'base64'))).size,20)
