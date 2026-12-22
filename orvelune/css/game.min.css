@@ -6231,3 +6231,14 @@ html[data-tone] body :is(#view-kits,#view-weapons).active{
 .vaultViewer .slab .miniFoot{font-size:clamp(14px,10cqw,20px)}
 .vaultViewer .slab .miniGrade{font-size:clamp(14px,12cqw,23px)}
 .vaultRoom .kgScene .slotCaption{max-width:22cqw}
+/* Avoid inheriting colours and type from the old weapon showcase. */
+#armory .vaultOwner button:first-child{font-size:clamp(18px,5.7cqw,26px)}
+#armory .vaultOwner button:last-child{color:#291807;font:700 clamp(16px,4.8cqw,20px)/1 var(--royal);text-shadow:none}
+html[data-tone] body :is(#view-weapons,#view-inventory,#view-kits).view.active>.book button.kitCurrent{
+ background:var(--royal-action)!important;color:#291707!important;filter:var(--alloy);text-shadow:none!important;box-shadow:none
+}
+html[data-tone] body :is(#view-weapons,#view-kits).active>h2{
+ font:600 clamp(25px,7vw,34px)/1.15 var(--royal);padding:8px 0;margin:0 auto;align-items:center;justify-content:center;gap:12px
+}
+@media(min-height:701px){html[data-tone] body :is(#view-weapons,#view-kits).active>h2{display:flex}}
+@media(max-height:700px){html[data-tone] body :is(#view-weapons,#view-kits).active>h2{display:none}}
