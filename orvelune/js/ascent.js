@@ -56,12 +56,16 @@ async function ascentVisit(btn,kind,floor){
  map.inert=true
  const hero=map.querySelector('.ascTraveler')
  if(hero?.animate&&!map.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const a=hero.getBoundingClientRect(),b=btn.getBoundingClientRect()
-  const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.bottom
-  hero.classList.add('moving')
-  await hero.animate({transform:['translate(0,0)','translate('+x*.28+'px,'+y*.62+'px)','translate('+x+'px,'+y+'px) scale(.8)']},{duration:480,easing:'ease-in-out'}).finished.catch(()=>{})
+  const road=map.querySelectorAll('.thread')[kind==='chest'?1:0]
+  const bounds=map.querySelector('.spireMap').getBoundingClientRect()
+  const origin=road.getPointAtLength(0)
+  const frames=Array.from({length:25},(_,j)=>{
+   const t=j/24,p=road.getPointAtLength(road.getTotalLength()*t)
+   const x=(p.x-origin.x)*bounds.width/100,y=(p.y-origin.y)*bounds.height/100
+   return {transform:`translate(${x}px,${y}px) scale(${1-.52*t})`,opacity:Math.min(1,4*(1-t))}
+  })
+  await hero.animate(frames,{duration:kind==='boss'?900:570,easing:'ease-in-out'}).finished.catch(()=>{})
  }
- hero?.classList.remove('moving')
  map.inert=false
  if(!active())return
  if(kind==='fight'||kind==='boss')return openBattlePrep('tower',floor)
@@ -147,52 +151,97 @@ function ascGifts(){
  <div class="ascAltar" style="${ascArt(1030,793,504,229)}"></div>
  <button class="ascAccept" aria-label="Принять дар" style="${ascArt(1109,877,347,80)}" onclick="ascentAccept()"></button>`
 }
+// Measurements in percent of each vertical painting: gate, left and right ledges, height of the fork, magic seal.
+const spireRoads=[
+ [24,16,83,49,82],[25,17,83,50,81],[25,17,83,50,82],
+ [25,17,82,50,81],[25,17,83,50,81],[24,17,83,50,81],
+ [24,16,83,50,81],[25,16,84,49,81],[25,16,84,49,82],[25,17,83,50,81]
+]
 function ascMap(f,n,i){
- const end=f+10-n,boss=BOSSES_DB[i],team=getTopSquad(),exact=f===5
- const coords={fight:[584,552,101,94],chest:[828,552,112,94],spring:[679,409,93,86],mystery:[720,297,70,78]}
- const lines=[],nodes=[]
- let prev=[[49,77]]
- function node(type,x,y,live){
-  const gate=type==='boss',label=gate?boss.name+' · '+end:ascentLabels[type]
-  const tag=live?'button':'div'
-  nodes.push(`<${tag} class="ascNode ${type} ${live?'ready':''}" style="left:${x}%;top:${y}%" ${live?`onclick="ascentVisit(this,'${type}',${f})" aria-label="${label}"`:''}>
-  ${exact?'':gate?`${i===0?`<span style="${ascArt(746,68,181,154)}"></span>`:beastArt(boss)}<b>${label}</b>`:`<span style="${ascArt(...coords[type])}"></span>`}</${tag}>`)
- }
- for(let k=0;k<Math.min(3,10-n);k++){
-  const choices=ascentSteps[n+k],y=[59,45,33][k]
-  const row=choices.map((type,j)=>{
-   const x=choices.length===1?[51,41,47][k]:[24,73][j]
-   node(type,x,y,!k)
-   return [x,y]
-  })
-  for(const [x,y2] of row)for(const [a,b] of prev)lines.push(`<path class="${!k?'lit':''}" d="M${a} ${b*2} C${a} ${b+y2} ${x} ${b+y2} ${x} ${y2*2}"/>`)
-  prev=row
- }
- const gx=exact?64:50,gy=n===10?43:18
- node('boss',gx,gy,n===10)
- for(const [x,y] of prev)lines.push(`<path class="${n===10?'lit':''}" d="M${x} ${y*2} Q${x} ${gy*2+10} ${gx} ${gy*2}"/>`)
+ const end=f+10-n,boss=BOSSES_DB[i],team=getTopSquad()
+ const [gate,l,r,y,seal]=spireRoads[i],paths=[],nodes=[]
  const gift=ascentGift(),spring=state.tower.spring===Math.ceil(f/10)
- return `${exact?`<div class="ascCoast" style="${ascArt(514,0,508,881)}"></div>`:`
- <div class="ascZone" style="background-image:url(art/dawn/zone${i}.webp)"></div>
+ function point(type,x,base,live){
+  const label=type==='boss'?boss.name+' · '+end:ascentLabels[type]
+  const tag=live?'button':'div'
+  nodes.push(`<${tag} class="ascNode ${type} ${live?'ready':''}" style="left:${x}%;bottom:${100-base}%" ${live?`onclick="ascentVisit(this,'${type}',${f})" aria-label="${label}"`:''}>
+  ${type==='boss'?`<b>${label}</b>`:`<img alt="${label}" src="art/spire/${type}.webp">`}</${tag}>`)
+ }
+ const branch=ascentSteps[n].length===2
+ const path=(x,h)=>`M50 ${seal} C50 ${seal-12} ${x===50?50:x<50?39:61} ${h+6} ${x} ${h}`
+ point('boss',50,gate,n===10)
+ if(n===10){
+  paths.push(`M50 ${seal} C50 59 12 53 ${l} ${y} S84 42 57 37 S65 31 50 ${gate}`)
+ }else if(branch){
+  ascentSteps[n].forEach((type,j)=>{
+   const x=j?r:l
+   point(type,x,y,true)
+   paths.push(path(x,y))
+  })
+  point(ascentSteps[n+1][0],50,y-7,false)
+ }else{
+  point(ascentSteps[n][0],50,54,true)
+  paths.push(path(50,54))
+  if(n<9){
+   const next=ascentSteps[n+1]
+   if(next.length===2)next.forEach((type,j)=>point(type,j?r:l,y,false))
+   else point(next[0],50,y-7,false)
+  }
+ }
+ return `<div class="spireMap ${branch?"forked":"direct"}" style="background-image:url(art/spire/zone${i}.webp)">
  <div class="ascMapTitle">${regions[i][0]}<small>Этаж ${n} из 10</small></div>
- <svg class="ascRoad" viewBox="0 0 100 200" preserveAspectRatio="none"><g>${lines.join('')}</g><g>${lines.join('')}</g></svg>
- <div class="ascBase" style="${ascArt(684,746,156,97)}"></div>`}
+ <svg class="ascRoad" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+ ${paths.map(d=>`<path class="aura" d="${d}"/><path class="thread" d="${d}"/><path class="light" d="${d}" pathLength="100"/>`).join('')}</svg>
  ${nodes.join('')}
- <div class="ascTraveler" style="${ascArt(706,682,80,113)}"></div>
- ${gift||spring?`<button class="ascStatus" onclick="gameQuestionBox('${gift?gifts[gift][2]+'. ':''}${spring?'Щит источника 12% до победы.':''}','notice')">${gift?gifts[gift][0]:''}${spring?' +12%':''}</button>`:''}
- <footer class="ascTeam">${[0,1,2].map(j=>`<button onclick="ascentSquad()" aria-label="${team[j]?.name||'Добавить героя'}">${team[j]?`<img alt="" src="${cardImage(team[j],false)}">`:'+'}</button>`).join('')}<button onclick="ascentSquad()">${ico('swords',21)}Отряд</button></footer>`
+ <img class="ascTraveler" alt="" src="art/spire/traveler.webp" style="bottom:${98.5-seal}%">
+ ${gift||spring?`<button class="ascStatus" onclick="gameQuestionBox('${gift?gifts[gift][2]+'. ':''}${spring?'Щит источника 12% до победы.':''}','notice')">${gift?gifts[gift][0]:''}${spring?' +12%':''}</button>`:''}</div>
+ <footer class="ascTeam"><button class="spireSquad" onclick="ascentSquad()">Отряд</button>${[0,1,2].map(j=>`<button onclick="ascentSquad()" aria-label="${team[j]?.name||'Добавить героя'}">${team[j]?`<img alt="" src="${cardImage(team[j],false)}">`:'+'}</button>`).join('')}</footer>`
 }
 function renderTowerSub(box){
  const f=state.tower.floor,n=(f-1)%10+1,i=getTowerFloorData(f).biomeIdx
  if(ascentPage!=='home')ascentPage=n>1&&!ascentGift()?'gift':'map'
  const home=ascentPage==='home',still=state.settings.calm||state.settings.light
+ // Warm just the next scene. Never download the other nine regions on entry.
+ if(typeof Image!=='undefined'&&!globalThis.navigator?.connection?.saveData){
+  const next=new Image()
+  next.fetchPriority='low'
+  next.src='art/spire/'+(home||ascentPage==='gift'?'zone':'battle')+i+'.webp'
+ }
  box.innerHTML=`<section class="ascScene asc-${ascentPage}"><div class="ascCanvas ${still?'still':''}">
- ${home?`<div class="ascVista" style="${ascArt(2,0,506,745)}"><i></i><i></i><i></i></div>
- <button class="ascInfo" aria-label="Правила Башни" onclick="ascentInfo()"></button>
+ ${home?`<div class="ascVista"><i></i><i></i><i></i></div>
+ <div class="spireTitle">Башня судеб</div><button class="ascInfo" aria-label="Правила Башни" onclick="ascentInfo()">i</button>
  <div class="ascIntro"><strong>${regions[i][0]}</strong><small>Этаж ${n} из 10</small>
  <div class="ascGauge"><span style="width:${n*10}%"></span></div>
- <button aria-label="Продолжить" style="${ascArt(91,853,336,72)}" onclick="ascentGo('map')"></button></div>`:ascentPage==='gift'?ascGifts():ascMap(f,n,i)}
+ <button aria-label="Продолжить" onclick="ascentGo('map')">Продолжить</button></div>`:ascentPage==='gift'?ascGifts():ascMap(f,n,i)}
  ${still?'':ascSparks()}
- <button class="ascBack" style="${ascArt(19,15,45,44)}" aria-label="Назад" onclick="ascentBack()"></button>
+ <button class="ascBack" aria-label="Назад" onclick="ascentBack()">‹</button>
  </div></section>`
+}
+
+// Tower-specific presentation. Keep the arena's timers, turn logic, slots and overlays.
+function spireBattle(b){
+ const {biomeIdx:i,isBoss}=b.cfg.td
+ return `<div class="spireSky" style="background-image:linear-gradient(#050818c9,transparent 36%,#05081c40 65%,#0b1127),url(art/spire/battle${i}.webp)"></div>
+ <header><button id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Ⅱ</button>
+ <strong>${regions[i][0]}</strong><small id="bTopRibbon">${formatBattleRibbon()}</small></header>
+ <section id="bEnemyRow" class="spireRow ${isBoss?'spireBoss':''}"></section>
+ <div class="spireTurn"><div id="bTurnBanner">${ico('swords',18)}<span>Ваш ход</span></div><div id="bActionLog"></div></div>
+ <section id="bMyRow" class="spireRow"></section>
+ <div id="bPotionBar"></div>
+ <div class="spireActions">
+ <button onclick="askSurrender()">⚑ Сдаться</button>
+ <button id="bSpeedBtn" onclick="toggleBattleSpeed()" aria-label="Скорость боя">×${state.battleSpeed}</button>
+ <button id="bAutoBtn" class="${battleAuto?'is-on':''}" aria-pressed="${battleAuto}" onclick="toggleBattleAuto()">» Авто</button>
+ </div>`
+}
+function spirePortrait(f){
+ const hero=f.card,enemy=f.boss||f.mob
+ let art
+ if(hero)art=`<img src="${cardImage(hero,false)}" alt=""><i>${hero.rank}</i>`
+ else if(f.isBoss)art=`<span style="background-image:url(art/spire/battle${enemy.zone}.webp)"></span>`
+ else art=`<span style="${spireMobArt(enemy)}"></span>`
+ return `<div class="spirePortrait ${hero?'heroArt':f.isBoss?'guardianArt':'foeArt'}">${art}<b${f.name.length>10&&!f.isBoss?' class="spireLong"':''}>${f.name}</b></div>`
+}
+function spireMobArt(m){
+ return `background-image:url(art/spire/mob${m.zone}.webp);background-position:${[1,33.66,66.33,99][m.k]}% center`
 }

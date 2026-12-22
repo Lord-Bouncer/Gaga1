@@ -16,7 +16,9 @@ const creatures=regions.map(([zone,...row],i)=>{
 })
 const BOSSES_DB=creatures.map(row=>row[4])
 function beastArt(m){
- return `<span class="creature" style="background-image:url(art/beasts${Math.floor(m.zone/5)}.webp);background-position:${m.k*25}% ${m.zone%5*25}%"></span>`
+ const style=m.k===4?`background-image:url(art/spire/battle${m.zone}.webp);background-size:201% auto;background-position:left center`:
+  spireMobArt(m)+';background-size:410% auto'
+ return `<span class="creature" style="${style}"></span>`
 }
 function renderTowerMobCard(m,power){
  return `<div class="monster tier${m.k}">${beastArt(m)}<b>${m.name}</b><small>${ico(ELEMENTS[m.element].icon,12)} ${formatCompact(power)}</small></div>`
