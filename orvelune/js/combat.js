@@ -13,7 +13,7 @@
       const m = String(Math.floor(battle.elapsedSec / 60)).padStart(2, '0');
       const s = String(battle.elapsedSec % 60).padStart(2, '0');
       if (battle.cfg.mode === 'tower') {
-        return `БАШНЯ • ЭТАЖ ${battle.cfg.td.floor} • РАУНД ${battle.round} • ${m}:${s}`;
+        return `Этаж ${battle.cfg.td.floor}  ·  Раунд ${battle.round}  ·  ${m}:${s}`;
       }
       return `АРЕНА • РАУНД ${battle.round} • ${m}:${s}`;
     }
@@ -117,7 +117,8 @@
 
 
       document.getElementById('battleModalContent').innerHTML = `
-        <div class="arena-fs-stage ${isTower ? 'mode-tower' : 'mode-arena'}" id="bStageEl">
+        <div class="${isTower ? 'spireStage mode-tower' : 'arena-fs-stage mode-arena'}" id="bStageEl">
+          ${isTower ? spireBattle(b) : `
           <div class="arena-top-ribbon" id="bTopRibbon">${formatBattleRibbon()}</div>
 
           ${battleParticipant(enAvSvg, b.cfg.enemyName, enTotalPow, isTower ? null : enLg, 'is-enemy', '<div class="arena-enemy-pots" id="bEnemyPots"></div>')}
@@ -134,10 +135,10 @@
           ${battleParticipant(myAvSvg, getMyDisplayName(), myTotalPow, isTower ? null : myLg, 'is-ally', '<div class="arena-potions-dock" id="bPotionBar"></div>')}
           <div class="actions controls bt-controls">
             <button class="arena-ctrl-btn danger" onclick="askSurrender()" aria-label="Сдаться">Сдаться</button>
-            ${isTower ? '<button class="arena-ctrl-btn" id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Пауза</button>' : ''}
             <button class="arena-ctrl-btn ${state.battleSpeed === 2 ? 'is-on' : ''}" id="bSpeedBtn" onclick="toggleBattleSpeed()" aria-label="Скорость боя">x${state.battleSpeed}</button>
             <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" aria-pressed="${battleAuto}" onclick="toggleBattleAuto()" aria-label="Автобой">Авто</button>
           </div>
+          `}
           <!-- Pause Overlay -->
           <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Пауза" id="bPauseOverlay">
             <div class="arena-overlay-box">
@@ -196,12 +197,12 @@
             return `
             <div class="arena-slot" id="bEnSlot_${i}">
               <div class="arena-card-box" id="bEnCard_${i}" onclick="manualAttackEnemy(${i})">
-                ${renderEnemyUnitCard(f, 'sm')}
+                ${b.cfg.mode==='tower'?spirePortrait(f):renderEnemyUnitCard(f, 'sm')}
               </div>
               <div class="arena-hp-wrap">
                 <span class="bt-el-dot" style="--el-c:${el.color}" title="${el.name}"></span>${ico('heart', 9)}<div class="arena-hp-track" data-hp=""><i class="arena-hp-lag"></i><i class="arena-hp-fill enemy"></i></div>
               </div>
-              <span class="bt-dead-mark">ПОВЕРЖЕНА</span>
+              <span class="bt-dead-mark">${b.cfg.mode==='tower'?'НОКАУТ':'ПОВЕРЖЕНА'}</span>
             </div>`;
           }).join('');
         }
@@ -227,14 +228,14 @@
             return `
             <div class="arena-slot" id="bMySlot_${i}">
               <div class="arena-card-box" id="bMyCard_${i}" onclick="selectAllyCard(${i})">
-                ${renderFramedCard(f.card, { size: 'sm', forceUnlocked: true })}
+                ${b.cfg.mode==='tower'?spirePortrait(f):renderFramedCard(f.card, { size: 'sm', forceUnlocked: true })}
               </div>
               <div class="arena-hp-wrap">
                 <span class="bt-el-dot" style="--el-c:${el.color}" title="${el.name}"></span>${ico('heart', 9)}<div class="arena-hp-track" data-hp=""><i class="arena-hp-lag"></i><i class="arena-hp-fill ally"></i></div>
               </div>
               <div class="arena-ult-mini" title="Шкала ульты">${ico('bolt', 8, '#fde047')}<div class="arena-ult-track"><i class="arena-ult-mini-fill" style="width:0%"></i></div></div>
               <span class="bt-turn-marker">ХОД</span>
-              <span class="bt-dead-mark">ПОВЕРЖЕНА</span>
+              <span class="bt-dead-mark">${b.cfg.mode==='tower'?'НОКАУТ':'ПОВЕРЖЕНА'}</span>
             </div>`;
           }).join('');
         }
@@ -244,7 +245,10 @@
           if (!card || !slot) return;
           setBattleHpBar(slot, f);
           const ultFill = slot.querySelector('.arena-ult-mini-fill');
-          if (ultFill) ultFill.style.width = `${Math.min(100, f.ult)}%`;
+          if (ultFill) {
+            ultFill.style.width = `${Math.min(100, f.ult)}%`;
+            ultFill.parentElement.dataset.charge = Math.round(f.ult)+'%';
+          }
           const isSel = i === b.selectedAllyIdx && !f.dead && b.turn === 'my';
           card.className = `arena-card-box ${f.dead ? 'is-dead' : ''} ${isSel ? 'is-selected' : ''} ${f.shield ? 'shield-active' : ''} ${f.furyHits > 0 ? 'fury-active' : ''} ${f.ult >= 100 && !f.dead ? 'ult-ready' : ''}`;
           slot.classList.toggle('is-active', isSel);
@@ -257,7 +261,7 @@
       if (tb) {
         if (b.turn === 'my') {
           tb.className = 'arena-turn-banner';
-          tb.lastElementChild.textContent = b.waitingManual ? 'Выбери цель' : 'Твой ход';
+          tb.lastElementChild.textContent = b.waitingManual ? 'Выбери цель' : b.cfg.mode==='tower'?'Ваш ход':'Твой ход';
         } else {
           tb.className = 'arena-turn-banner enemy-turn';
           tb.lastElementChild.textContent = 'Ход соперника';
@@ -435,7 +439,7 @@
           if (actorIdx !== -1) {
             battle.selectedAllyIdx = actorIdx;
             battle.actionSide = 'ally';
-            battle.actionText = `${battle.mySquad[actorIdx].name} готова! Тапни по врагу.`;
+            battle.actionText = battle.cfg.mode==='tower' ? `${battle.mySquad[actorIdx].name} · коснитесь противника` : `${battle.mySquad[actorIdx].name} готова! Тапни по врагу.`;
           }
           updateBattleUI();
           return;
@@ -533,6 +537,10 @@
         dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad,isUlt);
 
         const lost = Math.min(defF.hp, dmg)
+        if (b.cfg.mode === 'tower') {
+          const move = isUlt ? 'ультимейт' : isCrit ? 'критический удар' : 'удар'
+          b.actionText = `${atkF.name} · ${move} −${formatCompact(lost)}`
+        }
         kitTake(defF,dmg);
         if(isMyTurn && b.cfg.gift===1)kitHeal(atkF,lost*.08,b.round)
         if(!defF.rose)defF.ult = Math.min(100, defF.ult + 22);

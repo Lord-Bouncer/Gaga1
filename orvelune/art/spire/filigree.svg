@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" preserveAspectRatio="none">
+<defs>
+<linearGradient id="gold" x2=".28" y2="1" spreadMethod="reflect">
+<stop stop-color="#aa6925"/><stop offset=".12" stop-color="#ffecb3"/><stop offset=".22" stop-color="#cb8540"/><stop offset=".41" stop-color="#fff5c3"/><stop offset=".66" stop-color="#9c591d"/><stop offset=".88" stop-color="#ffe4a0"/><stop offset="1" stop-color="#bc7e39"/>
+</linearGradient>
+<g id="c" fill="url(#gold)" stroke="#623113" stroke-width="1">
+<path d="M4 3 Q19 21 80 7 Q26 16 15 37 L11 79 Q12 21 4 3 M8 5 Q15 23 30 25 Q11 43 12 60 Q9 34 8 5"/>
+<path d="M6 4 Q22 13 54 12 Q22 10 5 54L19 17Z" stroke="#fff1b1" stroke-width="1.2"/>
+<path d="M4 3 19 14 14 19Z" fill="#ffffcd"/>
+</g>
+<g id="j"><path d="M90 10 Q132 12 150 1 Q164 11 210 10 Q173 11 150 24 Q139 12 90 10" fill="url(#gold)"/><path d="M150 3 156 11 150 20 144 11Z" fill="#be4464" stroke="#fff5bf" stroke-width="2"/></g>
+</defs>
+<rect x="7" y="7" width="286" height="426" rx="33" fill="none" stroke="#492318" stroke-width="10"/>
+<rect x="7" y="7" width="286" height="426" rx="33" fill="none" stroke="url(#gold)" stroke-width="6"/>
+<rect x="13" y="13" width="274" height="414" rx="31" fill="none" stroke="#ffedbd" stroke-width="1.6"/>
+<use href="#c"/><use href="#c" transform="translate(300 0) scale(-1 1)"/><use href="#c" transform="translate(0 440) scale(1 -1)"/><use href="#c" transform="translate(300 440) scale(-1 -1)"/><use href="#j"/><use href="#j" transform="translate(0 440) scale(1 -1)"/>
+</svg>
