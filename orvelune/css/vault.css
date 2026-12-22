@@ -116,7 +116,9 @@ html[data-tone] body :is(#view-weapons,#view-kits).active>h2{
 .kg .miniPlate.gilded:after{content:"";position:absolute;inset:0;transform:none;border:0;background:url(../art/jewel-frame.svg) center/100% 100% no-repeat;z-index:2;pointer-events:none}
 .kg .miniPlate.gilded:before{content:none}
 .kg .miniPlate.gilded>img{
- position:absolute;inset:0;object-fit:contain;mask-image:linear-gradient(transparent,#000 22% 78%,transparent);
+ /* Fade only the square art edges, independent of the card aspect ratio. */
+ position:absolute;inset:0;margin:auto;width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+ mask-image:linear-gradient(transparent,#000 8% 92%,transparent);
  border-radius:inherit
 }
 .kg .miniPlate.gilded .kgOrb{display:grid;place-items:center;width:92%;aspect-ratio:auto;height:82%;background:none;box-shadow:none;border:0;mix-blend-mode:screen}
@@ -144,6 +146,12 @@ html[data-tone] body :is(#view-weapons,#view-kits).active>h2{
 .kg .observatory button.kgSlot{width:16%;display:block;padding:0;aspect-ratio:1;overflow:visible}
 .kg .observatory .kgSlot .miniPlate{width:100%;height:auto;aspect-ratio:1}
 .kg .observatory .kgSlot .miniPlate>img{mask-image:none}
+.kg .observatory .kgSlot .gilded :is(.miniGrade,.miniFoot){display:none}
+.kg .observatory .kgSlot .gilded .kgOrb{height:94%}
+.kg .observatory .kgSlot .emptyPlate{background:radial-gradient(#253255c9,#0b1021ec);color:#ffe8b5}
+.kg .observatory .slotCaption{max-width:none}
+.kg .vaultViewer .gilded .miniGrade{top:0}
+.kg .vaultViewer .gilded .miniFoot{bottom:8%}
 .kg .observatory .slotCaption{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:transparent;color:#fff4db;font:700 clamp(12px,3.8cqw,18px)/1.1 var(--royal);text-shadow:0 1px 4px #000,0 0 5px #030923}
 .kg .observatory .miniPlate.sealed{background:radial-gradient(#473526,#0b1021 66%)}
 .sealed svg{width:46%;height:55%}
@@ -163,5 +171,13 @@ html[data-tone] body :is(#view-weapons,#view-kits).active>h2{
 .forgeShop .forgePrices button:not(.kgGold){background:none;border:0;box-shadow:none;font-size:clamp(12px,3.9cqw,18px)}
 .forgeShop .forgePrices .kgGold{color:#291407}
 .forgeShop .forgeChest{border:1px solid #af8d57;border-radius:8px;margin-top:3%;padding:2%}
-.forgeChest summary{cursor:pointer;line-height:2;color:#ffdf93;font-size:clamp(16px,5cqw,23px)}
+.forgeChest summary{
+ cursor:pointer;display:flex;align-items:center;text-align:left;gap:2%;list-style:none;
+ line-height:1.15;color:#ffdf93;font-size:clamp(16px,5cqw,23px)
+}
+.forgeChest summary::-webkit-details-marker{display:none}
+.forgeChest summary:before{content:"";flex:0 0 20%;aspect-ratio:1.5;background:url(../art/forge-chest.webp) center/contain no-repeat;mix-blend-mode:screen}
+.forgeChest summary:after{content:"›";margin-left:auto;padding-inline:2%;font-size:1.5em}
+.forgeChest[open] summary:after{transform:rotate(90deg)}
+.forgeChest[open] summary{margin-bottom:3%}
 .forgeChest select{background:#121730;color:#ffe9af;padding:8px;margin-left:4px;max-width:62%}
