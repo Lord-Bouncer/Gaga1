@@ -9,7 +9,7 @@ vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'
 vm.runInContext(`(async()=>{
 gameQuestionBox=async()=>true
 {
-assert.equal(kitBy.size,80)
+assert.equal(kitBy.size,68)
 for(const m of kitItems)assert.equal(kitGroup(m).length,3)
 const heroes=['ur2','a2','f1']
 state.level=10;state.coins=4e6;state.squadOrder=heroes.slice()
@@ -21,15 +21,15 @@ initArms(old)
 assert.equal(kitCopy('w4_astral:0',old).stars,5)
 assert.equal(old.weapons.w4_astral.shards,33)
 for(const m of kitAll){kitGrant(m);kitBook(m).duplicates=40}
-for(const key of ['w4_astral:0','guard1:0','moon:0']){
+for(const key of ['w4_astral:0','guard1:0']){
  await kgSpend('copy',key,'ur2',false)
  await kgSpend('raise',key,'ur2',false)
  assert.equal(kitCopy(key).stars,2)
  assert.equal(kitCopy(key.slice(0,-1)+'1').stars,1)
 }
 const plan=kitRows(heroes)
-plan[0].slots=['w4_astral:0','guard1:0','guard2:0','guard3:0','guard4:0','moon:0']
-plan[1].slots=['w4_astral:1','guard1:1','blood2:0','blood3:0','rage4:0','moon:1']
+plan[0].slots=['w4_astral:0','guard1:0','guard2:0','guard3:0','guard4:0',null]
+plan[1].slots=['w4_astral:1','guard1:1','blood2:0','blood3:0','rage4:0',null]
 assert(await kitApply(plan,true))
 assert.equal(kitStats(heroBy('ur2')).fx.guard,2)
 assert.equal(kitStats(heroBy('a2')).fx.blood,1)
@@ -45,6 +45,20 @@ state.kit.saved['team/0']=swap
 let reload=JSON.parse(JSON.stringify(state));initArms(reload)
 assert.equal(kitCopy('w4_astral:1',reload).equippedBy,'f1')
 assert.equal(reload.kit.saved['team/0'][0].slots[1],'guard1:0')
+const prior=JSON.parse(JSON.stringify(reload))
+prior.kit.items.moon={owned:true,stars:5,duplicates:3,equippedBy:'ur2'}
+prior.kit.saved['team/0'][0].slots[5]='moon:0'
+prior.kit.pity['4-5']={target:'moon',miss:2}
+for(let n=0;n<2;n++){
+ initArms(prior)
+ assert.equal(prior.kit.saved['team/0'][0].slots[5],null)
+ assert.equal(prior.kit.saved['team/0'][0].slots[1],'guard1:0')
+ assert.equal(prior.kit.pity['4-5'],undefined)
+ assert.equal(prior.kit.items.moon,undefined)
+ assert.equal(prior.kit.retiredSlot.items.moon.stars,5)
+ assert.equal(prior.kit.retiredSlot.pity['4-5'].miss,2)
+ assert.equal(prior.kit.retiredSlot.saved['team/0/'+prior.kit.saved['team/0'][0].hero],'moon:0')
+}
 for(const m of kitAll)kitBook(m).stars=5
 for(const c of CARDS_DB)for(let l=1;l<=RANKS[c.rank].maxLvl;l++){
  const b=baseCardPower(c,l)
@@ -79,8 +93,8 @@ state.kit.preferred='ur2'
 for(const m of kitAll)kitDetail(kitKey(m),'ur2')
 for(const c of CARDS_DB)fittingRoom(c.id)
 for(const set of kitSets){
- for(const charm of kitItems.filter(m=>m.slot===5)){
-  const slots=[null,...[1,2,3,4].map(i=>set[0]+i+':0'),kitKey(charm)]
+ {
+  const slots=[null,...[1,2,3,4].map(i=>set[0]+i+':0'),null]
   const a={arm:kitStats(heroBy('ur2'),1e5,slots),hp:300,maxHp:1000,base:1e5},d={hp:1e6,maxHp:1e6,isBoss:true}
   kitStart([a])
   for(let i=1;i<=10;i++){
@@ -95,11 +109,12 @@ for(const left of [1,15,0]){kitTake(p,armedHit({hp:1},p,500,false,[]));assert.eq
 GuildService.enter(2);raidPick();raidRun()
 assert.equal(order().attempts,1);assert.equal(kitDay().raid,5)
 assert(order().last.damage>0)
-console.log('rewards, chest guarantee, 144 set/charm pairs, revival, raid OK')
+console.log('rewards, chest guarantee, 12 armor sets, revival, raid OK')
 }
 {
 const p=state.kit.pity['4-1']
 p.target='time1';p.miss=2
+kitStore('');const prevD=kitBook(kitBy.get('dragon1')).duplicates;await kgBuy('direct',kgOffer,utcDay(),1,'dragon1');assert.equal(kitBook(kitBy.get('dragon1')).duplicates,prevD+1);assert.equal(p.miss,2);assert.equal(p.target,'time1')
 await kgChange(kitBy.get('guard1'),false)
 assert.equal(kgTarget,'time1')
 kitStore('');await kgBuy('chest',kgOffer,utcDay())
@@ -116,7 +131,7 @@ kitHeal(f,500,1);kitHeal(f,500,1);assert.equal(f.hp,151)
 kitHeal(f,500,2);assert.equal(f.hp,301)
 function fighter(rank,set,level,stars){
  const c=CARDS_DB.find(c=>c.rank===rank),base=baseCardPower(c,level)
- const slots=set?['w4_astral',set+1,set+2,set+3,set+4,'moon'].map(id=>id+':0'):Array(6).fill(null)
+ const slots=set?['w4_astral',set+1,set+2,set+3,set+4].map(id=>id+':0').concat(null):Array(6).fill(null)
  for(const key of slots)if(key)kitCopy(key).stars=stars
  const arm=kitStats(c,base,slots),hp=Math.round(arm.power*4.4)
  return {base,arm,hp,maxHp:hp,atk:Math.round(arm.power*.72),ult:0}

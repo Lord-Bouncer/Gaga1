@@ -22,9 +22,9 @@ for(const m of armor){
   if(!face.includes('gear-fronts/'+m.id+'.webp')||!face.includes('gear-backs/'+m.set+'.webp')||!face.includes('★'.repeat(i?4:1)+'</span>')||!face.includes(kitSlots[m.slot]))throw Error(m.id)
  }
 }
-for(const m of [...kitItems.slice(0,4),kitItems.at(-1),arsenal[0]])kitBook(m).equippedBy='ur4'
+for(const m of [...kitItems.slice(0,4),arsenal[0]])kitBook(m).equippedBy='ur4'
 for(let slot=0;slot<6;slot++)fittingRoom('ur4',slot)
-console.log('48 armor cards, 12 backs, copy stars and 6 equipped slots OK')
+console.log('48 armor cards, 12 backs, copy stars and 5 equipped slots OK')
 `)
 for(const url of run("kitItems.filter(m=>m.set).flatMap(m=>['art/gear-fronts/'+m.id+'.webp','art/gear-backs/'+m.set+'.webp'])"))assert(fs.existsSync(url),url)
 run(`
@@ -34,13 +34,13 @@ for(const tab of ['weapons','kits']){
  state.activeTab=tab
  const panel=byId(tab==='kits'?'gearPane':'armory')
  chooseKitHero('ur4',false,'')
- assert.equal((panel.innerHTML.match(/Надето · /g)||[]).length,6)
+ assert.equal((panel.innerHTML.match(/Надето · /g)||[]).length,5)
  assert(panel.innerHTML.includes('Сменить персонажа'))
  chooseKitHero('f1',false,'')
  assert(panel.innerHTML.includes('Снаряжение отсутствует'))
  assert(!panel.innerHTML.includes('Надето · '))
  assert.equal(kitHero().id,'f1')
- const count=tab==='kits'?60:20
+ const count=tab==='kits'?48:20
  assert.equal((panel.innerHTML.match(/kgCardTile/g)||[]).length,count)
  const filter=shelves[+(tab==='weapons')]
  filter.status='6'
@@ -63,12 +63,12 @@ for(const m of kitAll){
 }
 assert.equal(new Set([...weaponBacks.values()].map(b=>b.src)).size,20)
 for(const c of CARDS_DB){
- assert(fittingEyes[c.art])
+
  fittingRoom(c.id)
  assert.equal((box35.innerHTML.match(/slotCaption/g)||[]).length,6)
 }
-for(const id of soulForms.keys())assert(maleEyes[id])
-console.log('Shared hero, empty slots, filters, 80 interactive backs, 41 anchors OK')
+assert(box35.innerHTML.includes('Реликвия')&&box35.innerHTML.includes('soon')&&box35.innerHTML.includes('starHero'))
+console.log('Shared hero, empty slots, filters, 68 interactive backs, locked relic OK')
 `)
 const backs=run("arsenal.map(m=>weaponBacks.get(m.id).src)")
 assert.equal(new Set(backs.map(p=>fs.readFileSync(p,'base64'))).size,20)

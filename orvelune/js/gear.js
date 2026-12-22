@@ -1,5 +1,5 @@
 // Equipment catalogue. Atlas columns are sets, rows are armour slots.
-const kitSlots=['Оружие','Шлем','Доспехи','Перчатки','Сапоги','Амулет']
+const kitSlots=['Оружие','Шлем','Доспехи','Перчатки','Сапоги']
 const kitSets=[
  ['guard','Ночная стража',4,'Защита +5%','Защита +10%, щит 8% при 35% здоровья'],
  ['grove','Сердце природы',1,'Лечение 2% перед ходом','Лечение 4%, излишек идёт в щит до 4%'],
@@ -14,17 +14,9 @@ const kitSets=[
  ['dragon','Наследие дракона',4,'По боссам +8%','По боссам +16%, каждый третий удар +24%'],
  ['crown','Королевская воля',1,'Урон отряда +3%','Урон отряда +5%, общий стартовый щит 4%']
 ]
-const kitCharms=[
- ['dew','Лунная капля','Однократное лечение при здоровье ниже 70%',5],
- ['ember','Искра зари','Урон первого удара',8],['stone','Сердце утёса','Стартовый щит',5],
- ['fang','Алый клык','Вампиризм',3],['eye','Око ночи','Шанс крита',3],['feather','Перо рассвета','Получаемое лечение',8],
- ['tide','Печать прилива','Снижение первого удара',12],['comet','Осколок кометы','Бонус к множителю крита',8],
- ['ash','Пепел звёзд','Щит при здоровье ниже 30%',8],['eternity','Око вечности','Урон каждого четвёртого удара',20],
- ['wyrm','Зуб дракона','Урон по боссам',8],['moon','Слеза Селены','Лечение перед ходом',2]
-]
 const kitItems=kitSets.flatMap(([set,title,rank],i)=>[1,2,3,4].map(slot=>({
  id:set+slot,name:kitSlots[slot]+' · '+title,slot,rank,set,atlas:Math.floor(i/3),tile:(slot-1)*3+i%3
-}))).concat(kitCharms.map(([id,name,effect,value],i)=>({id,name,effect,value,slot:5,rank:1+Math.floor(i/3),atlas:4,tile:i})))
+})))
 const kitAll=[...arsenal,...kitItems],kitBy=new Map(kitAll.map(m=>[m.id,m]))
 const kitNames=['Арена','Башня','Рейд','Своя']
 const kitModel=key=>kitBy.get(key?.split(':')[0])
@@ -45,6 +37,11 @@ function restoreKit(s,p){
  }
  const k={version:1,items:{},marks:valid(old?.marks),preferred:heroBy(old?.preferred)?.id||null,
  starter:old?.starter===true,pity:{},saved:{},daily:{},revision:valid(old?.revision)}
+ // The sixth slot is reserved. Keep legacy inventory outside playable data.
+ const retired=new Set('dew ember stone fang eye feather tide comet ash eternity wyrm moon'.split(' '))
+ const archive=old?.retiredSlot||{items:{},pity:{},saved:{}}
+ for(const [id,item] of Object.entries(old?.items||{}))if(retired.has(id))archive.items[id]=item
+ if(Object.keys(archive.items).length)k.retiredSlot=archive
  const occupied=new Set()
  for(const m of kitAll){
   const raw=(m.slot?old?.items:p.weapons)?.[m.id]||{}
@@ -62,6 +59,7 @@ function restoreKit(s,p){
  const d=old?.daily
  if(d)k.daily={day:valid(d.day),gift:!!d.gift,shop:!!d.shop,tower:valid(d.tower,30),raid:valid(d.raid,10),arena:valid(d.arena,5),exchange:valid(d.exchange,10)}
  for(const [key,x] of Object.entries(old?.pity||{})){
+  if(/^[1-4]-5$/.test(key)&&retired.has(x.target)){archive.pity[key]=x;k.retiredSlot=archive;continue}
   const m=kitBy.get(x.target)
   if(!m?.slot||key!==m.rank+'-'+m.slot)throw Error('Ошибка гарантии')
   k.pity[key]={target:x.target,miss:valid(x.miss,2)}
@@ -72,6 +70,10 @@ function restoreKit(s,p){
   if((id!=='team'&&!validHero(id))||!/^([0-3])$/.test(idx)||key!==id+'/'+idx||
    !Array.isArray(rows)||!rows.length||rows.length>(id==='team'?3:1))throw Error('Ошибка сборки')
   k.saved[key]=rows.map(({hero,slots})=>{
+   if(Array.isArray(slots)&&slots.length===6&&typeof slots[5]==='string'&&retired.has(slots[5].split(':')[0])){
+    archive.saved[key+'/'+hero]=slots[5];k.retiredSlot=archive
+    slots=[...slots.slice(0,5),null]
+   }
    if(!validHero(hero)||(id!=='team'&&hero!==id)||!Array.isArray(slots)||slots.length!==6||
     slots.some((v,i)=>v!==null&&(typeof v!=='string'||!/^\w+:[012]$/.test(v)||!kitModel(v)||(kitModel(v).slot||0)!==i)))throw Error('Ошибка слотов')
    return {hero,slots}
@@ -98,7 +100,6 @@ function kitCounts(slots){
  return n
 }
 const kitFactor=n=>[.6,.8,1,1.25,1.5][n-1]
-const charmRate=(m,n)=>m.value*[1,1.1,1.2,1.35,1.5][n-1]/100
 function kitStats(c,b=baseCardPower(c),slots=kitLoad(c.id),up=null){
  const star=key=>kitCopy(key).stars+(up===key?1:0)
  const w=kitModel(slots[0]),stats=armStats(c,w,b,w?star(slots[0]):1)
@@ -110,9 +111,8 @@ function kitStats(c,b=baseCardPower(c),slots=kitLoad(c.id),up=null){
   const m=kitModel(key),n=star(key),scale=kitFactor(n)*m.rank
   bonus+=b*scale/100
   if(m.slot===1||m.slot===2)def+=b*scale/200
-  if(m.slot===5)fx[m.id]=charmRate(m,n)
  }
- return {...stats,fx,power:b+Math.min(Math.floor(2*b/3),Math.round(bonus+1e-8)),crit:Math.min(.45,stats.crit+(fx.eye||0)),def:Math.round(def*(1+.05*(fx.guard||0)))}
+ return {...stats,fx,power:b+Math.min(Math.floor(2*b/3),Math.round(bonus+1e-8)),crit:Math.min(.45,stats.crit),def:Math.round(def*(1+.05*(fx.guard||0)))}
 }
 function kitDay(){
  const k=state.kit,day=utcDay()
