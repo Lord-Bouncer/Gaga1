@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync('js/coast.js','utf8')+`
 const state={tower:{floor:1}}
 const creatures=[[{}, {}, {},{name:'Элита'}]]
 function getTowerFloorData(floor){
- return {floor,isBoss:floor===10,squad:floor===10?[{power:100}]:[1,2,3].map(()=>({power:30})),rewardCoins:100,rewardXp:100,rewardPack:'F'}
+ return {floor,isBoss:floor===10,squad:floor===10?[{power:100,isBoss:true}]:[1,2,3].map(()=>({power:30})),rewardCoins:100,rewardXp:100,rewardPack:'F'}
 }
 for(let floor=1;floor<=10;floor++)for(let seed=0;seed<4;seed++)for(let path=0;path<27;path++){
  const r={floor,seed,trail:[]}
@@ -21,6 +21,8 @@ for(let floor=1;floor<=10;floor++)for(let seed=0;seed<4;seed++)for(let path=0;pa
   const td=coastEncounter(r,l,k,kind)
   assert.ok(coastReady(td))
   assert.equal(td.isBoss,false)
+  assert.ok(td.squad.every(u=>u.mob.abyss>=0&&u.mob.abyss<6))
+  assert.equal(new Set(td.squad.map(s=>s.name)).size,3)
   assert.equal(td.rewardPack,null)
   if(kind===7&&k<7)r.key=true
   if(k===7&&r.key)assert.equal(kind,8)
@@ -32,15 +34,23 @@ for(let floor=1;floor<=10;floor++)for(let seed=0;seed<4;seed++)for(let path=0;pa
  const end=coastEncounter(r,l,9,gate)
  assert.equal(end.rewardCoins,Math.round(r.trail.reduce((s,j)=>s+[100,150,220][j],0)/9))
  assert.equal(end.isBoss,floor===10)
+ if(floor===10)assert.equal(end.squad[0].name,"Регент Бездны")
+ if(floor===5)assert.equal(end.squad[1].name,"Безмолвная")
 }
 `,ctx)
-for(const [prefix,start,count] of [['i',0,12],['e',0,12],['f',1,10]]){
- const pictures=new Set()
+const pictures=new Set()
+for(const [folder,prefix,start,count] of [['coast','i',0,12],['abyss','e',0,12],['abyss','m',0,7],['abyss','f',1,10]]){
  for(let n=start;n<start+count;n++){
-  const file=fs.readFileSync('art/coast/'+prefix+n+'.webp')
+  if(prefix==='e'&&n===1)continue // Elite and Regent use their own portraits.
+  const path='art/'+folder+'/'+prefix+n+'.webp'
+  const file=fs.readFileSync(path)
   assert.equal(file.toString('ascii',8,12),'WEBP')
+  if(prefix==='f'){
+   const width=file.readUInt16LE(26)&16383,height=file.readUInt16LE(28)&16383
+   assert.ok(width>=720&&height>=2160&&Math.abs(height/width-3)<.03,path)
+  }
   pictures.add(require('node:crypto').createHash('sha256').update(file).digest('hex'))
  }
- assert.equal(pictures.size,count)
 }
-console.log('OK: 1080 routes, 34 distinct assets')
+assert.equal(pictures.size,40)
+console.log('OK: 1080 routes, 40 distinct assets')

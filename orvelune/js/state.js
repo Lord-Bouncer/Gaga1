@@ -38,8 +38,8 @@
     // 4. СОСТОЯНИЕ ИГРЫ (С МИГРАЦИЕЙ СТАРОГО ПРОГРЕССА)
     // =========================================================================
     const account = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 'guest';
-    const coastPreview = typeof location!=='undefined' && typeof document!=='undefined' && document.getElementById?.('btnTopCheat') && new URLSearchParams(location.search).get('coast')==='1'
-    const STORAGE_KEY = (coastPreview?'orvelune_coast_preview_':'orvelune_v1_')+account;
+    const coastPreview = typeof location!=="undefined" && typeof document!=="undefined" && document.getElementById?.("btnTopCheat") && new Map([["1",1],["boss",10]]).get(new URLSearchParams(location.search).get("coast")) || false
+    const STORAGE_KEY = (coastPreview===10?'orvelune_regent_preview_':coastPreview?'orvelune_coast_preview_':'orvelune_v1_')+account;
     const PREV_STORAGE_KEY = 'waifu_gacha_tma_v13_part2';
 
     function defaultState() {
@@ -133,6 +133,7 @@ function powerLookup(){
         lastProfile=raw
         if (!raw && coastPreview) {
           const demo=defaultState()
+          if(coastPreview===10)Object.assign(demo.tower,{floor:10,maxFloor:9,giftChapter:1,gift:2,coast:{floor:10,seed:10,trail:Array(9).fill(1),hp:100,attack:0,ward:0,key:false}})
           demo.activeTab='battle'
           demo.battleTab='tower'
           demo.squadOrder=['A','S','SS'].map(rank=>CARDS_DB.find(c=>c.rank===rank).id)

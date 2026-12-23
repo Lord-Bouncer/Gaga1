@@ -44,7 +44,7 @@ function ascentAccept(){
  if(ascentSave(t=>{t.gift=ascentChoice;t.giftChapter=Math.ceil(t.floor/10)}))ascentGo('map')
 }
 function ascentInfo(){
- if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на сияющие точки. После 3-го и 6-го шагов можно сменить путь. Множители повышают монеты и опыт. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Таласс.','notice')
+ if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на сияющие точки. После 3-го и 6-го шагов можно сменить путь. Множители повышают монеты и опыт. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Регент Бездны.','notice')
  const t=state.tower
  gameQuestionBox('Глава '+Math.ceil(t.floor/10)+' · Этаж '+t.floor+'\nВыбирай сияющие узлы. Мечи дают опыт и добычу за победу, сундук — только монеты. После первого боя выбери один дар до конца главы. На каждом десятом этаже тебя ждёт хранитель. Поражение не отнимает прогресс.','notice')
 }
@@ -207,12 +207,12 @@ function renderTowerSub(box){
  if(typeof Image!=='undefined'&&!globalThis.navigator?.connection?.saveData){
   const next=new Image()
   next.fetchPriority='low'
-  next.src='art/spire/'+(home||ascentPage==='gift'?'zone':'battle')+i+'.webp'
+  next.src=f<=10?'art/abyss/f'+f+'.webp':'art/spire/'+(home||ascentPage==='gift'?'zone':'battle')+i+'.webp'
  }
  box.innerHTML=`<section class="ascScene asc-${ascentPage}"><div class="ascCanvas ${still?'still':''}">
  ${home?`<div class="ascVista"><i></i><i></i><i></i></div>
  <div class="spireTitle">Башня судеб</div><button class="ascInfo" aria-label="Правила Башни" onclick="ascentInfo()">i</button>
- <div class="ascIntro"><strong>${regions[i][0]}</strong><small>Этаж ${n} из 10</small>
+ <div class="ascIntro"><strong>${f<=10?"Башня Бездны":regions[i][0]}</strong><small>Этаж ${n} из 10</small>
  <div class="ascGauge"><span style="width:${n*10}%"></span></div>
  <button aria-label="Продолжить" onclick="ascentGo('map')">Продолжить</button></div>`:ascentPage==='gift'?ascGifts():ascMap(f,n,i)}
  ${still?'':ascSparks()}
@@ -224,9 +224,11 @@ function renderTowerSub(box){
 // Tower-specific presentation. Keep the arena's timers, turn logic, slots and overlays.
 function spireBattle(b){
  const {biomeIdx:i,isBoss}=b.cfg.td
- return `<div class="spireSky" style="background-image:linear-gradient(#050818c9,transparent 36%,#05081c40 65%,#0b1127),url(art/spire/battle${i}.webp)"></div>
+ const floor=b.cfg.td.floor
+ const bg=floor<=10?'art/abyss/f'+floor+'.webp':'art/spire/battle'+i+'.webp'
+ return `<div class="spireSky ${floor<=10?'abyssSky':''}" style="background-image:linear-gradient(#050818c9,transparent 36%,#05081c40 65%,#0b1127),url(${bg})"></div>
  <header><button id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Ⅱ</button>
- <strong>${regions[i][0]}</strong><small id="bTopRibbon">${formatBattleRibbon()}</small></header>
+ <strong>${floor===10&&isBoss?"♛ БОСС · ЭТАЖ 10":floor<=10?coastNames[floor-1]:regions[i][0]}</strong><small id="bTopRibbon">${formatBattleRibbon()}</small></header>
  <section id="bEnemyRow" class="spireRow ${isBoss?'spireBoss':''}"></section>
  <div class="spireTurn"><div id="bTurnBanner">${ico('swords',18)}<span>Ваш ход</span></div><div id="bActionLog"></div></div>
  <section id="bMyRow" class="spireRow"></section>
@@ -241,6 +243,7 @@ function spirePortrait(f){
  const hero=f.card,enemy=f.boss||f.mob
  let art
  if(hero)art=`<img src="${cardImage(hero,false)}" alt=""><i>${hero.rank}</i>`
+ else if(enemy?.abyss!=null)art=`<span class="abyssFoe" style="background-image:url(${abyssArt(enemy.abyss)})"></span>`
  else if(f.isBoss)art=`<span style="background-image:url(art/spire/battle${enemy.zone}.webp)"></span>`
  else art=`<span style="${spireMobArt(enemy)}"></span>`
  return `<div class="spirePortrait ${hero?'heroArt':f.isBoss?'guardianArt':'foeArt'}">${art}<b${f.name.length>10&&!f.isBoss?' class="spireLong"':''}>${f.name}</b></div>`
