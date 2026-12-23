@@ -262,7 +262,7 @@
     }
 
     // --- 1. PRE-BATTLE CHARACTER PICKER (ANY OWNED CARDS, FOR BOTH ARENA & TOWER) ---
-    function openBattlePrep(mode, param) {
+    function openBattlePrep(mode, param, encounter) {
       if (isBusy) return;
       if (mode === 'arena' && state.arena.energy <= 0) { showToast('Нет энергии Арены'); return; }
       const ownedAny = CARDS_DB.some(c => (state.owned[c.id] || 0) > 0);
@@ -282,7 +282,7 @@
           enemySquad: opp.squad
         };
       } else {
-        const td = getTowerFloorData(param);
+        const td = encounter || getTowerFloorData(param);
         pendingBattleConfig = {
           mode: 'tower', td, biomeIdx: td.biomeIdx,
           enemyName: td.isBoss ? `БОСС • Этаж ${td.floor}` : `Башня • Этаж ${td.floor}`,

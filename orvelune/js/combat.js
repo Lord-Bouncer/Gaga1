@@ -649,15 +649,11 @@
         }
       } else {
         const td = cfg.td;
-        if (isWin) {
-          const marks=td.floor>state.tower.maxFloor?kitReward('tower',td.floor):0
-          state.tower.maxFloor = Math.max(state.tower.maxFloor, td.floor);
-          state.tower.floor = td.floor + 1;const lootArm=armDrop(td.floor);
-          ascentWon(td)
-          state.coins += td.rewardCoins;
-          addXP(td.rewardXp);
-          if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
-          if (td.rewardItem) state.items[td.rewardItem] = (state.items[td.rewardItem] || 0) + 1;
+        if (isWin && td.route?.k<9) {
+          summaryHtml=coastWin(td,battle.mySquad)
+          Steel.play('win'); haptic('success')
+        } else if (isWin) {
+          const {marks,lootArm}=completeTowerFloor(td)
           Steel.play('win'); haptic('success');
           summaryHtml = battleResultHTML(true, 'Башня · победа', `Этаж ${td.floor} пройден`,
             [`${ico('coin', 12)} +${formatNum(td.rewardCoins)}`, `${ico('xp', 12)} +${formatNum(td.rewardXp)} XP`,
@@ -693,6 +689,7 @@
     }
     function launchEliminationBattle() {
       if (isBusy || !pendingBattleConfig) return;
+      if(pendingBattleConfig.mode==="tower"&&!coastReady(pendingBattleConfig.td))return showToast("Откройте маршрут заново")
       const chosenSquad = (state.squadOrder || [])
         .filter(id => (state.owned[id] || 0) > 0)
         .slice(0, 3)
@@ -777,4 +774,18 @@ function battleParticipant(art,name,pow,lg,side,extra=''){
    <div class="bt-pinfo"><strong title="${name}">${name}</strong><span class="bt-pmeta">${ico('swords',11)} ${formatCompact(pow)}${lg?` · <span style="color:${lg.color}">${lg.name}</span>`:''}</span></div>
    ${extra}
  </div>`
+}
+
+function completeTowerFloor(td){
+  const marks=td.floor>state.tower.maxFloor?kitReward('tower',td.floor):0
+  state.tower.maxFloor = Math.max(state.tower.maxFloor, td.floor);
+  state.tower.floor = td.floor + 1;const lootArm=armDrop(td.floor);
+  if(td.route&&state.tower.coast.trail.every(l=>l===2))state.tower.crimsonCrest=true
+  delete state.tower.coast
+  ascentWon(td)
+  state.coins += td.rewardCoins;
+  addXP(td.rewardXp);
+  if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
+  if (td.rewardItem) state.items[td.rewardItem] = (state.items[td.rewardItem] || 0) + 1;
+  return {marks,lootArm}
 }

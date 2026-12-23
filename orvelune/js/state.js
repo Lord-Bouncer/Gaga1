@@ -38,7 +38,8 @@
     // 4. СОСТОЯНИЕ ИГРЫ (С МИГРАЦИЕЙ СТАРОГО ПРОГРЕССА)
     // =========================================================================
     const account = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 'guest';
-    const STORAGE_KEY = 'orvelune_v1_'+account;
+    const coastPreview = false
+    const STORAGE_KEY = (coastPreview?'orvelune_coast_preview_':'orvelune_v1_')+account;
     const PREV_STORAGE_KEY = 'waifu_gacha_tma_v13_part2';
 
     function defaultState() {
@@ -125,11 +126,12 @@ function powerLookup(){
     function loadState() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
-        if(!raw && !localStorage.getItem('orvelune_migrated')){
+        if(!coastPreview && !raw && !localStorage.getItem('orvelune_migrated')){
           raw=localStorage.getItem(PREV_STORAGE_KEY)||localStorage.getItem('waifu_gacha_tma_v12_part1');
           if(raw){JSON.parse(raw);localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem('orvelune_migrated',String(account))}
         }
         lastProfile=raw
+
         if (!raw) return defaultState();
         const p = JSON.parse(raw), b = defaultState();
         const removed=retireCards(p)
