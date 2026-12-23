@@ -1,7 +1,8 @@
     // =========================================================================
     // 2. РАНГИ, ПАКИ, РУЛЕТКА, УРОВНИ (100 ТИТУЛОВ) И БАЗА КАРТ
     // =========================================================================
-    const RANK_KEYS = ['F', 'E', 'D', 'C', 'A', 'S', 'SS', 'SSS', 'UR'];
+    const STANDARD_RANKS = ['F', 'E', 'D', 'C', 'A', 'S', 'SS', 'SSS', 'UR'];
+    const RANK_KEYS = [...STANDARD_RANKS,'SP'];
     const RANKS = {
       F:   { order: 1, color: '#94a3b8', palette: ['#94a3b8', '#bae6fd', '#ffffff'], maxLvl: 10,  basePower: 100,    maxPower: 220,     incomeHr: 12,    maxIncomeHr: 24,    value: 100,    animTier: 'low'  },
       E:   { order: 2, color: '#34d399', palette: ['#10b981', '#6ee7b7', '#fcd34d'], maxLvl: 15,  basePower: 260,    maxPower: 600,     incomeHr: 30,    maxIncomeHr: 60,    value: 300,    animTier: 'low'  },
@@ -14,6 +15,7 @@
       UR:  { order: 9, color: '#22d3ee', palette: ['#22d3ee', '#fde047', '#f472b6', '#ffffff'], maxLvl: 100, basePower: 250000, maxPower: 750000, incomeHr: 15000, maxIncomeHr: 30000, value: 600000, animTier: 'ur' }
     };
 
+    RANKS.SP = {...RANKS.UR, order:10, color:'#a6bcff', palette:['#5475ff','#e1baff','#ffd082','#ffffff']};
     const PACKS = [
       { id: 'F',   series: 'BASE TIER',    name: 'Пак F',   price: 150,    xp: 12,   oddsLabel: 'F 70% • E 22% • D 7% • C 1%',            weights: { F:70, E:22, D:7, C:1 } },
       { id: 'E',   series: 'COMMON TIER',  name: 'Пак E',   price: 450,    xp: 28,   oddsLabel: 'F 22% • E 52% • D 20% • C 5% • A 1%',    weights: { F:22, E:52, D:20, C:5, A:1 } },
@@ -23,7 +25,8 @@
       { id: 'S',   series: 'LEGEND TIER',  name: 'Пак S',   price: 35000,  xp: 750,  oddsLabel: 'A 26% • S 48% • SS 19% • SSS 6% • UR 1%',weights: { A:26, S:48, SS:19, SSS:6, UR:1 } },
       { id: 'SS',  series: 'MYTHIC TIER',  name: 'Пак SS',  price: 100000, xp: 1600, oddsLabel: 'S 28% • SS 48% • SSS 20% • UR 4%',       weights: { S:28, SS:48, SSS:20, UR:4 } },
       { id: 'SSS', series: 'APEX TIER',    name: 'Пак SSS', price: 280000, xp: 3500, oddsLabel: 'SS 32% • SSS 52% • UR 16%',              weights: { SS:32, SSS:52, UR:16 } },
-      { id: 'UR',  series: 'DIVINE TIER',  name: 'Пак UR',  price: 750000, xp: 8500, oddsLabel: 'SSS 35% • UR 65%',                       weights: { SSS:35, UR:65 } }
+      { id: 'UR',  series: 'DIVINE TIER',  name: 'Пак UR',  price: 750000, xp: 8500, oddsLabel: 'SSS 35% • UR 65%',                       weights: { SSS:35, UR:65 } },
+      {id:'SP',series:'SP',name:'Разлом миров',shards:100,xp:3500,weights:{SS:50,SSS:35,UR:10,SP:5}}
     ];
 
     // 10 боевых локаций (меняются каждые 10 этажей Башни и по лигам Арены)

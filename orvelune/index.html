@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=8d71f38c2541">
+<link rel="stylesheet" href="css/game.min.css?v=7683015964f8">
 <style>
 /* Keep the helm and the extended hand above the income panel on short phones. */
 @media (max-height: 740px) and (min-aspect-ratio: 1/2) {
@@ -87,6 +87,7 @@
       <div class="pack-dock">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;">
           <span id="dockTitleRow" style="display:inline-flex;align-items:center;gap:6px;">Твои паки</span>
+          <button id="riftShortcut" onclick="selectPack('SP')" aria-label="Выбрать пак Разлом миров">✦ SP</button>
           <span style="color:var(--text-dim);font-size:11px;" id="totalPacksOwnedLabel">Всего: 5</span>
         </div>
         <div class="pack-track"><button aria-label="Предыдущие паки" onclick="moveStrip(-1)">‹</button><div class="pack-strip" id="packStrip"></div><button aria-label="Следующие паки" onclick="moveStrip(1)">›</button></div>
@@ -152,8 +153,9 @@
   <div class="modal-backdrop" id="prepModal" onclick="if(event.target.id==='prepModal') hideModal('prepModal')"><div class="modal-card" style="max-width:410px;" id="prepModalContent"></div></div>
   <div class="modal-backdrop" id="battleModal"><div class="battle-modal-card" id="battleModalContent"></div></div>
 
-<script defer src="js/game.min.js?v=151741e4267a"></script>
+<script defer src="js/game.min.js?v=2aa7964ee50b"></script>
 
+<dialog id="riftBox" aria-labelledby="riftTitle"></dialog>
 <dialog id="soulBox" aria-labelledby="soulTitle" oncancel="event.preventDefault();backSoul()"></dialog>
 
 <dialog id="gameQuestion" aria-labelledby="questionTitle" aria-describedby="questionMessage">

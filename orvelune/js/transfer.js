@@ -23,6 +23,7 @@ async function importGame(file){
   const clean=defaultState()
   copy(clean,p)
   Object.assign(clean,lobbyPreferences(p))
+  clean.rift=restoreRift(p.rift)
   clean.souls=restoreSouls(p.souls)
   if(p.settings?.music===undefined)clean.settings.music=clean.settings.uiSounds
   clean.settings.musicVolume=Math.min(90,clean.settings.musicVolume)

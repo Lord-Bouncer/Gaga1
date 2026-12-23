@@ -6,8 +6,8 @@
       const rewardXp = Math.round((25 + floor * 12) * (isBoss ? 2.5 : 1));
       let rewardPack = null, rewardItem = null;
       if (isBoss) {
-        const pIdx = Math.min(RANK_KEYS.length - 1, Math.floor((floor - 1) / 10));
-        rewardPack = RANK_KEYS[pIdx];
+        const pIdx = Math.min(STANDARD_RANKS.length - 1, Math.floor((floor - 1) / 10));
+        rewardPack = STANDARD_RANKS[pIdx];
         rewardItem = (floor % 20 === 0) ? 'revive' : (floor % 30 === 0 ? 'ult' : 'heal');
       } else if (floor % 5 === 0) {
         rewardItem = ['heal', 'shield', 'fury', 'ult'][floor % 4];

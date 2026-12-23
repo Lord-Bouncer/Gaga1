@@ -129,6 +129,7 @@
     function buySelectedPack(qty = 1) {
       if (isBusy) return;
       const pack = PACKS.find(p => p.id === state.selectedPackId);
+      if(pack.id==="SP")return riftDetails();
       const totalCost = pack.price * qty;
       if (state.coins < totalCost) { SoundFX.lose(); haptic('error'); showToast(`Нужно ${formatNum(totalCost)} монет`); return; }
       state.coins -= totalCost;
@@ -151,9 +152,7 @@
       state.packInventory[pack.id] -= toOpen;
       const drops = [];
       for (let i = 0; i < toOpen; i++) {
-        const rank = rollRank(pack.weights);
-        const pool = CARDS_DB.filter(c => c.rank === rank);
-        const card = pool[Math.floor(Math.random() * pool.length)];
+        const card = drawPackCard(pack);
         const isNew = !(state.owned[card.id] > 0);
         state.owned[card.id] = (state.owned[card.id] || 0) + 1;
         drops.push({ card, isNew });
@@ -188,7 +187,7 @@
       hype.style.display = 'none'; hype.className = 'opening-hype-tag';
       stage.className = 'reveal-card-stage'; stage.innerHTML = '';
 
-      if (tier === 'ur') { hype.textContent = 'Ранг UR'; hype.classList.add('ur-tag'); hype.style.display = 'inline-block'; }
+      if (tier === 'ur') { hype.textContent = 'Ранг '+drop.card.rank; hype.classList.add('ur-tag'); hype.style.display = 'inline-block'; }
       else if (tier === 'high' || tier === 'mid') { hype.textContent = `РАНГ ${drop.card.rank}`; hype.style.setProperty('--tag-color', rInfo.color); hype.style.display = 'inline-block'; }
 
       clone.innerHTML = `<div class="pack-foil charge-anim" style="--pack-glow:${pInfo.color};">${renderPackVisual(pack)}</div>`;
@@ -286,7 +285,9 @@
 
       document.getElementById('stageBox').style.setProperty('--stage-aura', `${ri.color}2b`);
       const pill = document.getElementById('stageRankPill');
-      pill.textContent = `РАНГ ${pack.id}`;
+      const special=pack.id==='SP',r=currentRift()
+      byId('stageBox').classList.toggle('rift',special)
+      pill.textContent = special?pack.name:`РАНГ ${pack.id}`;
       pill.style.setProperty('--pack-glow', ri.color);
       const [, ,metal,jewel]=editions[RANK_KEYS.indexOf(pack.id)]
       byId('stageBox').style.setProperty('--enamel',jewel)
@@ -299,7 +300,7 @@
       foil.innerHTML = renderPackVisual(pack);
 
       document.getElementById('stagePackName').textContent = `${pack.name} • ${pack.series}`;
-      const values=Object.entries(pack.weights).filter(([,n])=>n>0)
+      const values=Object.entries(special&&r.misses===riftLimit-1?{SP:100}:pack.weights).filter(([,n])=>n>0)
       const sum=values.reduce((n,[,w])=>n+w,0)
       byId('stagePackOdds').innerHTML=values.map(([rank,w])=>`<span><b style="--rank-light:${editions[RANK_KEYS.indexOf(rank)][2]}">${rank}</b> ${w*100/sum}%</span>`).join('')
       const openBtn = document.getElementById('stageOpenBtn');
@@ -307,8 +308,8 @@
       openBtn.textContent = qty > 0 ? 'Открыть ×1' : 'Нет в наличии';
       openBtn.classList.toggle('btn-primary',qty>0);
       const buyBtn = document.getElementById('stageBuyBtn');
-      buyBtn.disabled = state.coins < pack.price;
-      buyBtn.innerHTML = `Купить ${formatNum(pack.price)} ${ico('coin', 13, 'var(--gold)')}`;
+      buyBtn.disabled = !special && state.coins < pack.price;
+      if(!special)buyBtn.innerHTML = `Купить ${formatNum(pack.price)} ${ico('coin', 13, 'var(--gold)')}`;
       buyBtn.classList.toggle('btn-primary',!qty&&!buyBtn.disabled)
 
       document.getElementById('openX5Btn').disabled = qty < 5;
@@ -317,14 +318,19 @@
       all.disabled=!qty
       all.textContent=qty?'Все ('+formatCompact(qty)+')':'Все'
       all.setAttribute('aria-label','Открыть все паки '+pack.id+' · '+qty)
-      document.getElementById('buyX5Btn').disabled = state.coins < pack.price * 5;
+      document.getElementById('buyX5Btn').disabled = !special && state.coins < pack.price * 5;
 
+      if(special){
+        buyBtn.innerHTML='Как получить'
+        byId('stagePackOdds').innerHTML+=`<small>До гарантии SP · ${riftLimit-r.misses}</small>`
+      }
+      byId('riftShortcut').textContent='✦ SP · '+(state.packInventory.SP?'×'+state.packInventory.SP:r.shards+'/100')
       const total = RANK_KEYS.reduce((s, r) => s + (state.packInventory[r] || 0), 0);
       document.getElementById('totalPacksOwnedLabel').textContent = `Всего: ${total}`;
       document.getElementById('packStrip').innerHTML = PACKS.map(p => {
         const q = state.packInventory[p.id] || 0;
         const isSel = p.id === state.selectedPackId;
-        return `<button aria-pressed="${isSel}" aria-label="Пак ${p.id}, ${q} шт." class="mini-pack-item ${isSel ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')">${renderPackVisual(p)}<span class="mini-pack-letter" style="color:${RANKS[p.id].color};">${p.id}</span><span class="mini-pack-qty">${q} шт.</span><span class="mini-pack-sub">${isSel ? 'Выбрано' : formatCompact(p.price)}</span></button>`;
+        return `<button aria-pressed="${isSel}" aria-label="Пак ${p.id}, ${q} шт." class="mini-pack-item ${isSel ? 'selected' : ''} ${q === 0 ? 'empty' : ''}" onclick="selectPack('${p.id}')">${renderPackVisual(p)}<span class="mini-pack-letter" style="color:${RANKS[p.id].color};">${p.id}</span><span class="mini-pack-qty">${q} шт.</span><span class="mini-pack-sub">${isSel ? 'Выбрано' : p.id==='SP'?'Разлом':formatCompact(p.price)}</span></button>`;
       }).join('');
       const strip=byId('packStrip'),selected=strip.querySelector('.selected')
       if(selected){
@@ -333,7 +339,7 @@
           strip.scrollLeft+=left-strip.clientWidth/2+selected.offsetWidth/2
       }
       const mainPack=byId('stageBox').querySelector('.pack-3d-wrap')
-      mainPack.setAttribute('aria-label',qty?'Открыть '+pack.name:'Купить '+pack.name+' за '+formatNum(pack.price))
+      mainPack.setAttribute('aria-label',qty?'Открыть '+pack.name:special?'Условия получения SP':'Купить '+pack.name+' за '+formatNum(pack.price))
       mainPack.disabled=!qty && buyBtn.disabled
     }
     function selectPack(id) { if (isBusy) return; SoundFX.click(); state.selectedPackId = id; renderPacksView();saveState(); }

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 600">
+<defs>
+<linearGradient id="gold" x2=".35" y2="1" spreadMethod="reflect">
+<stop stop-color="#fff5c3"/><stop offset=".08" stop-color="#a44f1a"/><stop offset=".16" stop-color="#ffce78"/><stop offset=".24" stop-color="#fff9cd"/><stop offset=".37" stop-color="#b35825"/><stop offset=".5" stop-color="#ffcd83"/><stop offset=".72" stop-color="#fffee1"/><stop offset=".82" stop-color="#9f501d"/><stop offset="1" stop-color="#ffdb8d"/>
+</linearGradient>
+<linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#eaeaff"/><stop offset="1" stop-color="#726899"/></linearGradient>
+<linearGradient id="gem" x2=".9" y2="1"><stop stop-color="#89fcff"/><stop offset=".5" stop-color="#2528b9"/><stop offset=".75" stop-color="#386cff"/><stop offset="1" stop-color="#93faff"/></linearGradient>
+<g id="corner" stroke="url(#gold)" stroke-width="3">
+<path fill="#14113b" d="M5 89Q10 51 24 43Q38 32 41 23Q63 9 95 5H17Q5 6 5 19Z"/>
+<path fill="none" d="M9 115Q5 54 39 40Q22 38 47 24Q86 3 114 7M10 60Q6 35 32 38Q59 41 60 17"/>
+<path fill="url(#gem)" d="M12 12Q40 12 35 34Q13 42 12 12Z"/><path fill="#becaff" stroke="none" d="M14 14L30 21L23 24L33 33L17 24Z"/>
+</g>
+<g id="wing" stroke="#af6a34" stroke-width="1.7" fill="url(#silver)">
+<path d="M193 75Q156 73 123 61Q102 51 81 20Q108 39 132 34L158 58Z"/>
+<path d="M169 66Q123 76 85 43Q111 54 137 42Z"/>
+<path d="M175 69Q120 78 100 59Q134 64 144 54Z"/>
+<path d="M195 76Q160 71 129 78L157 62Z"/>
+</g>
+</defs>
+<rect x="6" y="6" width="388" height="588" rx="17" stroke="url(#gold)" stroke-width="12" fill="none"/>
+<rect x="7" y="7" width="386" height="586" rx="16" stroke="#2f1633" stroke-width="3" fill="none"/>
+<rect x="15" y="15" width="370" height="570" rx="12" stroke="url(#gold)" stroke-width="2" fill="none"/>
+<use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(400) scale(-1 1)"/>
+<use xlink:href="#corner" transform="translate(0 600) scale(1 -1)"/><use xlink:href="#corner" transform="translate(400 600) scale(-1)"/>
+<path d="M85 8H315Q283 13 259 48Q245 69 200 79Q155 69 141 48Q117 13 85 8Z" fill="#100f30" stroke="url(#gold)" stroke-width="3"/>
+<use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(400) scale(-1 1)"/>
+<path d="M200 63L208 76L200 91L192 76Z M200 576L209 587L200 598L191 587Z" stroke="url(#gold)" stroke-width="3" fill="url(#gem)"/>
+<g fill="url(#gold)" stroke="#ffedba" stroke-width="12">
+<g transform="translate(164.096 58) scale(.068)"><path d="M164 -518Q164 -479 184.0 -450.5Q204 -422 235.5 -399.0Q267 -376 302 -354Q340 -331 374.5 -305.0Q409 -279 431.5 -245.5Q454 -212 454 -164Q454 -112 427.0 -72.5Q400 -33 352.5 -10.5Q305 12 241 12Q214 12 184.5 7.0Q155 2 129.5 -7.0Q104 -16 88 -26Q84 -29 81.5 -33.0Q79 -37 78 -45L72 -196Q71 -201 76.5 -201.5Q82 -202 83 -198Q95 -168 111.5 -134.5Q128 -101 150.0 -73.0Q172 -45 200.5 -27.5Q229 -10 266 -10Q292 -10 315.0 -19.0Q338 -28 353.0 -50.5Q368 -73 368 -112Q368 -159 346.5 -192.5Q325 -226 292.0 -251.0Q259 -276 223 -298Q188 -321 156.0 -345.0Q124 -369 103.5 -400.5Q83 -432 83 -477Q83 -532 113.0 -567.0Q143 -602 189.5 -619.0Q236 -636 285 -636Q318 -636 352.0 -630.0Q386 -624 410 -613Q419 -610 422.0 -605.0Q425 -600 425 -594L427 -459Q427 -455 422.5 -454.0Q418 -453 416 -456Q411 -471 401.0 -497.5Q391 -524 373.0 -551.0Q355 -578 328.0 -597.0Q301 -616 262 -616Q232 -616 210.0 -604.0Q188 -592 176.0 -570.5Q164 -549 164 -518ZM715 -85Q715 -55 722.0 -39.5Q729 -24 751.5 -18.0Q774 -12 819 -12Q822 -12 822.0 -6.0Q822 0 819 0Q787 0 749.5 -1.0Q712 -2 668 -2Q633 -2 601.0 -1.0Q569 0 544 0Q541 0 541.0 -6.0Q541 -12 544 -12Q577 -12 593.0 -17.0Q609 -22 614.5 -37.0Q620 -52 620 -81V-544Q620 -573 614.5 -587.5Q609 -602 593.0 -607.5Q577 -613 544 -613Q541 -613 541.0 -619.0Q541 -625 544 -625Q569 -625 600.5 -623.5Q632 -622 667 -622Q691 -622 729.5 -625.0Q768 -628 804 -628Q865 -628 912.5 -611.5Q960 -595 988.0 -559.0Q1016 -523 1018 -464Q1019 -412 1000.0 -374.0Q981 -336 948.5 -311.5Q916 -287 877.0 -274.5Q838 -262 799 -262Q788 -262 775.5 -263.0Q763 -264 751 -267Q748 -268 749.0 -274.5Q750 -281 754 -280Q762 -278 772.0 -277.0Q782 -276 789 -276Q822 -276 850.0 -294.0Q878 -312 895.5 -349.0Q913 -386 913 -442Q913 -495 896.0 -532.0Q879 -569 848.5 -588.5Q818 -608 774 -608Q751 -608 738.0 -603.5Q725 -599 720.0 -585.0Q715 -571 715 -542Z"/></g></g></svg>

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/regalia.css"><link rel="stylesheet" href="css/hall.css"><link rel="stylesheet" href="css/sanctum.css"><link rel="stylesheet" href="css/eclipse.css"><link rel="stylesheet" href="css/forge.css"><link rel="stylesheet" href="css/souls.css"><link rel="stylesheet" href="css/gear.css">
 <link rel="stylesheet" href="css/vault.css">
 <link rel="stylesheet" href="css/ascent.css">
+<link rel="stylesheet" href="css/rift.css">
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
@@ -88,6 +89,7 @@
       <div class="pack-dock">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;">
           <span id="dockTitleRow" style="display:inline-flex;align-items:center;gap:6px;">Твои паки</span>
+          <button id="riftShortcut" onclick="selectPack('SP')" aria-label="Выбрать пак Разлом миров">✦ SP</button>
           <span style="color:var(--text-dim);font-size:11px;" id="totalPacksOwnedLabel">Всего: 5</span>
         </div>
         <div class="pack-track"><button aria-label="Предыдущие паки" onclick="moveStrip(-1)">‹</button><div class="pack-strip" id="packStrip"></div><button aria-label="Следующие паки" onclick="moveStrip(1)">›</button></div>
@@ -155,8 +157,10 @@
 <script src="js/icons.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/roster.js"></script>
+<dialog id="riftBox" aria-labelledby="riftTitle"></dialog>
 <dialog id="soulBox" aria-labelledby="soulTitle" oncancel="event.preventDefault();backSoul()"></dialog>
 <script src="js/souls.js"></script>
+<script src="js/rift.js"></script>
 <script src="js/state.js"></script>
 <script src="js/world.js"></script>
 <script src="js/collection.js"></script>
