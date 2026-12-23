@@ -45,7 +45,14 @@
 
 ## SP · Странники иных миров
 
-**Решение от 22.12.2026.** SP (Special) — постоянный отдельный ранг для персонажей из других миров в стилистике ORVELUNE. Прежнее рабочее обозначение EX заменено на SP, включая эмблему пака. Доступность персонажей не ограничена сроком баннера. В сборке sp-integration 37 карт, 45 обликов и 10 рангов. Леона (sp1, Тьма) и Тория (sp2, Природа) открываются сразу с мужскими обликами Леонарда и Торина. В коллекции по 7 карт Тьмы, Природы и Воды, по 8 Света и Огня. Рабочие титулы Тории и Торина — Хранительница страниц и Хранитель страниц. [Проверка интерфейса](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/README.md).
+**Решение от 22.12.2026.** SP (Special) — постоянный отдельный ранг для персонажей из других миров в стилистике ORVELUNE. Прежнее рабочее обозначение EX заменено на SP, включая эмблему пака. Доступность персонажей не ограничена сроком баннера. В коллекции 38 карт, 47 обликов и 10 рангов. Три SP-пары открываются сразу с обоими обликами. Леона и Леонард (sp1, Тьма), Тория и Торин (sp2, Природа), Дракейра и Дракейр (sp3, Вода). По 7 карт Тьмы и Природы, по 8 Воды, Света и Огня. Рабочие титулы Тории и Торина — Хранительница страниц и Хранитель страниц. [Проверка интерфейса](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/README.md).
+
+### Нефритовый дракон · sp3
+
+Владычица драконов и Владыка драконов занимают один слот. Смена облика сохраняет уровень, дубли, оружие и место в отряде. В «Разломе миров» действует общий приоритет недостающих SP. Если уже есть Леона и Тория, следующим выпавшим SP будет Дракейра.
+
+Исходники Дракейры — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-lobby.png). Дракейр — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-lobby.png). [Общая рубашка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/back.png). В игре используются art 39 и souls/sp3. У мужского портрета отдельное смещение в css/rift.css для компенсации наклона головы. [Проверка обоих обликов](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/dragon.jpg).
+
 
 ### Портреты SP и лобби · вторая редакция
 
@@ -801,7 +808,14 @@ A максимального уровня с сильным комплектом
 
 ## Интеграция SP
 
-В сборке sp-integration 37 карт, 45 обликов и 10 рангов. Леона (sp1, Тьма) и Тория (sp2, Природа) открываются сразу с мужскими обликами Леонарда и Торина. В коллекции по 7 карт Тьмы, Природы и Воды, по 8 Света и Огня. Рабочие титулы Тории и Торина — Хранительница страниц и Хранитель страниц. [Проверка интерфейса](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/README.md). Перед выпуском проверить в Telegram на телефоне. Сборка для публикации — node build.mjs без --test.
+В коллекции 38 карт, 47 обликов и 10 рангов. Три SP-пары открываются сразу с обоими обликами. Леона и Леонард (sp1, Тьма), Тория и Торин (sp2, Природа), Дракейра и Дракейр (sp3, Вода). По 7 карт Тьмы и Природы, по 8 Воды, Света и Огня. Рабочие титулы Тории и Торина — Хранительница страниц и Хранитель страниц. [Проверка интерфейса](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/README.md). Перед выпуском проверить в Telegram на телефоне. Сборка для публикации — node build.mjs без --test.
+
+### Нефритовый дракон · sp3
+
+Владычица драконов и Владыка драконов занимают один слот. Смена облика сохраняет уровень, дубли, оружие и место в отряде. В «Разломе миров» действует общий приоритет недостающих SP. Если уже есть Леона и Тория, следующим выпавшим SP будет Дракейра.
+
+Исходники Дракейры — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-lobby.png). Дракейр — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-lobby.png). [Общая рубашка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/back.png). В игре используются art 39 и souls/sp3. У мужского портрета отдельное смещение в css/rift.css для компенсации наклона головы. [Проверка обоих обликов](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/dragon.jpg).
+
 
 ## Карты и инвентарь · 22.12.2026
 

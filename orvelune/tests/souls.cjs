@@ -9,7 +9,7 @@ vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
 vm.runInContext(`(async()=>{
 gameQuestionBox=async()=>true
-assert.equal(CARDS_DB.length,37)
+assert.equal(CARDS_DB.length,38)
 assert.equal(heroBy('e4').art,28)
 assert.equal(heroBy('ss4').art,29)
 assert.equal(heroBy('f4').art,30)
@@ -18,7 +18,7 @@ assert.equal(heroBy('sss4').art,35)
 assert.equal(heroBy('ur4').art,36)
 const ids=[...soulForms.keys()]
 assert(heroScene({id:'s4',art:31,male:true}).includes('s4-home.webp'))
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Леона','Тория','Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Леона','Тория','Дракейра','Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
 assert.equal(soulButton(heroBy('f1')),'')
 state.settings.uiSounds=false;state.settings.packSounds=false
 for(const id of ids){state.owned[id]=3;state.cardLevels[id]=7}
@@ -43,7 +43,7 @@ for(const id of ids){
  }
 }
 console.log('forms, preview, lobby, repeated switching, balance OK')
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Леонард','Торин','Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Леонард','Торин','Дракейр','Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
 state.settings.heroAvatar=true
 assert(accountPortrait().includes(state.favorite+'-small'))
 assert(soulSearch(heroBy('a2')).includes('Мэйдзин'))
@@ -73,9 +73,9 @@ for(const [anim,count] of [[false,1],[true,1],[true,5],[false,5]]){
 await resetDemo();assert.equal(typeof applyCheat,expectedControls)
 console.log('animated and instant packs, duplicates, multi, release controls OK')
 assert.equal(RANK_KEYS.length,10)
-assert.equal(CARDS_DB.filter(c=>c.rank==='SP').length,2)
-assert.deepEqual(['dark','nature','water','light','fire'].map(el=>CARDS_DB.filter(c=>c.element===el).length),[7,7,7,8,8])
-for(const id of ['sp1','sp2']){
+assert.equal(CARDS_DB.filter(c=>c.rank==='SP').length,3)
+assert.deepEqual(['dark','nature','water','light','fire'].map(el=>CARDS_DB.filter(c=>c.element===el).length),[7,7,8,8,8])
+for(const id of ['sp1','sp2','sp3']){
  const c=heroBy(id)
  assert.equal(baseCardPower(c,100),750000)
  assert.equal(getCardIncomeHr(c,100),30000)
@@ -107,6 +107,8 @@ leaveSoul()
 openPacks(20)
 hideModal('multiModal')
 assert.equal(state.owned.sp2,1)
+state.rift.misses=19
+assert.equal(drawPackCard(PACKS.find(p=>p.id==='SP')).id,'sp3')
 assert.equal(state.packInventory.SP,0)
 assert.equal(state.rift.misses,0)
 leaveSoul()

@@ -9,10 +9,10 @@ with sync_playwright() as pw:
  p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
  p.goto(os.getenv('LOBBY_URL','http://127.0.0.1:8808/'))
  js=p.evaluate
- js("Object.assign(state.owned,{sp1:2,sp2:2});state.settings.uiSounds=false;state.level=10")
+ js("Object.assign(state.owned,{sp1:2,sp2:2,sp3:2});state.settings.uiSounds=false;state.level=10")
  for w,h in [(320,568),(360,800),(390,844),(430,932),(360,580),(375,667),(412,915),(360,870)]:
   p.set_viewport_size(dict(width=w,height=h))
-  for i,(id,m) in enumerate([('sp1','false'),('sp1','true'),('sp2','false'),('sp2','true')]):
+  for i,(id,m) in enumerate([('sp1','false'),('sp1','true'),('sp2','false'),('sp2','true'),('sp3','false'),('sp3','true')]):
    js("state.souls.forms['%s']={male:%s};applySouls();chooseHero('%s')"%(id,m,id))
    js("Promise.all(Array.from(document.querySelectorAll('#lobby img'),im=>im.decode()))")
    paths=js("[document.querySelector('#lobby .scene img').src,cardImage(favorite(),true),cardImage(favorite(),false)]")

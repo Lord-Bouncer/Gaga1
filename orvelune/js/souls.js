@@ -2,6 +2,7 @@
 const soulForms = new Map([
  ['sp1',{name:'Леонард',role:'Королевский охотник',race:'Странник иных миров',eye:22,focus:.5,lift:7}],
  ['sp2',{name:'Торин',role:'Хранитель страниц',race:'Странник иных миров',eye:27,focus:.5,lift:10}],
+ ['sp3',{name:'Дракейр',role:'Нефритовый дракон',race:'Владыка драконов',eye:23,focus:.5,lift:10}],
  ['f1', {name:'Фрей',role:'Капитан прилива',race:'Человек',eye:27,focus:.43,lift:5}],
  ['a2', {name:'Мэйдзин',role:'Настоятель храма',race:'Человек',eye:27,focus:.47,lift:1}],
  ['ur2',{name:'Никт',role:'Император бездны',race:'Дракон',eye:30,focus:.5,lift:8}],

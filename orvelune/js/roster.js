@@ -68,12 +68,16 @@ CARDS_DB.push({
 },{
  id:'sp2',art:38,name:'Тория',role:'Хранительница страниц',race:'Странница иных миров',lift:9,
  rank:'SP',element:'nature',title:'Хранительница страниц · Странница иных миров'
+},{
+ id:'sp3',art:39,name:'Дракейра',role:'Нефритовый дракон',race:'Владычица драконов',lift:10,
+ rank:'SP',element:'water',title:'Нефритовый дракон · Владычица драконов'
 })
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
 // Eye line in percent of the original images: card x/y, then lobby x/y.
 // Keep alternate forms independent from the collection ID.
 const faceAnchors={
+ 39:[50,24,49,21],sp3:[42,25,47,23],
  37:[55,22,52,26],38:[52,31,52,30],sp1:[52,25,54,27],sp2:[51,22,52,30],
  0:[50,24,38,28],1:[61,25,55,36],2:[57,27,50,21],3:[49,24,47,26],
  4:[63,17,56,22],5:[46,26,63,27],6:[42,26,36,28],7:[56,22,51,35],
