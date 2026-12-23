@@ -69,17 +69,74 @@ function coastMap(f,team){
  const buttons=coastLanes.map((name,l)=>'<button class="lane'+l+'" '+(coastValid(r,l)?'onclick="coastNext('+l+')"':'disabled')+'>'+name+'<small>×'+String(coastRates[l]).replace('.',',')+'</small></button>').join('')
  const pos=coastPoint(r,last,n-1)
  return '<div class="coastHead"><strong>'+coastNames[f-1]+'</strong><small>'+(coastPreview?'Пробный отряд':'Башня Бездны')+' · '+f+' / 10</small></div><button class="ascInfo" onclick="ascentInfo()" aria-label="Правила">?</button>'+
- '<div class="coastScroll"><div class="abyssSummit '+(f===10?'regent':'')+'" style="background-image:url('+gateArt+')"><b>'+(f===10?'♛ &nbsp; БОСС &nbsp; · &nbsp; РЕГЕНТ БЕЗДНЫ':f===5?'ЭЛИТА · БЕЗМОЛВНАЯ':abyssMobs[abyssGuards[f-1][3]])+'</b></div><div class="coastLand" style="background-image:url(art/abyss/f'+f+'.webp)"><svg viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">'+roads+'</svg>'+
+ '<div class="coastScroll"><div class="abyssSummit '+(f===10?'regent':'')+'" style="background-image:url(art/abyss/f'+f+'.webp)"><img alt="" src="'+gateArt+'"><b>'+(f===10?'♛ &nbsp; БОСС &nbsp; · &nbsp; РЕГЕНТ БЕЗДНЫ':f===5?'ЭЛИТА · БЕЗМОЛВНАЯ':abyssMobs[abyssGuards[f-1][3]])+'</b></div><div class="coastLand" data-floor="'+f+'" data-step="'+n+'" style="background-image:url(art/abyss/f'+f+'.webp)"><svg viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">'+roads+'</svg>'+
  '<div class="coastMist" style="height:'+Math.max(0,(pos[1]-52)/2.4)+'%"></div>'+nodes+
  '<button aria-label="Отряд" onclick="ascentSquad()" class="coastHero '+(state.tower.crimsonCrest?'crimson':'')+'" style="'+xy(pos)+'">'+player+'</button></div></div>'+
  '<div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ '+r.hp+'%</button><button onclick="coastFocus()">Шаг '+n+'/9</button><button onclick="coastStats()">Усиления ◆</button></div>'+
  (n===9?'<button class="coastExit" onclick="coastNext('+last+')">'+(f===10?'В бой с Регентом':f===5?'Безмолвная':'На этаж '+(f+1))+'</button>':buttons)+'</div>'
 }
-function coastFocus(){
- const hero=document.querySelector('.coastHero')
- if(!hero)return
- const land=hero.parentElement,scroll=land.parentElement
- scroll.scrollTop=state.tower.coast.trail.length===9?0:land.offsetTop+hero.offsetTop-scroll.clientHeight*.78
+function coastTarget(land,y,n){
+ const scroll=land.parentElement
+ return n===9?0:Math.max(0,Math.min(scroll.scrollHeight-scroll.clientHeight,
+  land.offsetTop+land.clientHeight*y/240-scroll.clientHeight*.78))
+}
+function coastStill(canvas){
+ return canvas.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+function coastFocus(initial=false){
+ const land=document.querySelector('.coastLand')
+ if(!land)return
+ const r=coastRun(),n=r.trail.length
+ land.parentElement.scrollTo({top:coastTarget(land,coastPoint(r,coastLast(r),n-1)[1],n),
+  behavior:initial||coastStill(land.closest('.ascCanvas'))?'instant':'smooth'})
+}
+// Keep the scrolling surface and hero alive across hub renders, including battle returns.
+function coastRefresh(box,f,still){
+ const land=box.querySelector('.coastLand'),r=coastRun(),n=r.trail.length
+ if(!land||+land.dataset.floor!==f)return false
+ const old=+land.dataset.step,scroll=land.parentElement,canvas=scroll.parentElement
+ if(n!==old&&n!==old+1)return false
+ canvas.classList.toggle('still',still)
+ const next=document.createElement('template')
+ next.innerHTML=coastMap(f,getTopSquad())
+ const find=sel=>next.content.querySelector(sel)
+ const nodes=next.content.querySelectorAll('.coastNode')
+ land.querySelectorAll('.coastNode').forEach((node,i)=>{
+  if(!node.isEqualNode(nodes[i]))node.replaceWith(nodes[i])
+ })
+ canvas.querySelector('.coastDock').replaceWith(find('.coastDock'))
+ land.querySelector('.coastMist').style.height=find('.coastMist').style.height
+ const hero=land.querySelector('.coastHero'),dest=find('.coastHero')
+ if(hero.innerHTML!==dest.innerHTML)hero.innerHTML=dest.innerHTML
+ hero.className=dest.className
+ if(old===n)return true
+ land.dataset.step=n
+ const lane=coastLast(r),[x,y]=coastPoint(r,lane,n-2),[a,b]=coastPoint(r,lane,n-1)
+ const start=coastPoint(r,r.trail[n-2]??lane,n-2),mid=(y+b)/2
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+ path.setAttribute('d',`M${start} L${x} ${y} C${x} ${mid} ${a} ${mid} ${a} ${b}`)
+ const length=path.getTotalLength(),from=scroll.scrollTop,to=coastTarget(land,b,n)
+ const duration=coastStill(canvas)?0:Math.min(900,440+length*4+Math.abs(to-from)*.42)
+ const scaleX=land.clientWidth/100,scaleY=land.clientHeight/240
+ canvas.inert=true
+ let begin
+ function frame(time){
+  if(!hero.isConnected)return
+  begin??=time
+  const t=duration?Math.min(1,(time-begin)/duration):1,u=t*t*(3-2*t)
+  if(t===1){
+   hero.style.cssText=dest.style.cssText
+   scroll.scrollTop=to
+   canvas.inert=false
+   return
+  }
+  const point=path.getPointAtLength(length*u)
+  hero.style.transform=`translate3d(${(point.x-start[0])*scaleX}px,${(point.y-start[1])*scaleY}px,0)`
+  scroll.scrollTop=from+(to-from)*u
+  requestAnimationFrame(frame)
+ }
+ frame(performance.now())
+ return true
 }
 function coastStats(){
  const r=coastRun()
@@ -141,7 +198,7 @@ function coastWin(td,team){
 function coastChoice(kind,title,detail,options){
  const dlg=document.createElement('dialog')
  dlg.className='ascSquad coastDialog'+(kind===9?' regentDialog':'')
- dlg.innerHTML='<img alt="" src="'+(kind===9?abyssArt(6):kind===1?abyssArt(abyssGuards[state.tower.floor-1][3]):'art/abyss/e'+kind+'.webp')+'"><strong>'+title+'</strong><p>'+detail+'</p><form method="dialog">'+options.map((v,i)=>'<button value="'+i+'">'+v+'</button>').join('')+'<button value="">Назад</button></form>'
+ dlg.innerHTML='<div class="coastBanner" style="background-image:url(art/abyss/f'+state.tower.floor+'.webp)"><img alt="" src="'+(kind===9?abyssArt(6):kind===1?abyssArt(abyssGuards[state.tower.floor-1][3]):'art/abyss/e'+kind+'.webp')+'"></div><strong>'+title+'</strong><p>'+detail+'</p><form method="dialog">'+options.map((v,i)=>'<button value="'+i+'">'+v+'</button>').join('')+'<button value="">Назад</button></form>'
  document.body.append(dlg)
  return new Promise(resolve=>{
   dlg.onclose=()=>{dlg.remove();resolve(dlg.returnValue)}
@@ -175,13 +232,6 @@ async function coastVisit(btn,l,k){
  if(kind===4&&a<2&&state.coins<price)return showToast('Не хватает монет')
  if(kind===6&&!a&&r.hp<=20)return showToast('Нужно больше 20% здоровья')
  if(combat)return openBattlePrep('tower',r.floor,td)
- const map=btn.closest('.coastLand'),hero=map.querySelector('.coastHero')
- map.parentElement.parentElement.inert=true
- if(hero.animate&&!btn.closest('.still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  await hero.animate([{transform:'translate(0,0)'},{transform:'translate('+(btn.offsetLeft-hero.offsetLeft)+'px,'+(btn.offsetTop-hero.offsetTop)+'px)'}],{duration:380,easing:'ease-in-out'}).finished.catch(()=>{})
- }
- map.parentElement.parentElement.inert=false
- if(!active())return
  const before=JSON.stringify(state)
  if(kind===10){
   const {marks,lootArm}=completeTowerFloor(td)

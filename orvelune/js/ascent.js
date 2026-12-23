@@ -138,19 +138,23 @@ function ascentSquad(){
  document.body.append(dlg);paint();dlg.showModal()
 }
 // Source rectangles in the approved 1536 × 1024 sheet.
-function ascArt(x,y,w,h){
- return `background-image:url(art/ascent/atlas.webp);background-size:${153600/w}% ${102400/h}%;background-position:${100*x/(1536-w)}% ${100*y/(1024-h)}%;aspect-ratio:${w}/${h}`
-}
 function ascSparks(){
  return Array.from({length:14},(_,i)=>`<i class="ascSpark" style="left:${(i*37+12)%97}%;top:${20+(i*19)%72}%;animation-delay:-${i*.64}s"></i>`).join('')
 }
-function ascGifts(){
+function ascGiftDetail(){
  const g=gifts[ascentChoice]
- return `<div class="ascTemple" style="${ascArt(1030,0,504,330)}"></div>
- <div class="ascDeck">${[[1045,352,147,270],[1207,352,150,270],[1368,352,149,270]].map((r,i)=>`<button style="${ascArt(...r)}" aria-label="${gifts[i+1][0]}" aria-pressed="${ascentChoice===i+1}" onclick="ascentChoice=${i+1};ascentGo('gift')"></button>`).join('')}</div>
- <div class="ascEffect" aria-live="polite"><strong>${g[1]}</strong>${g[2]}<br>До конца главы</div>
- <div class="ascAltar" style="${ascArt(1030,793,504,229)}"></div>
- <button class="ascAccept" aria-label="Принять дар" style="${ascArt(1109,877,347,80)}" onclick="ascentAccept()"></button>`
+ return `<strong>${g[1]}</strong>${g[2]}<br>До конца главы`
+}
+function ascPickGift(i){
+ ascentChoice=i
+ document.querySelectorAll('.ascDeck button').forEach((btn,j)=>btn.setAttribute('aria-pressed',j+1===i))
+ document.querySelector('.ascEffect').innerHTML=ascGiftDetail()
+}
+function ascGifts(){
+ return `<div class="ascTemple"><strong>Благословение</strong>Выберите один дар</div>
+ <div class="ascDeck">${gifts.slice(1).map(([name],i)=>`<button aria-pressed="${ascentChoice===i+1}" onclick="ascPickGift(${i+1})"><img alt="" src="art/blessing/g${i+1}.webp">${name}</button>`).join('')}</div>
+ <div class="ascEffect" aria-live="polite">${ascGiftDetail()}</div>
+ <button class="ascAccept" onclick="ascentAccept()">Принять дар</button>`
 }
 // Measurements in percent of each vertical painting: gate, left and right ledges, height of the fork, magic seal.
 const spireRoads=[
@@ -203,6 +207,7 @@ function renderTowerSub(box){
  const f=state.tower.floor,n=(f-1)%10+1,i=getTowerFloorData(f).biomeIdx
  if(ascentPage!=='home')ascentPage=n>1&&!ascentGift()?'gift':'map'
  const home=ascentPage==='home',still=state.settings.calm||state.settings.light
+ if(ascentPage==='map'&&f<=10&&coastRefresh(box,f,still))return
  // Warm just the next scene. Never download the other nine regions on entry.
  if(typeof Image!=='undefined'&&!globalThis.navigator?.connection?.saveData){
   const next=new Image()
@@ -218,7 +223,7 @@ function renderTowerSub(box){
  ${still?'':ascSparks()}
  <button class="ascBack" aria-label="Назад" onclick="ascentBack()">‹</button>
  </div></section>`
- if(f<=10&&ascentPage==="map")coastFocus()
+ if(f<=10&&ascentPage==="map")coastFocus(true)
 }
 
 // Tower-specific presentation. Keep the arena's timers, turn logic, slots and overlays.
