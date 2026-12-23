@@ -19,7 +19,7 @@ with sync_playwright() as pw:
    assert len(set(paths))==3
    rect=p.locator('#lobby .scene img').bounding_box()
    assert abs(rect['x']+rect['width']/2-w/2)<1,(w,h,i,rect)
-   assert 'spHome2' in paths[0]
+   assert 'spHome3' in paths[0]
    assert js("""()=>{const el=document.querySelector('#lobby .scene img'),s=getComputedStyle(el),a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return s.maskImage==='none'&&s.filter==='none'&&s.objectFit==='cover'&&getComputedStyle(el.parentElement,'::after').content==='none'&&a.width===b.width&&a.height===b.height}""")
    if i==1:
     imageHeight=max(rect['height'],rect['width']*1.5)

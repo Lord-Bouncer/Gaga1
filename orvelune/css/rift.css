@@ -1,7 +1,7 @@
 body .fcard.collectible.r-SP .print{mask:none;border-radius:5% / 3.34%}
 html body .fcard.collectible.r-SP .print img.portrait{width:100%;left:0;top:var(--lift);height:91%;object-fit:cover;object-position:center top}
 html body .fcard.collectible.r-SP .print img.portrait[src*="art/souls/sp"]{width:114%;left:-7%}
-html body .fcard.collectible.r-SP .print img.portrait[src*="art/souls/sp3"]{left:0}
+html body .fcard.collectible.r-SP .print img.portrait[src*="art/souls/sp3"]{width:104%;left:0}
 body .wrapper.riftFoil{background:url(../art/rift.webp) center 38% / 117% 110% no-repeat;clip-path:polygon(0 0,100% 0,100% 6%,97% 12%,97% 88%,100% 94%,100% 100%,0 100%,0 94%,3% 88%,3% 12%,0 6%)}
 #stageBox.rift #stagePackOdds small{flex:1 0 100%;font-size:12px;color:#ffe0a6}
 #stageBox.rift .stage-header :is(#stageQtyPill,#stageRankPill){padding-inline:12px}
@@ -27,3 +27,4 @@ html body.tab-home #lobby .scene.soulHome.riftScene::after{content:none}
 #lobby .scene.riftScene:before{content:"";position:absolute;inset:0;background:url(../art/royal/arc.svg) center top / 100% 18% no-repeat;opacity:.72}
 /* Preserve Leona's outstretched fingers on extra-tall devices. */
 html body.tab-home #lobby .scene.soulHome.riftScene.sp1 img.survey{object-position:40% 20%}
+#lobby .scene.riftScene.sp3~.logo{width:min(54%,23dvh)}

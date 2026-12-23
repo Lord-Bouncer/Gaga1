@@ -51,6 +51,8 @@
 
 Владычица драконов и Владыка драконов занимают один слот. Смена облика сохраняет уровень, дубли, оружие и место в отряде. В «Разломе миров» действует общий приоритет недостающих SP. Если уже есть Леона и Тория, следующим выпавшим SP будет Дракейра.
 
+Вторая редакция. В лобби Дракейра касается воды у карпа, Дракейр тянет за шнур колокола. На портретах она подмигивает с раскрытым веером, он смотрит на дракончика на запястье. Не возвращать жест у губ, разворот через плечо и руку у воротника. Проверять лица, пальцы, рыбу и шнур на 320×568 и 360×870 с обоими состояниями плашки. [Сравнение в коллекции](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/dragon-grid.jpg).
+
 Исходники Дракейры — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-lobby.png). Дракейр — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-lobby.png). [Общая рубашка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/back.png). В игре используются art 39 и souls/sp3. У мужского портрета отдельное смещение в css/rift.css для компенсации наклона головы. [Проверка обоих обликов](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/dragon.jpg).
 
 
@@ -813,6 +815,8 @@ A максимального уровня с сильным комплектом
 ### Нефритовый дракон · sp3
 
 Владычица драконов и Владыка драконов занимают один слот. Смена облика сохраняет уровень, дубли, оружие и место в отряде. В «Разломе миров» действует общий приоритет недостающих SP. Если уже есть Леона и Тория, следующим выпавшим SP будет Дракейра.
+
+Вторая редакция. В лобби Дракейра касается воды у карпа, Дракейр тянет за шнур колокола. На портретах она подмигивает с раскрытым веером, он смотрит на дракончика на запястье. Не возвращать жест у губ, разворот через плечо и руку у воротника. Проверять лица, пальцы, рыбу и шнур на 320×568 и 360×870 с обоими состояниями плашки. [Сравнение в коллекции](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/dragon-grid.jpg).
 
 Исходники Дракейры — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/female-lobby.png). Дракейр — [портрет](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-card.png) и [лобби](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/male-lobby.png). [Общая рубашка](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/project/references/sp/dragon/back.png). В игре используются art 39 и souls/sp3. У мужского портрета отдельное смещение в css/rift.css для компенсации наклона головы. [Проверка обоих обликов](https://github.com/Lord-Bouncer/Gaga1/blob/main/docs/qa-sp/dragon.jpg).
 
