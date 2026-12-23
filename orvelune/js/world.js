@@ -16,6 +16,7 @@ const creatures=regions.map(([zone,...row],i)=>{
 })
 const BOSSES_DB=creatures.map(row=>row[4])
 function beastArt(m){
+ if(m.abyss!=null)return `<span class="creature abyssFoe" style="background-image:url(${abyssArt(m.abyss)})"></span>`
  const style=m.k===4?`background-image:url(art/spire/battle${m.zone}.webp);background-size:201% auto;background-position:left center`:
   spireMobArt(m)+';background-size:410% auto'
  return `<span class="creature" style="${style}"></span>`

@@ -1,13 +1,22 @@
 // Absolute floors 1–10 only. The saved trail is the single source of route progress.
-const coastNames=['Солнечная гавань','Сады прилива','Небесный акведук','Коралловая бухта','Цитадель шторма','Лунная лагуна','Террасы рассвета','Янтарные острова','Скалы маяков','Врата Таласса']
+const coastNames=['Колокола Бездны','Костница','Затонувшая часовня','Печь кающихся','Сад немых','Скрипторий пепла','Ледяной хор','Багровые зеркала','Звёздный провал','Трон Регента']
+const abyssMobs=['Звонарь','Гончая','Безмолвная','Латник','Свечник','Терновник','Регент Бездны']
+// Portrait indices for three sentries and one elite per floor. Only the last gate gets the Regent.
+const abyssGuards=[[4,1,3,0],[3,0,4,1],[4,5,0,3],[1,3,0,4],[5,4,1,2],[4,0,3,5],[0,3,5,4],[3,4,5,1],[3,1,0,5],[1,3,4,0]]
+function abyssEnemy(base,index){
+ return {...base,abyss:index,name:abyssMobs[index]}
+}
+function abyssArt(index){
+ return 'art/abyss/m'+index+'.webp'
+}
 const coastLanes=['Лёгкий','Средний','Хардкор'], coastRates=[1,1.5,2.2]
-const coastTitles=['Бой','Элитный отряд','Сокровищница','Привал','Торговец','Алтарь света','Алтарь крови','Тайное событие','Скрытый разлом','Таласс','Врата','Источник']
+const coastTitles=['Бой','Элитный отряд','Сокровищница','Привал','Торговец','Алтарь света','Алтарь крови','Тайное событие','Скрытый разлом','Регент Бездны','Врата','Источник']
 const coastSwitch=n=>n===0||n===3||n===6
 const coastLast=r=>r.trail[r.trail.length-1]??1
 const coastRate=r=>r.trail.reduce((s,l)=>s+coastRates[l],0)/Math.max(1,r.trail.length)
 const coastValid=(r,l)=>Number.isInteger(l)&&l>=0&&l<3&&(coastSwitch(r.trail.length)||coastLast(r)===l)
 function coastMod(f){
- return ['Попутный ветер · +10% атаки','Морской туман · +15% щита на первый бой','Солнечный прилив · +25% золота в сундуках'][(f-1)%3]
+ return ['Гнев отступника · +10% атаки','Покров теней · +15% щита на первый бой','Золото проклятых · +25% золота в сундуках'][(f-1)%3]
 }
 function coastRun(){
  const t=state.tower,r=t.coast
@@ -32,7 +41,7 @@ function coastKind(r,l,k){
 }
 function coastPoint(r,l,k){
  if(k<0)return [50,227]
- if(k===9)return [50,12]
+ if(k===9)return [50,10]
  return [20+30*l+(r.floor%3+5)*Math.sin(r.floor*1.6+k*2.15+l*.8),204-20.8*k+2*Math.cos(k+l+r.floor)]
 }
 function coastMap(f,team){
@@ -49,24 +58,28 @@ function coastMap(f,team){
    x=a;y=b
    if(k===9&&l!==last)continue
    const kind=coastKind(r,l,k),live=k===n&&coastValid(r,l),done=r.trail[k]===l
-   const label=k===9?(f===10?'Таласс':f===5?'Страж цитадели':'Этаж '+(f+1)):coastTitles[kind]
-   nodes+='<button style="'+xy(p)+'" class="coastNode lane'+l+(live?' live':'')+(done?' done':k<n?' past':'')+(k===9?' gate':'')+'" aria-label="'+label+' · '+coastLanes[l]+'" '+(live?'onclick="coastVisit(this,'+l+','+k+')"':'disabled')+'><img alt="" src="art/coast/i'+kind+'.webp">'+(k===9?'<b>'+label+'</b>':'')+'</button>'
+   const badge=kind===9?'art/abyss/e9.webp':kind===1?abyssArt(abyssGuards[f-1][3]):'art/coast/i'+kind+'.webp'
+   const label=k===9?(f===10?'Регент Бездны':f===5?'Безмолвная':'Этаж '+(f+1)):coastTitles[kind]
+   nodes+='<button style="'+xy(p)+'" class="coastNode lane'+l+(live?' live':'')+(done?' done':k<n?' past':'')+(k===9?' gate':'')+'" aria-label="'+label+' · '+coastLanes[l]+'" '+(live?'onclick="coastVisit(this,'+l+','+k+')"':'disabled')+'><img alt="" src="'+badge+'">'+(k===9?'<b>'+label+'</b>':'')+'</button>'
   }
   roads+=line(d,l)
  }
+ const gateArt=abyssArt(f===10?6:abyssGuards[f-1][3])
  const player=team[0]?'<img alt="" src="'+cardImage(team[0],false)+'">':'♛'
  const buttons=coastLanes.map((name,l)=>'<button class="lane'+l+'" '+(coastValid(r,l)?'onclick="coastNext('+l+')"':'disabled')+'>'+name+'<small>×'+String(coastRates[l]).replace('.',',')+'</small></button>').join('')
  const pos=coastPoint(r,last,n-1)
- return '<div class="coastHead"><strong>'+coastNames[f-1]+'</strong><small>'+(coastPreview?'Пробный отряд':'Лазурное побережье')+' · '+f+' / 10</small></div><button class="ascInfo" onclick="ascentInfo()" aria-label="Правила">?</button>'+
- '<div class="coastScroll"><div class="coastLand" style="background-image:url(art/coast/f'+f+'.webp)"><svg viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">'+roads+'</svg>'+
+ return '<div class="coastHead"><strong>'+coastNames[f-1]+'</strong><small>'+(coastPreview?'Пробный отряд':'Башня Бездны')+' · '+f+' / 10</small></div><button class="ascInfo" onclick="ascentInfo()" aria-label="Правила">?</button>'+
+ '<div class="coastScroll"><div class="abyssSummit '+(f===10?'regent':'')+'" style="background-image:url('+gateArt+')"><b>'+(f===10?'♛ &nbsp; БОСС &nbsp; · &nbsp; РЕГЕНТ БЕЗДНЫ':f===5?'ЭЛИТА · БЕЗМОЛВНАЯ':abyssMobs[abyssGuards[f-1][3]])+'</b></div><div class="coastLand" style="background-image:url(art/abyss/f'+f+'.webp)"><svg viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">'+roads+'</svg>'+
  '<div class="coastMist" style="height:'+Math.max(0,(pos[1]-52)/2.4)+'%"></div>'+nodes+
  '<button aria-label="Отряд" onclick="ascentSquad()" class="coastHero '+(state.tower.crimsonCrest?'crimson':'')+'" style="'+xy(pos)+'">'+player+'</button></div></div>'+
  '<div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ '+r.hp+'%</button><button onclick="coastFocus()">Шаг '+n+'/9</button><button onclick="coastStats()">Усиления ◆</button></div>'+
- (n===9?'<button class="coastExit" onclick="coastNext('+last+')">'+(f===10?'В бой с Талассом':f===5?'Страж цитадели':'На этаж '+(f+1))+'</button>':buttons)+'</div>'
+ (n===9?'<button class="coastExit" onclick="coastNext('+last+')">'+(f===10?'В бой с Регентом':f===5?'Безмолвная':'На этаж '+(f+1))+'</button>':buttons)+'</div>'
 }
 function coastFocus(){
  const hero=document.querySelector('.coastHero')
- if(hero)hero.parentElement.parentElement.scrollTop=hero.offsetTop-hero.parentElement.parentElement.clientHeight*.78
+ if(!hero)return
+ const land=hero.parentElement,scroll=land.parentElement
+ scroll.scrollTop=state.tower.coast.trail.length===9?0:land.offsetTop+hero.offsetTop-scroll.clientHeight*.78
 }
 function coastStats(){
  const r=coastRun()
@@ -84,7 +97,13 @@ function coastEncounter(r,l,k,kind){
   const m=creatures[0][3]
   Object.assign(td.squad[1],{mob:m,name:m.name,element:m.element})
  }
- for(const s of td.squad)s.power=Math.round(s.power*factor)
+ td.squad.forEach((s,j)=>{
+  s.power=Math.round(s.power*factor)
+  const slot=elite&&j===1?3:(j+k+r.floor)%3
+  const key=s.isBoss?'boss':'mob'
+  s[key]=abyssEnemy(s[key],s.isBoss?6:abyssGuards[r.floor-1][slot])
+  s.name=s[key].name
+ })
  td.totalPow=td.squad.reduce((v,s)=>v+s.power,0)
  td.route={l,k,kind,seed:r.seed}
  const rate=k===9?coastRate(r):coastRates[l]*(elite?.33:.22)
@@ -121,8 +140,8 @@ function coastWin(td,team){
 }
 function coastChoice(kind,title,detail,options){
  const dlg=document.createElement('dialog')
- dlg.className='ascSquad coastDialog'
- dlg.innerHTML='<img alt="" src="art/coast/e'+kind+'.webp"><strong>'+title+'</strong><p>'+detail+'</p><form method="dialog">'+options.map((v,i)=>'<button value="'+i+'">'+v+'</button>').join('')+'<button value="">Назад</button></form>'
+ dlg.className='ascSquad coastDialog'+(kind===9?' regentDialog':'')
+ dlg.innerHTML='<img alt="" src="'+(kind===9?abyssArt(6):kind===1?abyssArt(abyssGuards[state.tower.floor-1][3]):'art/abyss/e'+kind+'.webp')+'"><strong>'+title+'</strong><p>'+detail+'</p><form method="dialog">'+options.map((v,i)=>'<button value="'+i+'">'+v+'</button>').join('')+'<button value="">Назад</button></form>'
  document.body.append(dlg)
  return new Promise(resolve=>{
   dlg.onclose=()=>{dlg.remove();resolve(dlg.returnValue)}
@@ -150,7 +169,7 @@ async function coastVisit(btn,l,k){
   11:['Вода возвращает силы отряду.',['Лечение +50% и щит +10%']]
  }
  const [detail,options]=combat?['Сила врага '+td.totalPow+' · Здоровье отряда '+r.hp+'%<br>Победа даст '+td.rewardCoins+' монет и '+td.rewardXp+' XP.',['Подготовить отряд']]:events[kind]
- const answer=await coastChoice(kind,coastTitles[kind],detail,options)
+ const answer=await coastChoice(kind,kind===9?'Босс · Регент Бездны':kind===1?'Элита · '+abyssMobs[abyssGuards[r.floor-1][3]]:coastTitles[kind],detail,options)
  if(answer===''||!active())return
  const a=Number(answer)
  if(kind===4&&a<2&&state.coins<price)return showToast('Не хватает монет')
