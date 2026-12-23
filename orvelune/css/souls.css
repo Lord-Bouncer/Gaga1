@@ -152,3 +152,22 @@ html body.tab-home #lobby .scene.soulHome img.soulArt:is([alt="Рунар"],[alt
 #cardModalContent:has(.sample) .folio-head .dismiss{flex:none}
 #cardModalContent .lobbyTile .choice b{font-size:min(11.25cqw,13px);padding-inline:0}
 #gameQuestion .btn-primary{flex:1.26}
+
+/* A sliding nameplate with an independent, stationary favourite button. */
+#lobby .heroLine{justify-content:start;gap:0;container-type:inline-size}
+#lobby .heroLine button.heroPlate:first-child{max-width:calc(100% - 92px)}
+#lobby .heroLine .heroPlate+button{order:3;margin-left:auto}
+#lobby .heroLine button.plateTab{
+ order:2;min-width:44px;height:46px;flex:0 0 44px;justify-items:start;
+ background:none;border:0;border-radius:0;padding:0;box-shadow:none;
+}
+#lobby .plateTab svg{filter:drop-shadow(0 2px 3px #070d27aa)}
+#lobby .plateTab[aria-expanded=true] svg{transform:scaleX(-1)}
+#lobby .heroPlate[inert]{pointer-events:none}
+#lobby .heroPlate[inert],#lobby .heroPlate[inert]~.plateTab{translate:calc(-1 * var(--slide)) 0}
+#lobby .heroLine{--slide:calc(var(--nameWidth) + 4.347826cqw);--nameWidth:min(62vw,250px,calc(100cqw - 92px))}
+#lobby:has(.soulHome) .heroLine{--nameWidth:min(61vw,27dvh,250px,calc(100cqw - 92px))}
+#lobby .heroLine button.heroPlate:first-child#heroName{width:var(--nameWidth)}
+@media(prefers-reduced-motion:no-preference){
+ #lobby .heroLine :is(.heroPlate,.plateTab){transition:translate .28s ease-out}
+}

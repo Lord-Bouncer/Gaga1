@@ -13,7 +13,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.on('dialog',lambda d:(errors.append(d.message),d.dismiss()))
  p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
- p.goto('http://127.0.0.1:8808/')
+ p.goto(os.getenv('LOBBY_URL','http://127.0.0.1:8808/'))
  ev=p.evaluate
  ev("""()=>{state.settings.uiSounds=false;state.settings.music=false;
  for(const c of CARDS_DB)state.owned[c.id]=1
@@ -22,14 +22,28 @@ with sync_playwright() as pw:
   ev("document.fonts.ready")
   if not name[0].isdigit():p.wait_for_timeout(300)
   p.screenshot(path=out/(name+'.jpg'),quality=85)
+ ev("state.souls.forms.sp1={male:true};applySouls();chooseHero('sp1');saveState()")
+ tab=p.locator('.plateTab')
+ assert tab.get_attribute('aria-expanded')=='false'
+ tab.click()
+ p.reload()
+ assert tab.get_attribute('aria-expanded')=='true'
+ p.locator('.heroPlate').click()
+ ev("hideModal('cardModal')")
+ tab.click()
+ p.wait_for_timeout(350)
+ assert ev("document.querySelector('.heroPlate').getBoundingClientRect().right<1")
+ assert tab.bounding_box()['width']>=44
+ ev("state.souls.forms.sp1={male:false};applySouls();chooseHero('sp1')")
+ assert tab.get_attribute('aria-expanded')=='true'
  cases=ev("[...CARDS_DB.map(c=>[c.id,false]),...[...soulForms.keys()].map(id=>[id,true])]")
- assert len(cases)==41
+ assert len(cases)==45
  for w,h in [(360,580),(390,844),(430,932),(360,640)]:
   p.set_viewport_size(dict(width=w,height=h))
   for i,case in enumerate(cases):
    ok=ev("""async ([id,male])=>{
     if(soulForms.has(id))state.souls.forms[id]={male}
-    applySouls();state.roulette.lastSpinDate='';chooseHero(id)
+    applySouls();localStorage.setItem(plateKey(heroBy(id)), "open");state.roulette.lastSpinDate='';chooseHero(id)
     await Promise.all([...document.querySelectorAll('#lobby img')].map(img=>img.decode()))
     const rect=s=>document.querySelector(s).getBoundingClientRect()
     const plate=rect('.heroPlate img'),heart=rect('.heroPlate+button'),wheel=rect('#wheelShortcut')
@@ -43,14 +57,14 @@ with sync_playwright() as pw:
    }""",case)
    assert ok,(w,h,case)
    shot(f'{h}-{i:02}')
-  print('41 forms',w,h,flush=True)
+  print('45 forms',w,h,flush=True)
   ev("pickFavorite()")
   shot(f'picker-{h}')
   assert ev("Array.from(document.querySelectorAll('.choice b')).every(x=>x.scrollWidth<=x.clientWidth)")
   ev("hideModal('cardModal')")
  p.set_viewport_size(dict(width=360,height=580))
  ev("pickFavorite()")
- assert ev("lobbyChoices()[0].rank==='UR'")
+ assert ev("lobbyChoices()[0].rank==='SP'")
  for i in [2,3]:
   p.locator('.pinHero').nth(i).click()
  ids=ev("state.lobbyPins")
