@@ -63,10 +63,10 @@ CARDS_DB.push({
  rank:'UR',element:'water',title:'Повелительница приливов · Дух океана · 417 г.'
 })
 CARDS_DB.push({
- id:'sp1',art:37,name:'Леона',role:'Королевская охотница',race:'Странница иных миров',lift:10,
+ id:'sp1',art:37,name:'Леона',role:'Королевская охотница',race:'Странница иных миров',lift:7,
  rank:'SP',element:'dark',title:'Королевская охотница · Странница иных миров'
 },{
- id:'sp2',art:38,name:'Тория',role:'Хранительница страниц',race:'Странница иных миров',lift:8,
+ id:'sp2',art:38,name:'Тория',role:'Хранительница страниц',race:'Странница иных миров',lift:9,
  rank:'SP',element:'nature',title:'Хранительница страниц · Странница иных миров'
 })
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
@@ -74,7 +74,7 @@ const heroBy=id=>cardsById.get(id)
 // Eye line in percent of the original images: card x/y, then lobby x/y.
 // Keep alternate forms independent from the collection ID.
 const faceAnchors={
- 37:[53,20,52,25],38:[50,27,50,27],sp1:[52,31,54,22],sp2:[50,28,50,27],
+ 37:[55,22,52,25],38:[52,31,50,27],sp1:[52,25,54,22],sp2:[51,22,50,27],
  0:[50,24,38,28],1:[61,25,55,36],2:[57,27,50,21],3:[49,24,47,26],
  4:[63,17,56,22],5:[46,26,63,27],6:[42,26,36,28],7:[56,22,51,35],
  8:[46,21,70,24],9:[57,33,54,25],10:[41,28,53,24],11:[61,26,62,34],

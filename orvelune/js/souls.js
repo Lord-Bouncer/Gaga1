@@ -1,7 +1,7 @@
 // Alternate art belongs to the original collection ID. Preview copies never mutate it.
 const soulForms = new Map([
- ['sp1',{name:'Леонард',role:'Королевский охотник',race:'Странник иных миров',eye:22,focus:.5,lift:9}],
- ['sp2',{name:'Торин',role:'Хранитель страниц',race:'Странник иных миров',eye:27,focus:.5,lift:8}],
+ ['sp1',{name:'Леонард',role:'Королевский охотник',race:'Странник иных миров',eye:22,focus:.5,lift:7}],
+ ['sp2',{name:'Торин',role:'Хранитель страниц',race:'Странник иных миров',eye:27,focus:.5,lift:10}],
  ['f1', {name:'Фрей',role:'Капитан прилива',race:'Человек',eye:27,focus:.43,lift:5}],
  ['a2', {name:'Мэйдзин',role:'Настоятель храма',race:'Человек',eye:27,focus:.47,lift:1}],
  ['ur2',{name:'Никт',role:'Император бездны',race:'Дракон',eye:30,focus:.5,lift:8}],
@@ -33,8 +33,8 @@ function applySouls(){
  for(const id of soulForms.keys())Object.assign(heroBy(id),soulCard(id,!!state.souls.forms[id]?.male))
 }
 function cardImage(c,hq){
- if(c.male)return 'art/souls/'+c.id+(hq?'':'-small')+'.webp'+(c.id==='a2'?'?v=faces1':'')
- return 'art/dawn/'+(hq?'':'s')+c.art+'.webp'+([5,8,12,15,21,22,24,32,33].includes(c.art)?'?v=faces1':!hq&&[0,13,25].includes(c.art)?'?v=37':heroArtVersion(c.art))
+ if(c.male)return 'art/souls/'+c.id+(hq?'':'-small')+'.webp'+(c.rank==='SP'?'?v=sp2':c.id==='a2'?'?v=faces1':'')
+ return 'art/dawn/'+(hq?'':'s')+c.art+'.webp'+(c.rank==='SP'?'?v=sp2':[5,8,12,15,21,22,24,32,33].includes(c.art)?'?v=faces1':!hq&&[0,13,25].includes(c.art)?'?v=37':heroArtVersion(c.art))
 }
 const soulMirror='<img class="soulMirror" src="art/souls/mirror.webp" alt="">'
 function soulButton(c){

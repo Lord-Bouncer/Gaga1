@@ -63,15 +63,39 @@ function portraitPosition(card){
  const left=focus>.5?100-width:0
  return `--portrait-width:${width.toFixed(2)}%;--portrait-left:${left.toFixed(2)}%`
 }
+function plateKey(c){
+ return 'orvelune.lobby.plate.'+c.id+(c.male?'.male':'.base')
+}
+function plateOpen(c){
+ try{
+  const saved=localStorage.getItem(plateKey(c))
+  if(saved!==null)return saved==='open'
+ }catch{}
+ return !(c.id==='sp1'&&c.male)
+}
+function togglePlate(button){
+ const show=button.getAttribute('aria-expanded')!=='true'
+ button.setAttribute('aria-expanded',show)
+ button.setAttribute('aria-label',show?'Скрыть имя':'Показать имя')
+ byId('heroName').toggleAttribute('inert',!show)
+ try{localStorage.setItem(plateKey(favorite()),show?'open':'closed')}catch{}
+}
 function renderLobby(rate){
  const c=favorite()
+ const expanded=c&&plateOpen(c)
  byId('lobby').innerHTML=`<div class="scene${c?.rank==="SP"?" riftScene "+c.id:""}${c?.male||c?.art>=27?' soulHome':''}" style="${portraitPosition(c)}">
  ${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
  <div id="wheelShortcut" class="shortcuts" ${canSpinRoulette()?"":"hidden"} style="${(c?.male?['a2','ur1','sp2'].includes(c.id):[4,5,6,8,17,19,22,38].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge">!</em></button></div>
  <div class="lobby-bottom">
- ${c?`<div class="heroLine"><button class="heroPlate" aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg?v=nikt':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
+ ${c?`<div class="heroLine"><button class="heroPlate" id="heroName" ${expanded?'':'inert'} aria-label="${c.name} · ${ELEMENTS[c.element].name}" onclick="openCardModal('${c.id}')"><img src="${c.male?'art/souls/'+c.id+'.svg?v=nikt':'art/nameplates/'+c.art+'.svg?v=2'}" width="616" height="184" alt="${c.name}"></button><button onclick="pickFavorite()" aria-label="Сменить персонажа">${ico('heart',23)}</button>
+ <button class="plateTab" aria-controls="heroName" aria-expanded="${expanded}" aria-label="${expanded?'Скрыть имя':'Показать имя'}" onclick="togglePlate(this)">
+ <svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true">
+ <path fill="#101833" stroke="#efc47b" d="M1 1H19Q24 1 26 6L34 22 26 38Q24 43 19 43H1Z"/>
+ <path fill="none" stroke="#b48b55" d="M3 4H19Q22 4 24 8L31 22 24 36Q22 40 19 40H3"/>
+ <path fill="#ffe1a0" d="M10 4l3-3 3 3-3 3zm0 36 3-3 3 3-3 3z"/>
+ <path class="foldArrow" fill="#ffe6aa" d="M11 13l11 9-11 9 5-9z"/></svg></button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
  <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
  updateIncome(rate)
 }
