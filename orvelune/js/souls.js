@@ -32,6 +32,11 @@ function restoreSouls(src){
 function applySouls(){
  for(const id of soulForms.keys())Object.assign(heroBy(id),soulCard(id,!!state.souls.forms[id]?.male))
 }
+function lobbyImage(c){
+ const path=c.male?'souls/'+c.id+'-home':c.art===24?'queen':'portraits/'+c.art
+ const version=c.rank==='SP'?'?v=spHome2':c.male||c.art>=27?'':heroArtVersion(c.art)
+ return 'art/'+path+'.webp'+version
+}
 function cardImage(c,hq){
  if(c.male)return 'art/souls/'+c.id+(hq?'':'-small')+'.webp'+(c.rank==='SP'?'?v=sp2':c.id==='a2'?'?v=faces1':'')
  return 'art/dawn/'+(hq?'':'s')+c.art+'.webp'+(c.rank==='SP'?'?v=sp2':[5,8,12,15,21,22,24,32,33].includes(c.art)?'?v=faces1':!hq&&[0,13,25].includes(c.art)?'?v=37':heroArtVersion(c.art))
@@ -121,7 +126,7 @@ async function commitSoul(){
  status.textContent='Проверяем изображения…'
  try{
   const c=soulCard(id,male)
-  const paths=[cardImage(c,true),cardImage(c,false),...(male?['art/souls/'+id+'-home.webp','art/souls/'+id+'.svg?v=nikt','art/souls/'+id+'-title.svg?v=nikt']:['art/'+(c.art===24?'queen':'portraits/'+c.art)+'.webp'+(c.art>=27?'':heroArtVersion(c.art)),'art/nameplates/'+c.art+'.svg?v=2'])]
+  const paths=[cardImage(c,true),cardImage(c,false),lobbyImage(c),...(male?['art/souls/'+id+'.svg?v=nikt','art/souls/'+id+'-title.svg?v=nikt']:['art/nameplates/'+c.art+'.svg?v=2'])]
   await Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=src})))
  }catch{status.textContent='Не удалось загрузить облик. Попробуйте ещё раз.';return}
  finally{v.busy=false}
