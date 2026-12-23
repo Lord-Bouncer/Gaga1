@@ -38,7 +38,8 @@
     // 4. СОСТОЯНИЕ ИГРЫ (С МИГРАЦИЕЙ СТАРОГО ПРОГРЕССА)
     // =========================================================================
     const account = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 'guest';
-    const STORAGE_KEY = 'orvelune_v1_'+account;
+    const coastPreview = typeof location!=='undefined' && typeof document!=='undefined' && document.getElementById?.('btnTopCheat') && new URLSearchParams(location.search).get('coast')==='1'
+    const STORAGE_KEY = (coastPreview?'orvelune_coast_preview_':'orvelune_v1_')+account;
     const PREV_STORAGE_KEY = 'waifu_gacha_tma_v13_part2';
 
     function defaultState() {
@@ -125,11 +126,19 @@ function powerLookup(){
     function loadState() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
-        if(!raw && !localStorage.getItem('orvelune_migrated')){
+        if(!coastPreview && !raw && !localStorage.getItem('orvelune_migrated')){
           raw=localStorage.getItem(PREV_STORAGE_KEY)||localStorage.getItem('waifu_gacha_tma_v12_part1');
           if(raw){JSON.parse(raw);localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem('orvelune_migrated',String(account))}
         }
         lastProfile=raw
+        if (!raw && coastPreview) {
+          const demo=defaultState()
+          demo.activeTab='battle'
+          demo.battleTab='tower'
+          demo.squadOrder=['A','S','SS'].map(rank=>CARDS_DB.find(c=>c.rank===rank).id)
+          for(const id of demo.squadOrder)demo.owned[id]=1
+          return demo
+        }
         if (!raw) return defaultState();
         const p = JSON.parse(raw), b = defaultState();
         const removed=retireCards(p)

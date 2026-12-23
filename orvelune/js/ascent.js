@@ -1,5 +1,4 @@
-// Only the chapter's gift and unused spring survive a reload. The map is derived from the floor.
-let ascentPage='home', ascentChoice=2
+let ascentPage=typeof coastPreview!=='undefined'&&coastPreview?'map':'home', ascentChoice=2
 const gifts=[null,['Жатва','Кровавая жатва','Лечение на 8% нанесённого урона'],['Покров','Божественный покров','Щит на 18% здоровья в начале боя'],['Эхо','Эхо рассвета','+35% заряда ульты в начале боя']]
 const ascentSteps=[[],['fight'],['fight','chest'],['mystery'],['fight'],['fight','chest'],['spring'],['mystery'],['fight','chest'],['fight'],['boss']]
 const ascentLabels={fight:'В бой',chest:'Открыть сундук',mystery:'Событие',spring:'Источник',boss:'Хранитель'}
@@ -10,6 +9,7 @@ function ascentGift(){
 }
 function ascentStart(cfg,team){
  cfg.gift=ascentGift()
+ if(cfg.td.route)coastBegin(cfg,team)
  for(const f of team){
   if(cfg.gift===2)kitWard(f,f.maxHp*.18)
   if(cfg.gift===3)f.ult=Math.min(100,f.ult+35)
@@ -44,6 +44,7 @@ function ascentAccept(){
  if(ascentSave(t=>{t.gift=ascentChoice;t.giftChapter=Math.ceil(t.floor/10)}))ascentGo('map')
 }
 function ascentInfo(){
+ if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на сияющие точки. После 3-го и 6-го шагов можно сменить путь. Множители повышают монеты и опыт. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Таласс.','notice')
  const t=state.tower
  gameQuestionBox('Глава '+Math.ceil(t.floor/10)+' · Этаж '+t.floor+'\nВыбирай сияющие узлы. Мечи дают опыт и добычу за победу, сундук — только монеты. После первого боя выбери один дар до конца главы. На каждом десятом этаже тебя ждёт хранитель. Поражение не отнимает прогресс.','notice')
 }
@@ -158,6 +159,7 @@ const spireRoads=[
  [24,16,83,50,81],[25,16,84,49,81],[25,16,84,49,82],[25,17,83,50,81]
 ]
 function ascMap(f,n,i){
+ if(f<=10)return coastMap(f,getTopSquad())
  const end=f+10-n,boss=BOSSES_DB[i],team=getTopSquad()
  const [gate,l,r,y,seal]=spireRoads[i],paths=[],nodes=[]
  const gift=ascentGift(),spring=state.tower.spring===Math.ceil(f/10)
@@ -216,6 +218,7 @@ function renderTowerSub(box){
  ${still?'':ascSparks()}
  <button class="ascBack" aria-label="Назад" onclick="ascentBack()">‹</button>
  </div></section>`
+ if(f<=10&&ascentPage==="map")coastFocus()
 }
 
 // Tower-specific presentation. Keep the arena's timers, turn logic, slots and overlays.

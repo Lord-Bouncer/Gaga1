@@ -12,6 +12,7 @@ function source(file){
  if(process.argv.includes('--test'))return raw
  let s=raw
  switch(file){
+  case 'js/state.js': s=s.replace(/^    const coastPreview = .*$/m,'    const coastPreview = false').replace(/        if \(!raw && coastPreview\) \{[\s\S]*?return demo\n        }/,'');break
   case 'template.html': s=s.replace(/^.*id="(?:btnTopCheat|cheatModal)".*\n/gm,'');break
   case 'js/settings.js': s=s.replace(/    function openCheatModal\(\)[\s\S]*?(?=const comfortFields=)/,'');break
   case 'js/gearUi.js': s=s.replace(/function kitCheat\(\)[\s\S]*?(?=\/\/ Compare with)/,'');break
