@@ -13,16 +13,16 @@ body .wrapper.riftFoil{background:url(../art/rift.webp) center 38% / 117% 110% n
 #riftBox progress,#riftBox button{width:100%}
 .riftReward{display:block;color:#ffdd91;text-align:center}
 #lobby .riftScene~.logo{width:min(70%,34dvh);margin-top:.3dvh}
-#lobby .riftScene.sp2~.shortcuts{top:32%}
+#lobby .scene.riftScene~.shortcuts{top:13%}
+#lobby .scene.riftScene~.shortcuts .mini-orbit{width:clamp(46px,7.6dvh,64px)}
 #riftShortcut{color:#ffdfa3;background:#181b42;border:1px solid #d5af70;border-radius:20px;padding:4px 10px;font:600 12px var(--ledger)}
 #stageBox.rift #buyX5Btn{display:none}
-html body.tab-home #lobby .scene.soulHome.riftScene:is(.sp1,.sp2) img.illustration{
- --span:min(100cqw,65cqh);width:var(--span);height:auto;left:calc((100% - var(--span))/2);
- top:max(0px,calc((100cqh - 177.68cqw)*.48));
- mask-image:linear-gradient(90deg, transparent,black 6%,black 94%,transparent),linear-gradient(transparent,black 6%,black 95%,transparent);mask-composite:intersect
+/* Full-bleed SP paintings. Keep the sky above the hair clear of the wordmark. */
+html body.tab-home #lobby .scene.soulHome.riftScene img.illustration{
+ inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;
+ mask:none;filter:none
 }
-html body.tab-home #lobby .scene.soulHome.riftScene.sp2 img.illustration{top:max(4cqh,calc((100cqh - 177.68cqw)*.48))}
-/* Fit the wolf above the income bar on short displays. */
-#lobby .scene.riftScene{container-type:size;background:linear-gradient(#080e3680,#12153488),url(../art/cosmos.webp) center/cover}
-html body.tab-home #lobby .scene.soulHome.riftScene.sp1 img.soulArt{--span:min(100cqw,61cqh)}
+html body.tab-home #lobby .scene.soulHome.riftScene::after{content:none}
 #lobby .scene.riftScene:before{content:"";position:absolute;inset:0;background:url(../art/royal/arc.svg) center top / 100% 18% no-repeat;opacity:.72}
+/* Preserve Leona's outstretched fingers on extra-tall devices. */
+html body.tab-home #lobby .scene.soulHome.riftScene.sp1 img.survey{object-position:40% 20%}

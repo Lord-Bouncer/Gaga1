@@ -9,10 +9,9 @@ function chooseHero(id){
  switchTab('home')
 }
 function heroScene(c=favorite()){
- if(!c?.male&&c?.art>=27)return `<img class="illustration survey" src="art/portraits/${c.art}.webp" fetchpriority="high" alt="${c.name}">`
- if(c?.male)return `<img class="illustration soulArt" src="art/souls/${c.id}-home.webp" fetchpriority="high" alt="${c.name}">`
  if(!c)return '<img class="illustration" src="art/palace.webp" alt="Небесный дворец" fetchpriority="high">'
- return `<img class="illustration"  src="art/${c.art===24?'queen':'portraits/'+c.art}.webp${heroArtVersion(c.art)}" fetchpriority="high" alt="${c.name}">`
+ const style=c.male?' soulArt':c.art>=27?' survey':''
+ return `<img class="illustration${style}" src="${lobbyImage(c)}" fetchpriority="high" alt="${c.name}">`
 }
 function lobbyChoices(){
  const pinned=state.lobbyPins.filter(id=>state.owned[id]>0)
