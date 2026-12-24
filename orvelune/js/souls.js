@@ -38,7 +38,7 @@ function applySouls(){
 }
 function lobbyImage(c){
  const path=c.male?'souls/'+c.id+'-home':c.art===24?'queen':'portraits/'+c.art
- const version=c.male&&c.id==='sp4'?'?v=spHome3-q2':c.rank==='SP'?'?v=spHome3':c.male||c.art>=27?'':heroArtVersion(c.art)
+ const version=c.male&&c.id==='sp4'?'?v=spHome3-q3':c.rank==='SP'?'?v=spHome3':c.male||c.art>=27?'':heroArtVersion(c.art)
  return 'art/'+path+'.webp'+version
 }
 function cardImage(c,hq){

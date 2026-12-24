@@ -47,3 +47,11 @@ html body.tab-home #lobby .scene.soulHome.riftScene.sp1 img.survey{object-positi
 #inventoryGrid .collectible.r-SP .print img.portrait[src*="souls/sp4"]{
  mask-image:linear-gradient(#000 84%,transparent 94%)
 }
+/* Keep the gold wordmark legible against Quinn's lavender sky. */
+#lobby .scene.riftScene.sp4:has(img.soulArt){
+ background-color:#10122a
+}
+#lobby .scene.riftScene.sp4:has(img.soulArt)::before{
+ background:url(../art/royal/arc.svg) center top / 100% 18% no-repeat,
+ linear-gradient(#10133199,#14153666 10%,transparent 23%)
+}
