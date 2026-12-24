@@ -31,7 +31,6 @@
 .coastDock button:disabled{filter:saturate(.38);opacity:.62}
 .coastExit{grid-column:1/-1}
 .coastDialog{max-width:90vw;padding:0 0 14px;overflow:auto;max-height:88dvh}
-.coastDialog img{width:100%;height:min(27dvh,55vw);object-fit:cover;display:block;margin-bottom:12px}
 .coastDialog strong{font:700 22px var(--ledger)}
 .coastDialog p{margin:8px 18px 14px;line-height:1.4}
 .coastDialog form{display:grid;gap:7px;margin:0 16px}
@@ -53,13 +52,11 @@
 .coastNode.gate{width:17cqw}
 .coastNode.gate b{background:#140f17}
 .coastDialog{background:linear-gradient(#251722,#0b0b12)}
-.coastDialog img{object-position:center 42%}
 .regentDialog{border:2px solid #edbc68;box-shadow:0 0 40px #ac201d80;background:linear-gradient(#0b0709,#310c10)}
-.regentDialog img{height:min(45dvh,100vw);object-position:center 10%}
 .regentDialog strong{color:#ffdc91}
 .spireSky.abyssSky{background-size:cover,cover;background-position:center,50% 25%}
-.spirePortrait.foeArt span.abyssFoe,.creature.abyssFoe,#prepModalContent .bt-boss-card-art .creature.abyssFoe{background-size:cover!important;background-position:50% 26%!important}
-.spireBoss .guardianArt span.abyssFoe{width:100%;height:100%;top:0;background-size:cover;background-position:center 14%;mask-image:linear-gradient(black 72%,transparent)}
+.spirePortrait.foeArt span.abyssFoe,.creature.abyssFoe,#prepModalContent .bt-boss-card-art .creature.abyssFoe{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+.spireBoss .guardianArt span.abyssFoe{width:100%;height:66%;top:10%;background-size:contain;background-position:center;mask-image:none}
 .spireBoss .guardianArt:has(.abyssFoe) b{background:#320b0c;color:#ffdf91;box-shadow:0 0 20px #ab3a17}
 .spireStage:has(.abyssSky) header{background:linear-gradient(#08070bfd,#10080b9c 65%,transparent)}
 .spireStage:has(.abyssSky):has(.spireBoss) header strong{color:#ffce71;font-size:min(5.4cqw,3cqh);letter-spacing:.08em}
@@ -69,9 +66,20 @@
 #prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-art:after{background:linear-gradient(90deg,#100907,transparent 35%)}
 #prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-name{max-width:40%;white-space:normal;text-align:left;font-size:clamp(15px,4.6vw,20px)}
 #prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-crown{left:20px;top:10px}
-#prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-art .creature.abyssFoe{background-position:center 19%!important}
+#prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-art .creature.abyssFoe{background-position:center!important}
 .coastExit{letter-spacing:.02em}
 .coastDock:has(.coastExit) .coastExit{background:linear-gradient(#412135,#180a13);color:#ffe2a1}
 .coastLand .coastNode:disabled{cursor:default}
 .abyssSummit.regent+.coastLand .coastNode.gate{border:2px solid #efbc71;box-shadow:0 0 16px #f07d17}
 .abyssSummit.regent+.coastLand .coastNode.gate b{background:linear-gradient(#5b1917,#23090e);color:#fff1b7}
+.coastScroll{overflow-anchor:none}
+.coastBanner{height:min(38dvh,85vw);position:relative;background-size:cover;background-position:center;margin-bottom:12px;border-bottom:1px solid #967143}
+.regentDialog .coastBanner{height:min(45dvh,100vw)}
+.coastBanner:before,.abyssSummit:before{content:'';position:absolute;inset:0;background:linear-gradient(#09081055,#090810aa 80%,#090810)}
+.coastBanner img,.abyssSummit img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.abyssSummit img{height:79%}
+#bEnemyRow.spireRow:not(.spireBoss) .arena-card-box:has(.abyssFoe){width:100%;height:auto;aspect-ratio:3/5;max-height:calc(100% - 4cqh)}
+.spirePortrait.foeArt:has(.abyssFoe){background:#100d18;border-radius:10%}
+.spirePortrait.foeArt span.abyssFoe{height:81%;background-color:transparent}
+#prepModalContent .bt-prep-enemy-card .monster .creature.abyssFoe{height:calc(100% - 28px);top:0}
+@media(prefers-reduced-motion:no-preference){.ascCanvas:not(.still) .coastMist{transition:height .6s ease-in-out}}
