@@ -122,6 +122,7 @@ let currentArenaOpps = [];
     }
     const battlePositions = new Map();
     function renderBattleHub() {
+      Steel.sync()
       const tabsEl = document.getElementById('battleSubTabs');
       tabsEl.className = 'sub-tabs battle-gold-tabs';
       tabsEl.innerHTML = `

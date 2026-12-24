@@ -285,7 +285,7 @@ function runRound03(b, random = Math.random) {
   for (const a of all) {
     const block = Math.min(a.ward, a.loss)
     // Record actual losses before revival or post-hit healing for the arena recap.
-    if (b.eclipse) {
+    if (b.eclipse || b.cfg?.mode === 'tower') {
       a.blockedNow = block
       a.lostNow = Math.min(a.hp, a.loss - block)
     }

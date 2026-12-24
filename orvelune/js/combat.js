@@ -58,6 +58,7 @@
     function toggleBattlePause() {
       if (!battle || battle.finished) return;
       battlePaused = !battlePaused;
+      if(battlePaused)Steel.stop();Steel.volume()
       SoundFX.click();
       const ov = document.getElementById('bPauseOverlay');
       focusBattlePanel(ov,battlePaused);
@@ -69,10 +70,10 @@
     async function askSurrender(){
       if(!battle || battle.finished || battlePaused)return
       const current=battle
-      battlePaused=true
+      battlePaused=true;Steel.volume()
       const accepted=await gameQuestionBox('Сдаться и засчитать поражение?')
       if(current!==battle || current.finished)return
-      battlePaused=false
+      battlePaused=false;Steel.volume()
       if(accepted)surrenderBattle()
       else if(!current.waitingManual)scheduleNextTurn(450)
     }
@@ -320,6 +321,7 @@ function setBattleHpBar(slot, f) {
  const b=battle
  if(!b||b.finished||battlePaused)return
  const hits=runRound03(b,()=>b.rolls[b.cursor++]??.5)
+ Steel.round(b,hits)
  if(b.eclipse)return eclipseResolve(b,hits)
  const A=alive03(b.mySquad),B=alive03(b.enemySquad)
  for(const [team,key] of [[b.mySquad,'bMySlot_'],[b.enemySquad,'bEnSlot_']]){
@@ -333,7 +335,7 @@ function setBattleHpBar(slot, f) {
  b.actionText='Урон '+out+' · Входящий '+incoming
  if(b.cfg.td?.isBoss&&b.round%3===2)b.actionText='Далее · волна по всей группе'
  if(b.cfg.td?.isBoss&&b.round===3)b.actionText='Далее · щит босса'
- Steel.play(hits.some(h=>h.crit)?'crit':'hit')
+
  updateBattleUI()
  if(!A.length||!B.length||b.round>=12||b.cfg.previewRounds===b.round)return finishBattle()
  b.round++
@@ -402,7 +404,8 @@ function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
  })
  if(!ok){prizes.length=0;note='Состояние не сохранено. Перезагрузите игру.'}
  }
- Steel.play(win?'win':'lose')
+ Steel.sync()
+ if(!draw)Steel.play(win?'win':'lose',.24)
  let more=''
  if(b.eclipse&&b.trace?.length)more='<button class="path03" onclick="eclipseJournal()">По раундам</button>'
  else if(b.trace?.length)more='<button class="path03" onclick="roundReport03(battle.trace)">По раундам</button>'
@@ -471,7 +474,7 @@ function launchEliminationBattle(resume=false){
  battle={trace:[],cfg,mySquad,enemySquad,turn:'my',round:1,myActorCursor:0,enActorCursor:0,turnCount:0,selectedAllyIdx:0,waitingManual:false,elapsedSec:0,actionText:'Бой начался',actionSide:null,usedItems:{},enemyPots:{},rolls:cfg.rolls,cursor:0,buff:cfg.buff||0,finished:false}
  renderBattleModalShell()
  byId('battleModal').classList.add('open')
- startBattleClock();scheduleNextTurn(800)
+ Steel.sync();startBattleClock();scheduleNextTurn(800)
 }
 let suspendedFight=null
 document.addEventListener('visibilitychange',()=>{

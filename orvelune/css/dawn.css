@@ -101,3 +101,12 @@ html.calm body *,html.calm body *:before,html.calm body *:after{animation:none!i
 /* Keep the path in the same coordinate system as the image on tall screens. */
 .bt-tower .bt-map :is(.bt-map-art,.bt-map-path,.bt-nodes){width:clamp(100%,100cqh,122%);left:50%;top:0;transform:translateX(-50%);height:100%}
 #view-inventory #inventoryGrid{padding-bottom:0;margin-bottom:6px}
+
+#settingsModalContent .soundOptions {background:linear-gradient(135deg,#282341b0,#10142bd9);border-color:#b28c52}
+.soundOptions .soundGroup{border-top:1px solid #dfb26850}
+.soundOptions .soundSwitch{justify-content:space-between;cursor:pointer;min-height:41px;padding:0 3px}
+.soundOptions .soundLevel{display:grid;grid-template-columns:1.55fr 1fr auto;gap:6px;min-height:37px;font-size:clamp(11px,3vw,14px);color:#e2d9ed}
+.soundOptions .soundLevel input{width:100%;margin:0;touch-action:none}
+.soundOptions .soundLevel output{color:#ffe4ae;min-width:3.1em}
+.soundOptions:has([name=soundEnabled]:not(:checked)) .soundGroup{opacity:.68}
+.soundOptions input:focus-visible{outline:2px solid #ffdfa3;outline-offset:3px}

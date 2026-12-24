@@ -7,9 +7,7 @@
         <div style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;">${ico('gear', 18, 'var(--gold)')} Настройки игры</div>
         ${state.activeTab==='profile'?'':`<button class="btn profileLink" onclick="hideModal('settingsModal');openPassport()">${accountPortrait()} Мой профиль ›</button>`}
         <label class="avatarSelect"><span id="avatarSample">${accountPortrait()}</span>Аватар<select onchange="setAvatar(this.value)"><option value="telegram">Telegram</option><option value="hero" ${state.settings.heroAvatar?"selected":""}>Персонаж лобби</option></select></label>
-        <div class="setting-row"><div>Музыка<small style="display:block">Лунный вальс</small></div>
-        <input type="range" aria-label="Громкость музыки" min="0" max="90" value="${state.settings.musicVolume}" style="width:35%;accent-color:#e6bc7b" oninput="state.settings.musicVolume=+this.value;Steel.volume()" onchange="saveState()">
-        <label class="switch"><input type="checkbox" aria-label="Музыка" ${state.settings.music?'checked':''} onchange="toggleSetting('music',this.checked)"><span class="slider"></span></label></div>
+        ${soundPanel()}
         ${comfortPanel()}
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="setting-row">Вибрация<label class="switch"><input aria-label="Вибрация" type="checkbox" ${state.settings.vibration!==false?'checked':''} onchange="toggleSetting('vibration',this.checked)"><span class="slider"></span></label></div>
@@ -18,26 +16,44 @@
             <div><div style="font-size:12.5px;font-weight:800;">Анимация открытия паков</div><div style="font-size:10.5px;color:var(--text-dim);">Отключи для мгновенного дропа</div></div>
             <label class="switch"><input type="checkbox" ${state.settings.packAnimation ? 'checked' : ''} onchange="toggleSetting('packAnimation', this.checked)" /><span class="slider"></span></label>
           </div>
-          <div class="setting-row">
-            <div><div style="font-size:12.5px;font-weight:800;">Звуки открытия паков</div><div style="font-size:10.5px;color:var(--text-dim);">Зарядка, вспышка и фанфары</div></div>
-            <label class="switch"><input type="checkbox" ${state.settings.packSounds ? 'checked' : ''} onchange="toggleSetting('packSounds', this.checked)" /><span class="slider"></span></label>
-          </div>
-          <div class="setting-row">
-            <div><div style="font-size:12.5px;font-weight:800;">Звуки интерфейса</div><div style="font-size:10.5px;color:var(--text-dim);">Клики, монеты, рулетка</div></div>
-            <label class="switch"><input type="checkbox" ${state.settings.uiSounds ? 'checked' : ''} onchange="toggleSetting('uiSounds', this.checked)" /><span class="slider"></span></label>
-          </div>
-          <div class="setting-row">
-            <div>Звуки битвы<small style="display:block">Клинки и удары · рейд, арена, башня</small></div>
-            <label class="switch"><input aria-label="Звуки битвы" type="checkbox" ${state.settings.battleSounds?'checked':''} onchange="toggleSetting('battleSounds',this.checked)"><span class="slider"></span></label>
-          </div>
         </div>
         <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
         ${localStorage.getItem(STORAGE_KEY+"_before03")?'<button class="btn" onclick="exportGame(true)">Скачать копию до переработки</button>':''}
         ${localStorage.getItem(STORAGE_KEY+"_beforeGear")?'<button class="btn" onclick="restoreBeforeGear()">Восстановить профиль до снаряжения</button>':""}
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
+      byId('settingsModalContent').scrollTop=0
     }
-    function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if(key==='music'){Steel.activate();Steel.sync()}else if(key==='battleSounds'){if(val)Steel.play('crit');else Steel.stop()}else if(val)SoundFX.click(); }
+function soundPanel(){
+ const option=(key,name)=>`<label class="soundSwitch">${name}<input type="checkbox" name="${key}" aria-label="${name}" ${state.settings[key]?'checked':''} onchange="toggleSetting('${key}',this.checked)"></label>`
+ const slider=(key,name)=>`<label class="soundLevel">${name}<input type="range" min="0" max="100" name="${key}" aria-label="${name}" value="${state.settings[key]}" oninput="adjustSound(this)" onchange="saveState()"><output>${state.settings[key]}%</output></label>`
+ return `<fieldset class="comfort soundOptions"><legend>Звук</legend>
+ ${option('soundEnabled','Весь звук')}
+ <div class="soundGroup">
+ ${option('music','Музыка')}
+ ${slider('musicVolume','Громкость музыки')}
+ ${slider('effectsVolume','Громкость эффектов')}
+ ${option('uiSounds','Звуки интерфейса')}
+ ${option('battleSounds','Звуки битвы')}
+ ${option('packSounds','Звуки призыва')}
+ </div></fieldset>`
+}
+function adjustSound(input){
+ state.settings[input.name]=Number(input.value)
+ input.nextElementSibling.textContent=input.value+'%'
+ Steel.change(input.name)
+}
+function toggleSetting(key,val){
+ state.settings[key]=val
+ document.documentElement.classList.toggle('light',!!state.settings.light)
+ saveState()
+ if(['music','soundEnabled','uiSounds','battleSounds','packSounds'].includes(key)){
+  Steel.change(key)
+  if(val&&key==='uiSounds')SoundFX.click()
+  if(val&&key==='battleSounds')Steel.play('hit')
+  if(val&&key==='packSounds')Steel.pack('card')
+ }else if(val)SoundFX.click()
+}
 
     function openCheatModal() {
       SoundFX.click();
@@ -204,7 +220,7 @@ function resetComfort(){
  state.settings.tone=0
  for(const key of [...comfortFields.map(row=>row[0]),'night','calm'])delete state.settings[key]
  applyComfort();saveState()
- document.querySelector('#settingsModalContent .comfort').outerHTML=comfortPanel()
+ document.querySelector('#settingsModalContent .comfort:not(.soundOptions)').outerHTML=comfortPanel()
 }
 
 function safeText(value){

@@ -3,35 +3,9 @@
     // 3. ЗВУКОВОЙ ДВИЖОК
     // =========================================================================
     const SoundFX = {
-      ctx: null,
-      init() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
-        }
-        if (this.ctx && ['suspended','interrupted'].includes(this.ctx.state)) this.ctx.resume().catch(()=>{});
-      },
-      tone(freq, dur = 0.08, type = 'sine', vol = 0.11, delay = 0, isPack = false) {
-        if (isPack ? !state.settings.packSounds : !state.settings.uiSounds) return;
-        this.init(); if (!this.ctx) return;
-        const t = this.ctx.currentTime + delay;
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = type; o.frequency.setValueAtTime(freq, t);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(t); o.stop(t + dur);
-      },
-      click() { this.tone(520, 0.04, 'triangle', 0.07); },
-      coin()  { this.tone(880, 0.07, 'sine', 0.1); this.tone(1320, 0.12, 'sine', 0.1, 0.06); },
-      tick()  { this.tone(680, 0.025, 'square', 0.04); },
-      win()   { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.12, i * 0.07)); },
-      lose()  { [320, 250, 180].forEach((f, i) => this.tone(f, 0.16, 'sawtooth', 0.08, i * 0.09)); },
-      packCharge() { [220, 300, 400, 540, 700].forEach((f, i) => this.tone(f, 0.13, 'sine', 0.09, i * 0.12, true)); },
-      packPop(tier) {
-        this.tone(180, 0.13, 'triangle', 0.15, 0, true);
-        const notes = tier === 'ur' ? [523,659,784,1046,1318,1568] : (tier === 'high' ? [523,659,784,1046] : [440,587,740]);
-        notes.forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.13, 0.04 + i * 0.06, true));
-      }
+      click:()=>Steel.ui('click'), coin:()=>Steel.ui('coin'), tick:()=>Steel.ui('tick'),
+      win:()=>Steel.ui('confirm'), lose:()=>Steel.ui('locked'),
+      packCharge:()=>Steel.pack('packCharge'), packPop:()=>Steel.pack('packPop')
     };
 
     // =========================================================================
@@ -48,7 +22,7 @@
         starsSpent: 0,
         xp: 0,
         level: 1,
-        settings: { tone:0, vibration:true, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true, music:true, musicVolume:48 },
+        settings: { tone:0, vibration:true, heroAvatar:false, light:false, packAnimation: true, packSounds: true, uiSounds: true, battleSounds: true, soundEnabled:true, music:true, musicVolume:48, effectsVolume:76 },
         owned: {}, souls:restoreSouls(),
         cardLevels: {},
         squadOrder: [],

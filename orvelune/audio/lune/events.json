@@ -1,0 +1,198 @@
+[
+  {
+    "id": "click",
+    "section": "Интерфейс",
+    "name": "Золото",
+    "start": 0.34,
+    "seconds": 0.156
+  },
+  {
+    "id": "tick",
+    "section": "Интерфейс",
+    "name": "Хрусталь",
+    "start": 0.836,
+    "seconds": 0.15
+  },
+  {
+    "id": "select",
+    "section": "Интерфейс",
+    "name": "Выбор",
+    "start": 1.326,
+    "seconds": 0.18
+  },
+  {
+    "id": "back",
+    "section": "Интерфейс",
+    "name": "Назад",
+    "start": 1.846,
+    "seconds": 0.226
+  },
+  {
+    "id": "confirm",
+    "section": "Интерфейс",
+    "name": "Принять",
+    "start": 2.412,
+    "seconds": 0.42
+  },
+  {
+    "id": "locked",
+    "section": "Интерфейс",
+    "name": "Недоступно",
+    "start": 3.172,
+    "seconds": 0.255
+  },
+  {
+    "id": "card",
+    "section": "Интерфейс",
+    "name": "Взять карту",
+    "start": 3.767,
+    "seconds": 0.315
+  },
+  {
+    "id": "coin",
+    "section": "Интерфейс",
+    "name": "Награда",
+    "start": 4.422,
+    "seconds": 0.89
+  },
+  {
+    "id": "packCharge",
+    "section": "Интерфейс",
+    "name": "Призыв",
+    "start": 5.652,
+    "seconds": 1.182
+  },
+  {
+    "id": "packPop",
+    "section": "Интерфейс",
+    "name": "Редкая карта",
+    "start": 7.174,
+    "seconds": 1.91
+  },
+  {
+    "id": "swing1",
+    "section": "Бой",
+    "name": "Взмах I",
+    "start": 9.424,
+    "seconds": 0.397
+  },
+  {
+    "id": "swing2",
+    "section": "Бой",
+    "name": "Взмах II",
+    "start": 10.161,
+    "seconds": 0.36
+  },
+  {
+    "id": "hit1",
+    "section": "Бой",
+    "name": "Удар I",
+    "start": 10.861,
+    "seconds": 0.468
+  },
+  {
+    "id": "hit2",
+    "section": "Бой",
+    "name": "Удар II",
+    "start": 11.669,
+    "seconds": 0.464
+  },
+  {
+    "id": "hit3",
+    "section": "Бой",
+    "name": "Удар III",
+    "start": 12.473,
+    "seconds": 0.456
+  },
+  {
+    "id": "crit",
+    "section": "Бой",
+    "name": "Критический",
+    "start": 13.269,
+    "seconds": 1.384
+  },
+  {
+    "id": "block1",
+    "section": "Бой",
+    "name": "Парирование",
+    "start": 14.993,
+    "seconds": 0.68
+  },
+  {
+    "id": "block2",
+    "section": "Бой",
+    "name": "Щит",
+    "start": 16.013,
+    "seconds": 0.762
+  },
+  {
+    "id": "boss",
+    "section": "Бой",
+    "name": "Удар босса",
+    "start": 17.115,
+    "seconds": 1.485
+  },
+  {
+    "id": "fire",
+    "section": "Магия",
+    "name": "Огонь",
+    "start": 18.94,
+    "seconds": 1.438
+  },
+  {
+    "id": "water",
+    "section": "Магия",
+    "name": "Вода",
+    "start": 20.718,
+    "seconds": 1.292
+  },
+  {
+    "id": "nature",
+    "section": "Магия",
+    "name": "Природа",
+    "start": 22.35,
+    "seconds": 1.031
+  },
+  {
+    "id": "light",
+    "section": "Магия",
+    "name": "Свет",
+    "start": 23.721,
+    "seconds": 1.97
+  },
+  {
+    "id": "dark",
+    "section": "Магия",
+    "name": "Тьма",
+    "start": 26.031,
+    "seconds": 1.637
+  },
+  {
+    "id": "heal",
+    "section": "Магия",
+    "name": "Исцеление",
+    "start": 28.008,
+    "seconds": 2.59
+  },
+  {
+    "id": "ult",
+    "section": "Магия",
+    "name": "Ультимейт",
+    "start": 30.938,
+    "seconds": 2.016
+  },
+  {
+    "id": "win",
+    "section": "Итог",
+    "name": "Победа",
+    "start": 33.294,
+    "seconds": 4.49
+  },
+  {
+    "id": "lose",
+    "section": "Итог",
+    "name": "Поражение",
+    "start": 38.124,
+    "seconds": 4.97
+  }
+]

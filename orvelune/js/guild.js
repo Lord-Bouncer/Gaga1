@@ -199,7 +199,7 @@ function raidRun(practice=false){
  }))return
  renderTopbarAndIdle();renderLobby()
  function showRaidResult(){
-  Steel.stop()
+  Steel.stop();Steel.raid(false)
   clearTimeout(raidTimer)
   paintGuild()
   Steel.play('win')
@@ -210,6 +210,7 @@ function raidRun(practice=false){
   byId('raidReport').onclick=()=>roundReport03(b.trace,showRaidResult)
  }
  let frame=0
+ Steel.raid(true)
  paintGuild()
  sheet(raidNames[type],`<section class="encounter" style="--flare:${ELEMENTS[raidEls[type]].color}">
   <div class="raidCanvas">${raidArt(type)}<span id="raidRound"></span><div id="raidBlow"></div><div class="elementWave" id="counterWave"></div><div id="bossVitals"></div></div>
@@ -249,7 +250,7 @@ function raidRun(practice=false){
  }
  replay()
 }
-box35.addEventListener('close',()=>{clearTimeout(raidTimer);Steel.stop()})
+box35.addEventListener('close',()=>{clearTimeout(raidTimer);Steel.raid(false);if(!battle)Steel.stop()})
 function raidFocus(i){
  const [x,y,overview,strip]=[[50,12,8,14],[52,17,14,20],[55,14,10,14],[50,15,12,17],[53,20,19,24]][i]
  return `--bx:${x}%;--by:${y}%;--overview:${overview}%;--strip:${strip}%`

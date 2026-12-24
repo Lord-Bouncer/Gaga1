@@ -238,6 +238,7 @@ function eclipseJournal() {
   if (!b?.eclipse || battlePaused) return
   if (!b.finished) {
     battlePaused = true
+    Steel.stop(); Steel.volume()
     clearTimeout(battleTimer)
   }
   const rows = b.eclipse.rounds.map(
@@ -258,6 +259,7 @@ function eclipseJournal() {
     () => {
       if (battle !== b || b.finished) return
       battlePaused = false
+      Steel.volume()
       if (!b.waitingManual) scheduleNextTurn(500)
     },
     { once: true },
@@ -294,7 +296,6 @@ function eclipseResolve(b, hits) {
   if (!battleAuto && !terminal) b.waitingManual = true
   eclipseUpdate(b)
   eclipseStrike(b, hits, slots)
-  Steel.play(hits.some((h) => h.crit) ? 'crit' : 'hit')
   if (terminal) return finishBattle()
   if (!b.waitingManual) scheduleNextTurn(1180)
 }
