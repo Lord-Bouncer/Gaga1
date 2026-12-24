@@ -56,6 +56,32 @@ function coastPoint(l,k){
 function pilgrimStyle([x,y],size){
  return 'left:'+x+'%;top:'+y+'%;--size:'+size+'%'
 }
+// Darken only the two closed bridges of this flight. At a new fork all lanes
+// reopen unless the saved replay explicitly fixes the route.
+function coastMarks(r,base){
+ const n=r.trail.length,chosen=r.trail[base]??r.locked?.[base]
+ if(chosen==null)return ''
+ const side='M43 32 Q31 38 25 52 T16 74 Q17 90 19 103 Q20 121 35 135'
+ const middle='M50 32 V134'
+ let shade='',marks=''
+ for(let l=0;l<3;l++){
+  const closed=l!==chosen
+  if(closed)shade+=`<path d="${l===1?middle:side}" ${l===2?'transform="translate(100 0) scale(-1 1)"':''}/>`
+  for(let k=base;k<base+3;k++){
+   if(!closed&&k>=n)continue
+   const here=!closed&&k===n-1
+   const label=closed?'Путь закрыт':'Пройдено'
+   marks+=`<span class="trailSeal ${closed?'closed':'passed'}${here?' here':''}" role="img"
+    aria-label="${coastLanes[l]} · ${coastTitles[coastKind(r,l,k)]} · ${label}"
+    style="${pilgrimStyle(coastPoint(l,k),[22,18,14][k-base])}">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+     <path class="rim" d="M24 1 Q29 12 45 24 Q29 36 24 47 Q19 36 3 24 Q19 12 24 1Z"/>
+     <path class="sign" d="${closed?'M18 18L30 30M18 30L30 18':'M14 24L21 31L34 16'}"/>
+    </svg></span>`
+  }
+ }
+ return `<svg class="trailShade" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">${shade}</svg>${marks}`
+}
 function coastMap(f){
  const r=coastRun(),n=r.trail.length,last=coastLast(r),base=Math.min(6,n-n%3)
  const exit=f===10?'В бой с Регентом':f===5?'Безмолвная':'На этаж '+(f+1)
@@ -63,11 +89,12 @@ function coastMap(f){
  for(let k=base;k<base+3;k++){
   if(k<n)continue
   for(let l=0;l<3;l++){
+   if(!coastValid(r,l))continue
    const kind=coastKind(r,l,k),live=k===n&&coastValid(r,l)
    const pos=coastPoint(l,k)
    const token=kind===3?'fire':'t'+(kind===11?3:kind)
    nodes+=`<button style="${pilgrimStyle(pos,[21,16,13][k-base])}" class="coastNode lane${l} ${live?'live':''}"
-    aria-label="${coastTitles[kind]} · ${coastLanes[l]} · шаг ${k+1}" ${live?'onclick="coastVisit(this,'+l+','+k+')"':'disabled'}>
+    aria-label="${coastTitles[kind]} · ${coastLanes[l]} · событие ${k+1}" ${live?'onclick="coastVisit(this,'+l+','+k+')"':'disabled'}>
     <img alt="" src="art/pilgrim/${token}.webp"></button>`
   }
  }
@@ -75,12 +102,12 @@ function coastMap(f){
  const pos=coastPoint(last,n===base?-1:n-1)
  const buttons=coastLanes.map((name,l)=>`<button class="lane${l}" ${coastValid(r,l)?'onclick="coastNext('+l+')"':'disabled'}>${name}<small>×${String(coastRates[l]).replace('.',',')}</small></button>`).join('')
  return `<div class="coastLand" data-floor="${f}" data-step="${n}" data-seed="${r.seed}" style="background-image:url(art/pilgrim/f${f}.webp)">
-   <div class="coastMist"></div>${nodes}
+   <div class="coastMist"></div>${coastMarks(r,base)}${nodes}
    <button aria-label="Отряд" onclick="ascentSquad()" class="coastHero ${state.tower.crimsonCrest?'crimson':''}" style="${pilgrimStyle(pos,[30,23,17,13][n-base])}"><img alt="" src="art/pilgrim/traveller.webp"></button>
   </div>
-  <div class="coastHead"><strong>${coastNames[f-1]}</strong><button onclick="scout03()" aria-label="Разведка пути, шаг ${n} из 9">Шаг ${n} / 9</button></div>
+  <div class="coastHead"><strong>${coastNames[f-1]}</strong><button onclick="scout03()" aria-label="Этаж ${f} из 10 · Разведка">Этаж ${f} из 10</button></div>
   <button class="ascInfo" onclick="ascentInfo()" aria-label="Правила">i</button>
-  <div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ ${r.hp}%</button><button onclick="scout03()">Путь ◆ ${f} / 10</button></div>
+  <div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ ${r.hp}%</button><button onclick="scout03()">Разведка</button></div>
   ${n===9?'<button class="coastExit" onclick="coastNext('+last+')">'+exit+'</button>':buttons}</div>`
 }
 function coastRefresh(box,f,still){
@@ -184,7 +211,7 @@ async function coastVisit(btn,l,k){
  4:['Торговец · '+price+' монет',['Урон +8%','Лечение +40%','Пройти мимо']],
  5:['Благословение',['Урон +8%','Щит 16%','Полное лечение']],
  6:['Отдать 15 п.п. HP?',['Урон +12%','Отказаться']],
- 7:['Тайна',[(k<7&&!r.key?'Ключ на шаг 8 и ':'')+'Щит 12%','+'+cash(1)+' монет','50% на '+cash(2)+' монет']],
+ 7:['Тайна',[(k<7&&!r.key?'Ключ к разлому и ':'')+'Щит 12%','+'+cash(1)+' монет','50% на '+cash(2)+' монет']],
  8:['Скрытый разлом',['+'+cash(2)+' монет','Урон +12%']],
  10:[practice?'Завершить тренировку':'За ворота +'+routeBudget(r).gate+' монет · '+td.rewardXp+' XP',['Завершить этаж']],
  11:['Источник',['Лечение +40% и щит 8%']]

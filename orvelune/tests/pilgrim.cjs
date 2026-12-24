@@ -10,7 +10,11 @@ for(let floor=1;floor<=10;floor++){
   for(let n=0;n<=9;n++){
    const html=coastMap(floor)
    assert(!html.includes('undefined'))
-   assert.equal((html.match(/class="coastNode /g)||[]).length,n===9?1:9-3*(n%3))
+   assert.equal((html.match(/class="coastNode /g)||[]).length,n===9?1:(3-n%3)*(n%3?1:3))
+   assert(html.includes('Этаж '+floor+' из 10'))
+   assert(!html.includes('Шаг '))
+   assert.equal((html.match(/trailSeal passed/g)||[]).length,n===9?3:n%3)
+   assert.equal((html.match(/trailSeal closed/g)||[]).length,n%3||n===9?6:0)
    const available=[0,1,2].filter(l=>coastValid(r,l))
    assert.equal(available.length,[0,3,6].includes(n)?3:1)
    for(const l of available)assert(html.includes('coastVisit(this,'+l+','+n+')'))
@@ -18,6 +22,7 @@ for(let floor=1;floor<=10;floor++){
    if(n<9)r.trail.push(Math.floor(id/3**Math.floor(n/3))%3)
   }
   r.locked=r.trail.slice();r.trail=[]
+  assert.equal((coastMap(floor).match(/trailSeal closed/g)||[]).length,6)
   assert.equal((coastMap(floor).match(/coastVisit[(]this/g)||[]).length,1)
  }
 }

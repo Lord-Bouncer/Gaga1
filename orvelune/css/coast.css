@@ -140,3 +140,13 @@
  .pilgrim:not(.still) .giftArrival{position:absolute;inset:0;pointer-events:none;z-index:5;animation:giftArrival .64s ease-out forwards;background:radial-gradient(ellipse,#fff8c6,#e1bc6555,transparent 70%)}
 }
 @keyframes giftArrival{from{transform:scale(.18);opacity:1}to{transform:scale(1.7);opacity:0}}
+.trailShade,.trailSeal{position:absolute;pointer-events:none}
+.trailShade{inset:0;width:100%;height:100%;fill:none;stroke:#040313bf;stroke-width:19;filter:blur(2.4cqw)}
+.trailSeal{width:var(--size);aspect-ratio:2.4;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(ellipse,#0c0717bf 34%,#1309167a 65%,transparent 72%);color:#bf7471}
+.trailSeal svg{position:absolute;width:43%;top:44%;translate:0 -50%;overflow:visible;filter:drop-shadow(0 2px 2px #03010d)}
+.trailSeal .rim{fill:#210e1bf0;stroke:currentColor;stroke-width:1.6}
+.trailSeal .sign{stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.trailSeal.passed{color:#fff2ad;border:1px solid #ffdc7f;box-shadow:0 0 9px #ffa927b0,inset 0 0 6px #ffae46;background:radial-gradient(ellipse,#ffdf847d,#d77a1c82 55%,#6e37176e 72%)}
+.trailSeal.passed svg{width:57%;top:34%;filter:drop-shadow(0 0 4px #ffab37)}
+.trailSeal.passed .rim{fill:#603310;stroke-width:2.4}
+.trailSeal.here svg{top:97%;width:45%;z-index:3}

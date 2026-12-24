@@ -143,7 +143,7 @@ function coastWin(td, team) {
   r.hp = Math.min(100, Math.max(35, Math.round(ratio * 100) + 15))
   r.ward = 0
   state.tower.spring = 0
-  return 'Шаг ' + r.trail.length + '/9 · HP ' + r.hp + '%' + (gain ? ' · +' + gain + ' монет' : '')
+  return 'Этаж ' + r.floor + ' · HP ' + r.hp + '%' + (gain ? ' · +' + gain + ' монет' : '')
 }
 function replay03(f) {
   if (isBusy) return
@@ -231,8 +231,8 @@ function scout03() {
     })
     .join('')
   kgSheet(
-    'Разведка · ' + r.floor,
-    `<p>${coastMod(r.floor)} · HP ${r.hp}% · урон +${r.attack}% · щит +${r.ward}% · резерв ${r.bonus || 0}</p><p>${r.key ? 'Ключ заменяет восьмую точку. ' : ''}${ascentGift() ? gifts[ascentGift()][2] : ''}</p>${progress().practice ? 'Тренировка · наград нет' : paths}${r.fails >= 2 && !r.help && r.hp < 65 ? kgBtn('Привал до 65% · без багровой рамки', 'rest03(false)') : ''}${r.floor >= 8 ? kgBtn('Репетиция Регента · 4 раунда', 'gatePreview()') : ''}${kgBtn('Начать заново · сохранить путь и выборы', 'confirmRestart03()')}${kgBtn('Медали и повторы', "journey('tower')")}`,
+    'Разведка · этаж ' + r.floor,
+    `<p>Пройдено событий на этаже · ${k} из 9</p><p>${[0,3,6].filter(i=>i<k).map(i=>coastLanes[r.trail[i]]).join(" → ")}</p><p>${coastMod(r.floor)} · HP ${r.hp}% · урон +${r.attack}% · щит +${r.ward}% · резерв ${r.bonus || 0}</p><p>${r.key ? 'Ключ открывает разлом на восьмом событии. ' : ''}${ascentGift() ? gifts[ascentGift()][2] : ''}</p>${progress().practice ? 'Тренировка · наград нет' : paths}${r.fails >= 2 && !r.help && r.hp < 65 ? kgBtn('Привал до 65% · без багровой рамки', 'rest03(false)') : ''}${r.floor >= 8 ? kgBtn('Репетиция Регента · 4 раунда', 'gatePreview()') : ''}${kgBtn('Начать заново · сохранить путь и выборы', 'confirmRestart03()')}${kgBtn('Медали и повторы', "journey('tower')")}`,
   )
 }
 async function confirmRestart03() {
