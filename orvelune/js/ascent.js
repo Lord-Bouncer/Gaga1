@@ -1,5 +1,5 @@
 let ascentPage=typeof coastPreview!=='undefined'&&coastPreview?'map':'home', ascentChoice=2
-const gifts=[null,['Жатва','Кровавая жатва','Лечение на 8% нанесённого урона'],['Покров','Божественный покров','Щит на 18% здоровья в начале боя'],['Эхо','Эхо рассвета','+35% заряда ульты в начале боя']]
+const gifts=[null,['Жатва','Кровавая жатва','Лечение на 8% нанесённого урона'],['Покров','Божественный покров','Щит на 10% здоровья в начале боя'],['Эхо','Эхо рассвета','+22% урона в раундах 1 и 4']]
 const ascentSteps=[[],['fight'],['fight','chest'],['mystery'],['fight'],['fight','chest'],['spring'],['mystery'],['fight','chest'],['fight'],['boss']]
 const ascentLabels={fight:'В бой',chest:'Открыть сундук',mystery:'Событие',spring:'Источник',boss:'Хранитель'}
 function inAscent(){return state.activeTab==='battle'&&state.battleTab==='tower'}
@@ -11,8 +11,8 @@ function ascentStart(cfg,team){
  cfg.gift=ascentGift()
  if(cfg.td.route)coastBegin(cfg,team)
  for(const f of team){
-  if(cfg.gift===2)kitWard(f,f.maxHp*.18)
-  if(cfg.gift===3)f.ult=Math.min(100,f.ult+35)
+  if(cfg.gift===2)kitWard(f,f.maxHp*.10)
+  
   if(state.tower.spring===Math.ceil(cfg.td.floor/10))kitWard(f,f.maxHp*.12)
  }
 }
@@ -44,9 +44,9 @@ function ascentAccept(){
  if(ascentSave(t=>{t.gift=ascentChoice;t.giftChapter=Math.ceil(t.floor/10)}))ascentGo('map')
 }
 function ascentInfo(){
- if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на сияющие точки. После 3-го и 6-го шагов можно сменить путь. Множители повышают монеты и опыт. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Регент Бездны.','notice')
+ if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на сияющие точки. После 3-го и 6-го шагов можно сменить путь. Множители повышают бюджет монет. Разведка и привал в разделе Путь. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Регент Бездны.','notice')
  const t=state.tower
- gameQuestionBox('Глава '+Math.ceil(t.floor/10)+' · Этаж '+t.floor+'\nВыбирай сияющие узлы. Мечи дают опыт и добычу за победу, сундук — только монеты. После первого боя выбери один дар до конца главы. На каждом десятом этаже тебя ждёт хранитель. Поражение не отнимает прогресс.','notice')
+ gameQuestionBox('Глава '+Math.ceil(t.floor/10)+' · Этаж '+t.floor+'\nВыбирай сияющие узлы. За первое завершение этажа положен один бюджет. Награды сверх недельного лимита переносятся. После первого боя выбери один дар до конца главы. На каждом десятом этаже тебя ждёт хранитель. Поражение не отнимает прогресс.','notice')
 }
 async function ascentVisit(btn,kind,floor){
  const active=()=>inAscent()&&btn.isConnected&&state.tower.floor===floor&&!isBusy
@@ -70,29 +70,10 @@ async function ascentVisit(btn,kind,floor){
  map.inert=false
  if(!active())return
  if(kind==='fight'||kind==='boss')return openBattlePrep('tower',floor)
- const base=getTowerFloorData(floor).rewardCoins
- let coins=Math.round(base*.75),spring=false
- if(kind==='mystery'){
-  const risk=floor%10===3
-  const choice=await ascentEvent(risk,coins,base)
-  if(!choice)return
-  if(choice==='special'){
-   spring=!risk
-   coins=risk&&Math.random()<.5?base*2:0
-  }
- }else{
-  spring=kind==='spring'
-  if(spring)coins=0
-  if(!await gameQuestionBox(spring?'Источник даёт щит на 12% здоровья до первой победы. Эффект не суммируется с другим источником. Продолжить?':'Взять '+coins+' монет и пройти этаж без боя, опыта и другой добычи?'))return
- }
- if(!active()||!ascentSave(t=>{
-  if(spring)t.spring=Math.ceil(floor/10)
-  state.coins+=coins
-  t.maxFloor=Math.max(t.maxFloor,floor)
-  t.floor++
- }))return
- ascentGo('map')
- showToast(spring?'Щит источника активен':coins?'+'+coins+' монет':'Мозаика погасла. Путь открыт')
+ const td=getTowerFloorData(floor)
+ if(!await gameQuestionBox('Завершить этаж без боя? Бюджет '+td.rewardCoins+' монет · '+td.rewardXp+' XP')||!active())return
+ let msg
+ if(atomic03(()=>{msg=completeTowerFloor(td).lootArm})){ascentGo(ascentPage);showToast(msg)}
 }
 function ascentEvent(risk,coins,base){
  const dlg=document.createElement('dialog')

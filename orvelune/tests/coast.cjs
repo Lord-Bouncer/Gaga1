@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const vm=require('node:vm')
 const ctx={assert}
-vm.runInNewContext(fs.readFileSync('js/coast.js','utf8')+`
+vm.runInNewContext(fs.readFileSync('js/abyss.js','utf8')+'\n;\n'+fs.readFileSync('js/coast.js','utf8')+`
 const state={tower:{floor:1}}
 const creatures=[[{}, {}, {},{name:'Элита'}]]
 function getTowerFloorData(floor){
@@ -32,7 +32,11 @@ for(let floor=1;floor<=10;floor++)for(let seed=0;seed<4;seed++)for(let path=0;pa
  const l=coastLast(r),gate=coastKind(r,l,9)
  assert.equal(gate,floor===10?9:floor===5?1:10)
  const end=coastEncounter(r,l,9,gate)
- assert.equal(end.rewardCoins,Math.round(r.trail.reduce((s,j)=>s+[100,150,220][j],0)/9))
+ const cap=Math.round(floor03(floor).B*r.trail.reduce((s,j)=>s+[1,1.5,2.2][j],0)/9)
+ const paid=routeBudget(r).parts.reduce((s,x)=>s+x,0)
+ assert.equal(end.rewardCoins+paid,Math.round(.8*cap))
+ assert.equal(routeBudget({...r,bonus:1e6}).gate+paid,cap)
+ assert(end.squad.every(x=>x.maxHp>0&&x.atk>0))
  assert.equal(end.isBoss,floor===10)
  if(floor===10)assert.equal(end.squad[0].name,"Регент Бездны")
  if(floor===5)assert.equal(end.squad[1].name,"Безмолвная")

@@ -32,6 +32,7 @@
           </div>
         </div>
         <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
+        ${localStorage.getItem(STORAGE_KEY+"_before03")?'<button class="btn" onclick="exportGame(true)">Скачать копию до переработки</button>':''}
         ${localStorage.getItem(STORAGE_KEY+"_beforeGear")?'<button class="btn" onclick="restoreBeforeGear()">Восстановить профиль до снаряжения</button>':""}
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');

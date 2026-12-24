@@ -14,14 +14,14 @@ const coastTitles=['Бой','Элитный отряд','Сокровищниц�
 const coastSwitch=n=>n===0||n===3||n===6
 const coastLast=r=>r.trail[r.trail.length-1]??1
 const coastRate=r=>r.trail.reduce((s,l)=>s+coastRates[l],0)/Math.max(1,r.trail.length)
-const coastValid=(r,l)=>Number.isInteger(l)&&l>=0&&l<3&&(coastSwitch(r.trail.length)||coastLast(r)===l)
+const coastValid=(r,l)=>Number.isInteger(l)&&l>=0&&l<3&&(r.locked?.[r.trail.length]==null||r.locked[r.trail.length]===l)&&(coastSwitch(r.trail.length)||coastLast(r)===l)
 function coastMod(f){
- return ['Гнев отступника · +10% атаки','Покров теней · +15% щита на первый бой','Золото проклятых · +25% золота в сундуках'][(f-1)%3]
+ return ['Гнев отступника · +6% урона','Покров теней · +12% щита на первый бой','Золото проклятых · +25% золота в сундуках'][(f-1)%3]
 }
 function coastRun(){
  const t=state.tower,r=t.coast
  if(r?.floor===t.floor&&Number.isInteger(r.seed)&&[r.hp,r.attack,r.ward].every(Number.isFinite)&&r.hp>=1&&r.hp<=100&&Array.isArray(r.trail)&&r.trail.length<=9&&r.trail.every((l,j)=>coastValid({trail:r.trail.slice(0,j)},l)))return r
- const run={floor:t.floor,seed:Math.floor(Math.random()*65535),trail:[],hp:100,attack:t.floor%3===1?10:0,ward:t.floor%3===2?15:0,key:false}
+ const run={floor:t.floor,seed:Math.floor(Math.random()*65535),trail:[],hp:100,attack:t.floor%3===1?6:0,ward:t.floor%3===2?12:0,key:false}
  t.coast=run
  saveState()
  return run
@@ -72,7 +72,7 @@ function coastMap(f,team){
  '<div class="coastScroll"><div class="abyssSummit '+(f===10?'regent':'')+'" style="background-image:url(art/abyss/f'+f+'.webp)"><img alt="" src="'+gateArt+'"><b>'+(f===10?'♛ &nbsp; БОСС &nbsp; · &nbsp; РЕГЕНТ БЕЗДНЫ':f===5?'ЭЛИТА · БЕЗМОЛВНАЯ':abyssMobs[abyssGuards[f-1][3]])+'</b></div><div class="coastLand" data-floor="'+f+'" data-step="'+n+'" style="background-image:url(art/abyss/f'+f+'.webp)"><svg viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">'+roads+'</svg>'+
  '<div class="coastMist" style="height:'+Math.max(0,(pos[1]-52)/2.4)+'%"></div>'+nodes+
  '<button aria-label="Отряд" onclick="ascentSquad()" class="coastHero '+(state.tower.crimsonCrest?'crimson':'')+'" style="'+xy(pos)+'">'+player+'</button></div></div>'+
- '<div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ '+r.hp+'%</button><button onclick="coastFocus()">Шаг '+n+'/9</button><button onclick="coastStats()">Усиления ◆</button></div>'+
+ '<div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ '+r.hp+'%</button><button onclick="coastFocus()">Шаг '+n+'/9</button><button onclick="scout03()">Путь ◆</button></div>'+
  (n===9?'<button class="coastExit" onclick="coastNext('+last+')">'+(f===10?'В бой с Регентом':f===5?'Безмолвная':'На этаж '+(f+1))+'</button>':buttons)+'</div>'
 }
 function coastTarget(land,y,n){
@@ -138,10 +138,6 @@ function coastRefresh(box,f,still){
  frame(performance.now())
  return true
 }
-function coastStats(){
- const r=coastRun()
- gameQuestionBox(coastMod(r.floor)+'\nЗдоровье отряда '+r.hp+'% · Атака +'+r.attack+'% · Щит +'+r.ward+'% до победы.\n'+(ascentGift()?gifts[ascentGift()][2]+' до конца главы. ':'')+(r.key?'Разлом открыт. ':'')+'Бонусы маршрута действуют до ворот. '+(state.tower.crimsonCrest?'Открыта багровая рамка.':'Пройди весь этаж на хардкоре для багровой рамки.'),'notice')
-}
 function coastNext(l){document.querySelector('.coastNode.live.lane'+l)?.click()}
 function coastEncounter(r,l,k,kind){
  const td=getTowerFloorData(r.floor),elite=kind===1
@@ -149,7 +145,7 @@ function coastEncounter(r,l,k,kind){
   td.isBoss=false
   td.squad=getTowerFloorData(9).squad
  }
- const factor=[1,1.25,1.6][l]*(elite?1.18:1)
+ const factor=1
  if(elite){
   const m=creatures[0][3]
   Object.assign(td.squad[1],{mob:m,name:m.name,element:m.element})
@@ -162,12 +158,10 @@ function coastEncounter(r,l,k,kind){
   s.name=s[key].name
  })
  td.totalPow=td.squad.reduce((v,s)=>v+s.power,0)
- td.route={l,k,kind,seed:r.seed}
- const rate=k===9?coastRate(r):coastRates[l]*(elite?.33:.22)
- td.rewardCoins=Math.round(td.rewardCoins*rate)
- td.rewardXp=Math.round(td.rewardXp*rate)
- if(k!==9)td.rewardPack=td.rewardItem=null
- return td
+ td.rewardPack=null;td.rewardItem=null;td.route={l,k,kind,seed:r.seed}
+ td.rewardCoins=k===9?routeBudget(r).gate:0
+ if(k!==9)td.rewardXp=0
+ return tuneEnemies(td,r,l,k,kind)
 }
 function coastReady(td){
  const r=state.tower.coast
@@ -179,21 +173,9 @@ function coastBegin(cfg,team){
  const r=state.tower.coast
  for(const f of team){
   f.hp=Math.max(1,Math.round(f.maxHp*r.hp/100))
-  f.atk=Math.round(f.atk*(1+r.attack/100))
+  cfg.buff=Math.min(.25,r.attack/100)
   if(r.ward)kitWard(f,f.maxHp*r.ward/100)
  }
-}
-function coastWin(td,team){
- const r=state.tower.coast
- r.trail.push(td.route.l)
- const ratio=team.reduce((v,f)=>v+Math.max(0,f.hp),0)/team.reduce((v,f)=>v+f.maxHp,0)
- r.hp=Math.min(100,Math.max(35,Math.round(ratio*100)+15))
- r.ward=0
- state.tower.spring=0
- state.coins+=td.rewardCoins
- addXP(td.rewardXp)
- return battleResultHTML(true,coastTitles[td.route.kind]+' · победа','Шаг '+r.trail.length+' из 9',
- ['+'+td.rewardCoins+' монет','+'+td.rewardXp+' XP'],'Отряд восстановился до '+r.hp+'%. Путь открыт.')
 }
 function coastChoice(kind,title,detail,options){
  const dlg=document.createElement('dialog')
@@ -209,57 +191,57 @@ async function coastVisit(btn,l,k){
  const r=coastRun()
  const active=()=>inAscent()&&!isBusy&&btn.isConnected&&state.tower.coast===r&&r.floor===state.tower.floor&&k===r.trail.length&&coastValid(r,l)
  if(!active()||btn.closest('[inert]')||btn.disabled||document.querySelector('.coastDialog'))return
- if(!getTopSquad().length)return showToast('Сначала получи героя в призыве')
- const kind=coastKind(r,l,k),td=coastEncounter(r,l,k,kind)
- const cash=Math.round(getTowerFloorData(r.floor).rewardCoins*.28*coastRates[l]*(kind===2&&r.floor%3===0?1.25:1))
- const price=Math.round(cash*.65)
- const combat=[0,1,9].includes(kind)
+ if(!getTopSquad().length)return showToast('Сначала получи героя')
+ const kind=coastKind(r,l,k),td=coastEncounter(r,l,k,kind),practice=progress().practice
+ const B=floor03(r.floor).B,price=Math.ceil(.05*B),cash=n=>Math.round(B*.05*n*coastRates[l]*(kind===2&&r.floor%3===0?1.25:1))
+ const max=routeBudget({...r,trail:[...r.trail,...Array(9-k).fill(0)]}).C
+ const full=(r.bonus||0)>=max-Math.round(.8*max)
+ const combat=[0,1,9].includes(kind),old=r.decisions?.[k]
  const events={
-  2:['Под крышкой блестит золото.',['Забрать '+cash+' монет']],
-  3:['На привале можно восстановить силы или заняться оружием.',['Здоровье +40%','Атака +8%']],
-  4:['У вас '+state.coins+' монет. Торговец предлагает припасы до конца этажа.',['Атака +15% за '+price,'Лечение +50% за '+price,'Пройти мимо']],
-  5:['Выбери одно благословение.',['Атака +12%','Щит +30% до победы','Восстановить здоровье']],
-  6:['Отдать 20% здоровья за силу до конца этажа?',['Атака +25%','Отказаться']],
-  7:k>=7?['Последний шанс перед воротами.',['Взять щит +15%','Взять '+cash+' монет','Испытать удачу · 50% на '+3*cash]]:['Незнакомка предлагает ключ от разлома или мешочек золота. Ключ открывает тайный путь на восьмом шаге.',['Взять ключ и щит +15%','Взять '+cash+' монет','Испытать удачу · 50% на '+3*cash]],
-  8:['Ключ открывает проход в тайную сокровищницу.',['Забрать '+2*cash+' монет','Атака +30%']],
-  10:['Награда за маршрут · '+td.rewardCoins+' монет и '+td.rewardXp+' XP.',['На этаж '+(r.floor+1)]],
-  11:['Вода возвращает силы отряду.',['Лечение +50% и щит +10%']]
+ 2:['Резерв до ворот',['+'+cash(1)+' монет']],
+ 3:['Привал',['Здоровье +35%','Урон +6%']],
+ 4:['Торговец · '+price+' монет',['Урон +8%','Лечение +40%','Пройти мимо']],
+ 5:['Благословение',['Урон +8%','Щит 16%','Полное лечение']],
+ 6:['Отдать 15 п.п. HP?',['Урон +12%','Отказаться']],
+ 7:['Тайна',[(k<7&&!r.key?'Ключ на шаг 8 и ':'')+'Щит 12%','+'+cash(1)+' монет','50% на '+cash(2)+' монет']],
+ 8:['Скрытый разлом',['+'+cash(2)+' монет','Урон +12%']],
+ 10:[practice?'Завершить тренировку':'За ворота +'+routeBudget(r).gate+' монет · '+td.rewardXp+' XP',['Завершить этаж']],
+ 11:['Источник',['Лечение +40% и щит 8%']]
  }
- const [detail,options]=combat?['Сила врага '+td.totalPow+' · Здоровье отряда '+r.hp+'%<br>Победа даст '+td.rewardCoins+' монет и '+td.rewardXp+' XP.',['Подготовить отряд']]:events[kind]
- const answer=await coastChoice(kind,kind===9?'Босс · Регент Бездны':kind===1?'Элита · '+abyssMobs[abyssGuards[r.floor-1][3]]:coastTitles[kind],detail,options)
+ let [detail,options]=combat?['Сила '+td.totalPow+' · '+td.squad.map(s=>ELEMENTS[s.element].name).join(' / ')+' · HP '+r.hp+'%', ['Подготовить отряд']]:events[kind]
+ if(!combat&&full&&[2,7,8].includes(kind))options.push('Вместо монет · щит 5%')
+ if(practice&&kind===4)detail='Тренировка · бесплатно'
+ if(old)options=['Повторить выбор · '+safeText(old.title)]
+ const title=kind===9?'Регент Бездны':kind===1?'Элита · '+abyssMobs[abyssGuards[r.floor-1][3]]:coastTitles[kind]
+ const answer=await coastChoice(kind,title,detail+(combat||k===9?'':' · урон +'+r.attack+'% из 25%'),options)
  if(answer===''||!active())return
- const a=Number(answer)
- if(kind===4&&a<2&&state.coins<price)return showToast('Не хватает монет')
- if(kind===6&&!a&&r.hp<=20)return showToast('Нужно больше 20% здоровья')
  if(combat)return openBattlePrep('tower',r.floor,td)
- const before=JSON.stringify(state)
- if(kind===10){
-  const {marks,lootArm}=completeTowerFloor(td)
-  const report=document.createElement('span')
-  report.innerHTML=lootArm||''
-  if(saveState()){
-   ascentGo('map')
-   return gameQuestionBox('Этаж '+r.floor+' пройден · +'+td.rewardCoins+' монет · +'+td.rewardXp+' XP'+(marks?' · +'+marks+' знаков':'')+'\n'+report.textContent+(r.trail.every(x=>x===2)?' · Багровая рамка':'') ,'notice')
-  }
-  Object.assign(state,JSON.parse(before))
-  return ascentGo('map')
- }else{
+ const a=old?.a??Number(answer)
+ if(kind===4&&a<2&&!old&&!practice&&state.coins<price)return showToast('Не хватает монет')
+ if(kind===6&&!a&&r.hp<=15)return showToast('Нужно больше 15% HP')
+ if(!old&&r.attack>=25&&((kind===4||kind===6)&&!a))return showToast('Достигнут предел урона')
+ let msg=''
+ if(!atomic03(()=>{
+  if(kind===10){msg=completeTowerFloor(td).lootArm;return}
+  const choice=old||{a,title:options[a],result:Math.random()<.5,ward:options[a].startsWith('Вместо')}
+  ;(r.decisions??={})[k]=choice
   let gain=0
-  switch(kind){
-   case 2:gain=cash;break
-   case 3:if(a)r.attack+=8;else r.hp+=40;break
-   case 4:if(a<2){state.coins-=price;if(a)r.hp+=50;else r.attack+=15}break
-   case 5:if(!a)r.attack+=12;else if(a===1)r.ward+=30;else r.hp=100;break
-   case 6:if(!a){r.hp-=20;r.attack+=25}break
-   case 7:if(!a){if(k<7)r.key=true;r.ward+=15}else gain=a===1?cash:Math.random()<.5?cash*3:0;break
-   case 8:if(!a)gain=cash*2;else r.attack+=30;break
-   case 11:r.hp+=50;r.ward+=10;break
+  if(choice.ward)r.ward+=5
+  else switch(kind){
+   case 2:gain=cash(1);break
+   case 3:if(a)r.attack+=6;else r.hp+=35;break
+   case 4:if(a<2){if(!practice&&!old)state.coins-=price;if(a)r.hp+=40;else r.attack+=8}break
+   case 5:if(!a)r.attack+=8;else if(a===1)r.ward+=16;else r.hp=100;break
+   case 6:if(!a){r.hp-=15;r.attack+=12}break
+   case 7:if(!a){if(k<7)r.key=true;r.ward+=12}else gain=a===1?cash(1):choice.result?cash(2):0;break
+   case 8:r.key=false;if(!a)gain=cash(2);else r.attack+=12;break
+   case 11:r.hp+=40;r.ward+=8;break
   }
-  r.hp=Math.min(100,r.hp)
-  state.coins+=gain
-  r.trail.push(l)
-  if(gain||kind===7&&a===2)showToast(gain?'+'+gain+' монет':'Мешочек оказался пуст')
- }
- if(!saveState())Object.assign(state,JSON.parse(before))
- ascentGo('map')
+  r.hp=Math.min(100,r.hp);r.attack=Math.min(25,r.attack);r.ward=Math.min(25,r.ward)
+  r.bonus=(r.bonus||0)+gain
+  const pay=recordStep(r,l)
+  msg=[gain?'В резерв +'+gain:'',pay?'Участок +'+pay:''].filter(Boolean).join(' · ')
+ }))return
+ if(msg)showToast(msg)
+ ascentGo(k===9?ascentPage:'map')
 }

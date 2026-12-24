@@ -34,5 +34,5 @@ function renderBossVisual(m,floor,power){
  </div>`;
 }
 function towerBonus(cfg){
- return guildBuff(cfg.mode)*(cfg.mode==='tower'?1+Math.max(0,cfg.td.floor-100)*0.018:1)
+ return 1
 }

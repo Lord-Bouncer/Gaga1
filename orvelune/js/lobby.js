@@ -85,6 +85,7 @@ function renderLobby(rate){
  byId('lobby').innerHTML=`<div class="scene${c?.rank==="SP"?" riftScene "+c.id:""}${c?.male||c?.art>=27?' soulHome':''}" style="${portraitPosition(c)}">
  ${heroScene()}</div>
  <button class="touchHero" aria-label="Выбрать персонажа" onclick="pickFavorite()"></button>
+ <button class="shortcut03" onclick="journey()">✦ Путь</button>
  <img class="logo" src="art/royal/wordmark.svg" alt="ORVELUNE">
  <div id="wheelShortcut" class="shortcuts" ${canSpinRoulette()?"":"hidden"} style="${(c?.male?['a2','ur1','sp2'].includes(c.id):[4,5,6,8,17,19,22,38].includes(c?.art))?'right:auto;left:1.5%':''}"><button onclick="openRouletteModal()"><i class="mini-orbit">${navigationEmblem("packs")}</i><b>Колесо<br>призов</b><em id="dailyBadge">!</em></button></div>
  <div class="lobby-bottom">
@@ -95,7 +96,7 @@ function renderLobby(rate){
  <path fill="none" stroke="#b48b55" d="M3 4H19Q22 4 24 8L31 22 24 36Q22 40 19 40H3"/>
  <path fill="#ffe1a0" d="M10 4l3-3 3 3-3 3zm0 36 3-3 3 3-3 3z"/>
  <path class="foldArrow" fill="#ffe6aa" d="M11 13l11 9-11 9 5-9z"/></svg></button></div>`:`<button class="invitation" onclick="pickFavorite()">${getUniqueCount()?'Выбрать персонажа':'Призови первого персонажа'}</button>`}
- <div class="treasury"><div id="earn"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
+ <div class="treasury"><div id="earn" onclick="journey()"></div><button id="collect" class="btn btn-primary" onclick="${getUniqueCount()?'claimAccumulated()':"switchTab('packs')"}">${getUniqueCount()?'Забрать':'К призыву'}</button></div></div>`
  updateIncome(rate)
 }
 function updateIncome(rate=getIncomePerHour()){
@@ -106,7 +107,7 @@ function updateIncome(rate=getIncomePerHour()){
  if(earn.dataset.key===key)return
  byId('collect').classList.toggle('saving',hasHeroes&&state.accumulatedCoins<1)
  earn.dataset.key=key
- earn.innerHTML=hasHeroes?`${ico('coin',18)} ${coinLabel(state.accumulatedCoins)}<small>+${coinLabel(rate)} / ч · до 6 ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
+ earn.innerHTML=hasHeroes?`${ico('coin',18)} ${coinLabel(state.accumulatedCoins)}<small>+${coinLabel(rate)} / ч · до ${bankHours()} ч</small>`:`<small>Паки F · ${state.packInventory.F}</small>`
 }
 function renderTopbarAndIdle(){
  applyComfort()

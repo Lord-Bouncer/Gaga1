@@ -25,11 +25,11 @@ function kitIcon(m,on=false){
 }
 function kitCost(m,x){
  const k=x.stars-1
- return {d:[1,2,3,5][k],price:(m.slot?200:1000)*[1,3,8,20][m.rank-1]*[1,2.5,5,10][k]}
+ return {d:[4,8,16,30][k],price:[500,900,1600,3000][k]}
 }
 function kitCanRaise(m,x){
  const {d,price}=kitCost(m,x)
- return x.stars<5&&kitBook(m).duplicates>=d&&state.coins>=price
+ return x.stars<5&&state.kit.marks>=d&&state.coins>=price
 }
 const newShelf=()=>({slot:'',rank:'',set:'',element:'',search:'',status:'',order:'rank'})
 const shelves=[newShelf(),newShelf()]
@@ -108,7 +108,7 @@ function chooseKitHero(id,room,key){
  else box35.close()
 }
 function kgStats(t){
- return `<div class="kgStats"><span>Сила<b>${formatNum(t.power)}</b></span><span>Крит<b>+${+(t.crit*100).toFixed(1)}%</b></span><span>Защита<b>${t.def}</b></span></div>`
+ return `<div class="kgStats"><span>Сила<b>${formatNum(t.power)}</b></span><span>Крит<b>+${+(t.crit*100).toFixed(1)}%</b></span><span>HP<b>+${t.def}%</b></span></div>`
 }
 function kitMini(m,x,on=false){
  const art=m.set?`<img loading="lazy" decoding="async" alt="" src="art/gear-fronts/${m.id}.webp">`:kitIcon(m)
@@ -154,7 +154,7 @@ function fittingRoom(id){
 }
 function kitInfo(id){
  const c=heroBy(id),t=kitStats(c),n=kitCounts(kitLoad(id))
- kgSheet('Бонусы',kgStats(t)+`<p>Сила от вещей +${formatNum(t.power-baseCardPower(c))} · ${(100*(t.power-baseCardPower(c))/t.power).toFixed(1)}% из 40%<br>Крит с базой ${+((.17+t.crit)*100).toFixed(1)}%</p>`+kitSets.filter(([k])=>n[k]).map(([k,name,,two,four])=>`<article>${name} · ${n[k]}/4<p>2/4 · ${two}</p><p>4/4 · ${four}</p></article>`).join(''),()=>fittingRoom(id))
+ kgSheet('Бонусы',kgStats(t)+`<p>Сила от вещей +${formatNum(t.power-baseCardPower(c))} · ${(100*(t.power-baseCardPower(c))/t.power).toFixed(1)}%<br>Крит с базой ${+((.10+t.crit)*100).toFixed(1)}%</p>`+kitSets.filter(([k])=>n[k]).map(([k,name,,two,four])=>`<article>${name} · ${n[k]}/4<p>2/4 · ${two}</p><p>4/4 · ${four}</p></article>`).join(''),()=>fittingRoom(id))
 }
 function kitPicker(id,slot){
  kgSheet(kitSlots[slot],kitGrid(heroBy(id),slot)+kgBtn('Перейти в лавку',slot?'kitShop()':'armShop()'),()=>fittingRoom(id,slot))
@@ -183,11 +183,11 @@ function kitDetail(key,id='',room=false){
  const set=kitSets.find(s=>s[0]===m.set)
  const stars=x?.stars||1
  const args=`'${key}','${id}',${room}`
- const source=({w4_astral:'Рейды гильдии',w4_valkyrie:'Топ Арены',w4_eclipse:'Топ Башни',w3_fire:'Колесо и Башня',w1_fire:'Первый этаж Башни'})[m.id]||'Лавка оружия'
- let body=`${kitTurn(m,x)}<div class="vaultMeta"><div>${gradeW[m.rank]} · ${x?'★'.repeat(stars):'Не получено'}<p>${slot?'Сила +'+Number((m.rank*kitFactor(stars)).toFixed(2))+'%':source+' · '+(ELEMENTS[m.element]?.name||'Все стихии')}</p>
+ const source='Кузница'
+ let body=`${kitTurn(m,x)}<div class="vaultMeta"><div>${gradeW[m.rank]} · ${x?'★'.repeat(stars):'Не получено'}<p>${slot?['','HP +','HP +','Атака +','Крит +'][slot]+armorPct(m,stars)+'%':source+' · '+(ELEMENTS[m.element]?.name||'Все стихии')}</p>
  ${x?(owner?'Носит · '+owner.name:'Свободно')+'<br>Дубли · '+a.duplicates:''}</div></div>`
  if(copies.length>1)body+='<div class="kgLinks">'+copies.map((v,i)=>kgBtn((heroBy(v.equippedBy)?.name||'№'+(i+1))+' '+v.stars+'★',`kitDetail('${kitKey(m,i)}','${id}',${room})`,x===v)).join('')+'</div>'
- body+=set?`<article>2/4 · ${set[3]}<p>4/4 · ${set[4]}</p></article>`:`<article>${m.effect+' · ×'+armStats(c||{},m,1,stars).e+(c&&armStats(c,m,1,stars).r>1?' · Резонанс +20%':'')}</article>`
+ body+=set?`<article>2/4 · ${set[3]}<p>4/4 · ${set[4]}</p></article>`:`<article>${m.effect+' · атака +'+(m.rank+2+stars)+'%'+(m.rank<4?' · родная стихия +2 п.п.':'')}</article>`
  if(c&&x){
   const before=kitLoad(id),after=before.slice()
   after[slot]=on?null:key
@@ -205,12 +205,12 @@ function kitDetail(key,id='',room=false){
  if(x&&stars<5){
   const {price,d}=kitCost(m,x)
   if(c){const next=kitLoad(id);next[slot]=key;body+='<p>После улучшения · '+(stars+1)+'★</p>'+kgStats(kitStats(c,baseCardPower(c),next,key))}
-  body+=kgBtn('Улучшить · '+a.duplicates+'/'+d+' дубл. · '+formatNum(price)+' мон.',`kgSpend('raise',${args})`,!!on,kitCanRaise(m,x))
+  body+=kgBtn('Улучшить · '+state.kit.marks+'/'+d+' ✧ · '+formatNum(price)+' мон.',`kgSpend('raise',${args})`,!!on,kitCanRaise(m,x))
   if(state.coins<price)body+='<p>Не хватает '+formatNum(price-state.coins)+' мон.</p>'
  }
  if(copies.length===3)body+='<p>Достигнут предел · 3 копии</p>'
  if(x&&copies.length<3)body+=kgBtn('Создать копию 1★ · 1 дубль',`kgSpend('copy',${args})`,false,a.duplicates>0)
- if(copies.length===3&&copies.every(z=>z.stars===5))body+=kgBtn('Обменять дубль · +'+kgTrade(m)+' ✧',`kgSpend('trade',${args})`,false,a.duplicates>0&&kgTrade(m)>0)
+ if(x&&!owner&&x===copies.at(-1)&&x.paid)body+=kgBtn('Разобрать · +'+Math.floor(x.paid*.4)+' ✧',`kgSpend('trade',${args})`)
  if(x)body+='</details>'
  if(!slot&&needW[m.rank])body+=kgBtn('Собрать · '+a.shards+'/'+needW[m.rank],`craftArm('${m.id}')`,false,a.shards>=needW[m.rank])
  if(!room)body+=kgBtn('Лавка',slot?`kitShop('${m.id}')`:'armShop()')
@@ -219,20 +219,24 @@ function kitDetail(key,id='',room=false){
  const scene=box35.querySelector('.vaultViewer .spinspace')
  if(scene)mountViewer(scene)
 }
-function kgTrade(m){return m.slot?Math.floor(kitPrices[m.rank]/4):Math.min(m.rank,10-kitDay().exchange)}
 async function kgSpend(mode,key,id,room){
  const m=kitModel(key),x=kitCopy(key),a=kitBook(m),copies=kitCopies(m)
  if(!x)return
- const {d,price}=kitCost(m,x),need=mode==='raise'?d:1
- if(a.duplicates<need||mode==='raise'&&!kitCanRaise(m,x)||mode==='copy'&&copies.length>=3||
-  mode==='trade'&&(copies.length!==3||!copies.every(z=>z.stars===5)||!kgTrade(m)))return
- const title=mode==='raise'?'Улучшить до '+(x.stars+1)+'★ за '+formatNum(price)+' мон.':mode==='copy'?'Создать отдельную копию 1★':'Обменять на знаки'
- if(!await gameQuestionBox(title+'? '+m.name+' · №'+(copies.indexOf(x)+1)+' · '+(heroBy(x.equippedBy)?.name||'Свободно')+'\nОстанется дублей: '+(a.duplicates-need)+'. Действие необратимо.'))return
+ const {d,price}=kitCost(m,x)
+ if(!await gameQuestionBox(m.name+' · '+(mode==='raise'?'Улучшить за '+d+' ✧ и '+price+' монет':mode==='copy'?'Создать копию за дубль':'Разобрать за '+Math.floor(x.paid*.4)+' ✧')+'?'))return
  if(kitTransaction(()=>{
-  a.duplicates-=need
-  if(mode==='raise'){state.coins-=price;x.stars++}
-  else if(mode==='copy'){a.extra.push({stars:1,equippedBy:null});key=kitKey(m,copies.length)}
-  else{const n=kgTrade(m);state.kit.marks+=n;if(!m.slot)kitDay().exchange+=n}
+ if(mode==='raise'){
+  if(!kitCanRaise(m,x))return false
+  state.kit.marks-=d;state.coins-=price;x.stars++;x.paid=(x.paid||0)+d
+ }else if(mode==='copy'){
+  if(!a.duplicates||copies.length>=3)return false
+  a.duplicates--;a.extra.push({stars:1,equippedBy:null,paid:0});key=kitKey(m,copies.length)
+ }else{
+  if(!x.paid||x.equippedBy||x!==copies.at(-1)||Object.values(state.kit.saved).some(rows=>rows.some(r=>r.slots.includes(key))))return false
+  state.kit.marks+=Math.floor(x.paid*.4)
+  if(x===a)Object.assign(a,{owned:false,stars:1,paid:0});else a.extra.pop()
+  key=kitKey(m)
+ }
  }))kitDetail(key,id,room)
 }
 function kitPresets(origin,team=['raid','prep'].includes(origin)){
@@ -279,15 +283,4 @@ function kitCheat(){
 }
 
 // Compare with the pre-equipment formula only during the first local migration.
-function kitMigrationSummary(){
- const rates=[[3,4,5,6,8],[6,8,10,12,15],[10,13,16,20,25],[15,20,25,30,40]]
- const rows=[]
- for(const m of arsenal){
-  const a=kitBook(m),c=heroBy(a.equippedBy)
-  if(!c)continue
-  const b=baseCardPower(c),i=a.stars-1,f=[1,1.25,1.55,1.95,2.5][i]
-  const before=Math.round(b+(b*rates[m.rank-1][i]/100+Math.min(m.power*f,b*.3))*armStats(c,m,b,a.stars).r)
-  rows.push('<article>'+c.name+' · '+m.name+'<p>'+formatNum(before)+' → '+formatNum(getCardPower(c))+'</p></article>')
- }
- if(rows.length)kgSheet('Снаряжение','<p>Оружие, звёзды и владельцы сохранены. Теперь можно добавить четыре части брони. Вместе с оружием они дают до 40% итоговой силы.</p>'+rows.join('')+kgBtn('К снаряжению',"box35.close();switchTab('kits')",true))
-}
+function kitMigrationSummary(){showToast('Оружие, звёзды и сборки сохранены')}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORVELUNE — Anime Card Gacha</title>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="css/game.min.css?v=a5c1ae86476f">
+<link rel="stylesheet" href="css/game.min.css?v=b021ca4cb325">
 <style>
 /* Keep the helm and the extended hand above the income panel on short phones. */
 @media (max-height: 740px) and (min-aspect-ratio: 1/2) {
@@ -43,7 +43,6 @@
         <div class="top-quick-btns">
           <button class="icon-btn" id="btnTopHof" title="Зал Славы" onclick="openHallOfFameQuick()"></button>
           <button class="icon-btn" id="rouletteBtn" title="Ежедневная рулетка" onclick="openRouletteModal()"></button>
-          <button class="icon-btn gold-ring" id="btnTopCheat" title="Читы (Тест)" onclick="openCheatModal()"></button>
           <button class="icon-btn" id="btnTopSettings" title="Настройки" onclick="openSettingsModal()"></button>
         </div>
       </div>
@@ -54,8 +53,8 @@
     <section class="view active" id="view-packs"><h2>Призыв</h2>
       <div class="idle-card">
         <div class="idle-left">
-          <div class="idle-title" id="idleTitleRow">Пассивный доход (макс. 6ч АФК)</div>
-          <div class="idle-desc" id="idleStatus">Открой стартовые паки F, чтобы начать фарм.</div>
+          <div class="idle-title" id="idleTitleRow">Пассивный доход · 100 монет/ч</div>
+          <div class="idle-desc" id="idleStatus">Резерв от 48 до 60 часов.</div>
         </div>
         <button class="btn btn-primary btn-sm" id="claimBtn" onclick="claimAccumulated()">Копится...</button>
       </div>
@@ -98,8 +97,8 @@
     <section class="view" id="view-inventory"><h2>Персонажи</h2><div class="book"><button onclick="switchTab('inventory')">Персонажи</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button></div>
       <div class="section-head">
         <div>
-          <div class="section-title">Персонажи (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
-          <div class="section-sub">Огонь → Природа → Вода → Огонь (+25%) • Свет ↔ Тьма (+25%)</div>
+          <div class="section-title">Персонажи (<span id="invOwnedCount">0</span>/<span id="invTotalCount">38</span>)</div>
+          <div class="section-sub">Огонь → Природа → Вода → Огонь (+16%, обратно −10%) • Свет ↔ Тьма (+12%)</div>
         </div>
       </div>
 
@@ -149,11 +148,10 @@
   <div class="modal-backdrop" id="multiModal" onclick="if(event.target.id==='multiModal') hideModal('multiModal')"><div class="modal-card" id="multiModalContent"></div></div>
   <div class="modal-backdrop" id="rouletteModal" onclick="if(event.target.id==='rouletteModal' && !isBusy) hideModal('rouletteModal')"><div class="modal-card" id="rouletteModalContent" role="dialog" aria-modal="true" aria-label="Колесо фортуны"></div></div>
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') hideModal('settingsModal')"><div class="modal-card" id="settingsModalContent"></div></div>
-  <div class="modal-backdrop" id="cheatModal" onclick="if(event.target.id==='cheatModal') hideModal('cheatModal')"><div class="modal-card" id="cheatModalContent"></div></div>
   <div class="modal-backdrop" id="prepModal" onclick="if(event.target.id==='prepModal') hideModal('prepModal')"><div class="modal-card" style="max-width:410px;" id="prepModalContent"></div></div>
   <div class="modal-backdrop" id="battleModal"><div class="battle-modal-card" id="battleModalContent"></div></div>
 
-<script defer src="js/game.min.js?v=ab374814bca2"></script>
+<script defer src="js/game.min.js?v=b45c15b57514"></script>
 
 <dialog id="riftBox" aria-labelledby="riftTitle"></dialog>
 <dialog id="soulBox" aria-labelledby="soulTitle" oncancel="event.preventDefault();backSoul()"></dialog>
@@ -167,5 +165,6 @@
   <button class="btn btn-primary" type="submit" value="accept">Подтвердить</button></div>
  </form>
 </dialog>
+
 <dialog id="ledgerBox"></dialog>
 </body></html>

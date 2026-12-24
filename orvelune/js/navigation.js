@@ -33,7 +33,7 @@
         document.querySelector(canSpinRoulette()?'.shortcuts button':'.touchHero')?.focus({preventScroll:true})
       }
     }
-    async function resetDemo() { if (!await gameQuestionBox('Точно сбросить весь прогресс?')) return; state = defaultState();applySouls();Steel.stop();Steel.sync();initArms(state);state.order=newOrder(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];switchTab('home'); }
+    async function resetDemo() { if (!await gameQuestionBox('Точно сбросить весь прогресс?')) return; state = {...defaultState(),fresh03:true};applySouls();Steel.stop();Steel.sync();initArms(state);state.order=newOrder();installBalance(state);cycle();style03(); saveState(); showToast('Прогресс сброшен'); currentArenaOpps=[];switchTab('home'); }
     let toastT = null;
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500); }
 

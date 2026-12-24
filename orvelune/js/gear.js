@@ -1,19 +1,6 @@
 // Equipment catalogue. Atlas columns are sets, rows are armour slots.
 const kitSlots=['Оружие','Шлем','Доспехи','Перчатки','Сапоги']
-const kitSets=[
- ['guard','Ночная стража',4,'Защита +5%','Защита +10%, щит 8% при 35% здоровья'],
- ['grove','Сердце природы',1,'Лечение 2% перед ходом','Лечение 4%, излишек идёт в щит до 4%'],
- ['rage','Гнев небес',1,'Критический множитель +0,08','Множитель +0,16, после двух обычных ударов шанс крита +15 п.п.'],
- ['blood','Кровавая луна',2,'Вампиризм 5%','Вампиризм 12%, лечение 6% за первое убийство или пятое попадание в рейде'],
- ['frost','Вечная мерзлота',2,'Следующий удар врага слабее на 5%','Ослабление 10%, при крите 15%'],
- ['barrier','Астральный барьер',2,'Щит 6% в начале боя','Щит 12% в начале и ещё 5% перед четвёртым ходом'],
- ['phoenix','Ярость Феникса',3,'Входящее лечение +8%','Лечение +12%, одно воскрешение с 15% здоровья'],
- ['dawn','Благословение солнца',3,'Крит союзников +3 п.п.','Крит союзников +5 п.п., первый крит лечит их на 3%'],
- ['abyss','Владыка бездны',3,'Урон +6% при здоровье ниже 50%','Урон +12% ниже 50% здоровья, +18% ниже 25%'],
- ['time','Хранитель времени',4,'Заряд +6, в рейде каждый третий удар +12%','Заряд +16, первая ульта +8%. В рейде каждый третий удар +24%, первый такой +32%'],
- ['dragon','Наследие дракона',4,'По боссам +8%','По боссам +16%, каждый третий удар +24%'],
- ['crown','Королевская воля',1,'Урон отряда +3%','Урон отряда +5%, общий стартовый щит 4%']
-]
+const kitSets=[["guard", "Ночная стража", 4, "−4% входящего", "−7% входящего, при первом падении ниже 35% HP щит 6% после обмена"], ["grove", "Сердце природы", 1, "Перед ходом лечение 1,5% HP", "Перед ходом 3% HP, избыток в щит до 3% HP за ход"], ["rage", "Гнев небес", 1, "+0,08 к крит. множителю", "+0,14 и +12 п.п. шанса после двух некритов до следующего крита"], ["blood", "Кровавая луна", 2, "Вампиризм 5%", "Вампиризм 10%, после пятого удара лечение себе 5% HP один раз"], ["frost", "Вечная мерзлота", 2, "Цели −5% урона на следующий раунд", "−9%, после критического попадания −13% вместо −9%"], ["barrier", "Астральный барьер", 2, "Стартовый щит 6% HP", "Стартовый щит 11%, ещё 5% перед 4-м раундом"], ["phoenix", "Ярость Феникса", 3, "Получаемое лечение +8%", "Получаемое лечение +12%, одно воскрешение с 12% HP"], ["dawn", "Благословение солнца", 3, "Другим союзникам +3 п.п. крита", "Другим +5 п.п., первый крит владельца лечит их на 3% HP"], ["abyss", "Владыка бездны", 3, "При HP <50% урон +7%", "При HP <50% урон +13%, при HP <25% вместо этого +21%"], ["time", "Хранитель времени", 4, "Первая ульта +20% урона", "Ульты в раундах 3, 7 и 11 вместо 4, 8 и 12, каждая +10%"], ["dragon", "Наследие дракона", 4, "По рейдовому боссу +6%", "По рейдовому боссу +10%, каждый третий удар по нему дополнительно +12%"], ["crown", "Королевская воля", 1, "Отряду +2% урона", "Отряду +4% урона и щит 3% HP в начале"]]
 const kitItems=kitSets.flatMap(([set,title,rank],i)=>[1,2,3,4].map(slot=>({
  id:set+slot,name:kitSlots[slot]+' · '+title,slot,rank,set,atlas:Math.floor(i/3),tile:(slot-1)*3+i%3
 })))
@@ -51,7 +38,7 @@ function restoreKit(s,p){
    const id=x.equippedBy,key=id+':'+(m.slot||0),ok=id&&heroBy(id)&&s.owned[id]>0&&!occupied.has(key)
    if(ok)occupied.add(key)
    else if(id)k.repaired=true
-   return {stars:Math.max(1,valid(x.stars,5)),equippedBy:ok?id:null}
+   return {paid:valid(x.paid),stars:Math.max(1,valid(x.stars,5)),equippedBy:ok?id:null}
   }
   if(raw.extra&&(!Array.isArray(raw.extra)||raw.extra.length>2||raw.extra.length&&!item.owned))throw Error('Ошибка копий')
   Object.assign(item,read(item.owned?raw:{}),{extra:(raw.extra||[]).map(read)})
@@ -99,30 +86,29 @@ function kitCounts(slots){
  for(const key of slots){const set=kitModel(key)?.set;if(set)n[set]=(n[set]||0)+1}
  return n
 }
-const kitFactor=n=>[.6,.8,1,1.25,1.5][n-1]
-function kitStats(c,b=baseCardPower(c),slots=kitLoad(c.id),up=null){
- const star=key=>kitCopy(key).stars+(up===key?1:0)
- const w=kitModel(slots[0]),stats=armStats(c,w,b,w?star(slots[0]):1)
- const sets=kitCounts(slots),fx={}
- for(const [key,n] of Object.entries(sets))if(n>=2)fx[key]=n===4?2:1
- let bonus=stats.raw||0,def=stats.def
- for(const key of slots.slice(1)){
-  if(!key)continue
-  const m=kitModel(key),n=star(key),scale=kitFactor(n)*m.rank
-  bonus+=b*scale/100
-  if(m.slot===1||m.slot===2)def+=b*scale/200
+function armorPct(m,stars){return 2+(m.rank+stars-2)*.5}
+function gearStats(c,b,parts){
+ let fx={},counts={},hp=0,attack=0,crit=0,id=''
+ for(let [m,s] of parts){
+  if(!m.slot){
+   id=m.id;attack+=m.rank+2+s+(m.element===c.element?2:0)
+   if(id==='w3_fire')crit+=8
+   if(id==='w4_eclipse')crit+=10
+  }else{
+   const v=armorPct(m,s)
+   if(m.slot<=2)hp+=v
+   if(m.slot===3)attack+=v
+   if(m.slot===4)crit+=v
+   counts[m.set]=(counts[m.set]||0)+1
+  }
  }
- return {...stats,fx,power:b+Math.min(Math.floor(2*b/3),Math.round(bonus+1e-8)),crit:Math.min(.45,stats.crit),def:Math.round(def*(1+.05*(fx.guard||0)))}
+ for(const [k,n] of Object.entries(counts))if(n>=2)fx[k]=n===4?2:1
+ const hpScale=(1+hp/100)*(RANKS[c.rank].hpFactor||1),critMult=1.5+[0,.08,.14][fx.rage||0]
+ const power=Math.round(b*Math.sqrt((1+attack/100)*hpScale*(1+(.1+crit/100)*(critMult-1))/1.05))
+ return {id,power,fx,hpScale,atkScale:1+attack/100,crit:crit/100,critMult,def:hp}
 }
-function kitDay(){
- const k=state.kit,day=utcDay()
- if(k.daily.day!==day)k.daily={day,gift:false,shop:false,tower:0,raid:0,arena:0,exchange:0}
- return k.daily
-}
-function kitReward(mode,floor=0){
- const d=kitDay(),n=Math.min(({tower:30,raid:10,arena:5})[mode]-d[mode],mode==='tower'?(floor%10===0?12:floor%5===0?6:3):5)
- d[mode]+=n;state.kit.marks+=n
- return n
+function kitStats(c,b=baseCardPower(c),slots=kitLoad(c.id),up=null){
+ return gearStats(c,b,slots.filter(Boolean).map(k=>[kitModel(k),kitCopy(k).stars+(up===k?1:0)]))
 }
 function kitGrant(m){
  const a=kitBook(m)

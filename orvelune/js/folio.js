@@ -80,15 +80,15 @@ function openCardModal(id){
  const panel=byId('cardModalContent')
  panel.innerHTML=`<header class="folio-head"><div><strong>${c.name}</strong><small>${c.role}&nbsp;·&nbsp;${c.rank}</small></div><button class="dismiss" aria-label="Закрыть" onclick="hideModal('cardModal')">×</button></header>
  <section class="folio-scroll">${viewer(c)}
- ${qty?armSlot(c):""}<div class="ancestry">${c.race}${c.age?' · '+c.age+' г.':''}<span>${ico(el.icon,16,el.color)} ${el.name} · +25% против стихии «${ELEMENTS[el.beats].name}»</span></div>
- <div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('income','В час',formatNum(getCardIncomeHr(c)))}${metric('cards','Дубли',Math.max(0,qty-1))}</div>
+ ${qty?armSlot(c):""}<div class="ancestry">${c.race}${c.age?' · '+c.age+' г.':''}<span>${ico(el.icon,16,el.color)} ${el.name} · +${Math.round((getElementMult(c.element,el.beats)-1)*100)}% против стихии «${ELEMENTS[el.beats].name}»</span></div>
+ <button class="path03" onclick="journey('card','${id}')">${roleNames[c.combatRole]} · ${talentNames[c.talentId]} ›</button><div class="numbers">${metric('swords','Сила',formatNum(getCardPower(c)))}${metric('star','Тренировка',state.progress.train)}${metric('cards','Дубли',Math.max(0,qty-1))}</div>
  <div class="levelLine"><i style="width:${100*lvl/r.maxLvl}%"></i></div><div class="training">${stat('star',`Ур. ${lvl} / ${r.maxLvl}`)} <span>Предел силы ${formatNum(getCardPower(c,r.maxLvl))}</span></div>
  ${qty&&!maxed?`<div class="price"><strong>${formatNum(getCardPower(c))} → ${formatNum(getCardPower(c,lvl+1))} <em>+${formatNum(getCardPower(c,lvl+1)-getCardPower(c))}</em></strong>
- <div>${stat('cards',cost.spent+' / '+copiesNeeded)}　${stat('coin',formatNum(cost.total))}</div>
- ${cost.extra?`<small>Включено ${formatNum(cost.extra)} за недостающие дубли</small>`:''}
+ <div>${stat('cards',cost.training+' опыта')}　${stat('coin',formatNum(cost.total))}</div>
+ ${state.progress.train<cost.training?`<small class="shortfall">Нужно ещё ${cost.training-state.progress.train} опыта тренировки</small>`:''}
  ${state.coins<cost.total?`<small class="shortfall">Не хватает ${formatNum(cost.total-state.coins)} монет</small>`:''}</div>`:qty?'MAX · Высший уровень':'Пока нет в коллекции'}</section>
  <div class="actions">${qty?`<button class="btn" onclick="chooseHero('${id}')">${ico('heart',17)} В лобби</button>
- <button class="btn btn-primary" ${maxed||state.coins<cost.total?'disabled':''} onclick="upgradeCardLevel('${id}')">${maxed?'Максимум':'Улучшить'}</button>`:`<button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs');selectPack('${c.rank}')">К пакам ${c.rank}</button>`}</div>`
+ <button class="btn btn-primary" ${maxed||state.progress.train<cost.training||state.coins<cost.total?'disabled':''} onclick="upgradeCardLevel('${id}')">${maxed?'Максимум':'Улучшить'}</button>`:`<button class="btn btn-primary" onclick="hideModal('cardModal');switchTab('packs');selectPack('${c.rank}')">К пакам ${c.rank}</button>`}</div>`
  byId('cardModal').classList.add('open')
  mountViewer()
 }

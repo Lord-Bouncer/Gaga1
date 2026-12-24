@@ -45,8 +45,8 @@
     const ELEMENT_KEYS = Object.keys(ELEMENTS);
 
     function getElementMult(atkEl, defEl) {
-      if (ELEMENTS[atkEl]?.beats === defEl) return 1.25;
-      if (ELEMENTS[defEl]?.beats === atkEl && atkEl !== 'light' && atkEl !== 'dark') return 0.85;
+      if (ELEMENTS[atkEl]?.beats === defEl) return ['light','dark'].includes(atkEl)?1.12:1.16;
+      if (ELEMENTS[defEl]?.beats === atkEl && atkEl !== 'light' && atkEl !== 'dark') return 0.90;
       return 1.0;
     }
 
