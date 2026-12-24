@@ -5,11 +5,12 @@ const elem=id=>nodes[id]??={id,style:{setProperty(){},getPropertyValue(){return 
 const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
 o.expectedControls=process.env.TEST_BUILD==='1'?'function':'undefined'
 o.window=o
+Object.assign(o,{URLSearchParams,structuredClone})
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
 vm.runInContext(`(async()=>{
 gameQuestionBox=async()=>true
-assert.equal(CARDS_DB.length,38)
+assert.equal(CARDS_DB.length,40)
 assert.equal(heroBy('e4').art,28)
 assert.equal(heroBy('ss4').art,29)
 assert.equal(heroBy('f4').art,30)
@@ -18,7 +19,7 @@ assert.equal(heroBy('sss4').art,35)
 assert.equal(heroBy('ur4').art,36)
 const ids=[...soulForms.keys()]
 assert(heroScene({id:'s4',art:31,male:true}).includes('s4-home.webp'))
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Леона','Тория','Дракейра','Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Леона','Тория','Дракейра','Квина','Таора','Фрея','Мэй','Никта','Руна','Вивьен','Селена'])
 assert.equal(soulButton(heroBy('f1')),'')
 state.settings.uiSounds=false;state.settings.packSounds=false
 for(const id of ids){state.owned[id]=3;state.cardLevels[id]=7}
@@ -43,7 +44,7 @@ for(const id of ids){
  }
 }
 console.log('forms, preview, lobby, repeated switching, balance OK')
-assert.deepEqual(ids.map(id=>heroBy(id).name),['Леонард','Торин','Дракейр','Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
+assert.deepEqual(ids.map(id=>heroBy(id).name),['Леонард','Торин','Дракейр','Квинн','Таор','Фрей','Мэйдзин','Никт','Рунар','Виан','Селерион'])
 state.settings.heroAvatar=true
 assert(accountPortrait().includes(state.favorite+'-small'))
 assert(soulSearch(heroBy('a2')).includes('Мэйдзин'))
@@ -73,9 +74,9 @@ for(const [anim,count] of [[false,1],[true,1],[true,5],[false,5]]){
 await resetDemo();assert.equal(typeof applyCheat,expectedControls)
 console.log('animated and instant packs, duplicates, multi, release controls OK')
 assert.equal(RANK_KEYS.length,10)
-assert.equal(CARDS_DB.filter(c=>c.rank==='SP').length,3)
-assert.deepEqual(['dark','nature','water','light','fire'].map(el=>CARDS_DB.filter(c=>c.element===el).length),[7,7,8,8,8])
-for(const id of ['sp1','sp2','sp3']){
+assert.equal(CARDS_DB.filter(c=>c.rank==='SP').length,5)
+assert.deepEqual(['dark','nature','water','light','fire'].map(el=>CARDS_DB.filter(c=>c.element===el).length),[8,8,8,8,8])
+for(const id of ['sp1','sp2','sp3','sp4','sp5']){
  const c=heroBy(id)
  assert.equal(baseCardPower(c,100),750000)
  assert.equal(getCardIncomeHr(c,100),30000)
