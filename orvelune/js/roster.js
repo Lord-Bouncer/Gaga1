@@ -37,7 +37,9 @@ const CARDS_DB = [
 {"id": "ur4", "art": 36, "name": "Лианора", "role": "Повелительница приливов", "race": "Дух океана", "age": "417", "lobbyEyes": 31, "lift": 12, "rank": "UR", "element": "water", "title": "Повелительница приливов · Дух океана · 417 г.", "talentId": 1, "combatRole": 0, "factionId": null},
 {"id": "sp1", "art": 37, "name": "Леона", "role": "Королевская охотница", "race": "Странница иных миров", "lift": 7, "rank": "SP", "element": "dark", "title": "Королевская охотница · Странница иных миров", "talentId": 8, "combatRole": 2, "factionId": null},
 {"id": "sp2", "art": 38, "name": "Тория", "role": "Хранительница страниц", "race": "Странница иных миров", "lift": 9, "rank": "SP", "element": "nature", "title": "Хранительница страниц · Странница иных миров", "talentId": 14, "combatRole": 4, "factionId": null},
-{"id": "sp3", "art": 39, "name": "Дракейра", "role": "Нефритовый дракон", "race": "Владычица драконов", "lift": 14, "rank": "SP", "element": "water", "title": "Нефритовый дракон · Владычица драконов", "talentId": 16, "combatRole": 5, "factionId": null}
+{"id": "sp3", "art": 39, "name": "Дракейра", "role": "Нефритовый дракон", "race": "Владычица драконов", "lift": 14, "rank": "SP", "element": "water", "title": "Нефритовый дракон · Владычица драконов", "talentId": 16, "combatRole": 5, "factionId": null},
+{"id": "sp4", "art": 40, "name": "Квина", "role": "Стражница Севера", "race": "Человек", "lift": 10, "rank": "SP", "element": "nature", "title": "Стражница Севера · Человек", "talentId": 1, "combatRole": 0, "factionId": null, "releaseVersion": 1},
+{"id": "sp5", "art": 41, "name": "Таора", "role": "Хозяйка ночи", "race": "Человек", "lift": 14, "rank": "SP", "element": "dark", "title": "Хозяйка ночи · Человек", "talentId": 4, "combatRole": 1, "factionId": null, "releaseVersion": 1}
 ]
 const cardsById=new Map(CARDS_DB.map(card=>[card.id,card]))
 const heroBy=id=>cardsById.get(id)
@@ -48,6 +50,7 @@ const talentText=['Стартовый щит себе 12% HP','На фронте
 // Eye line in percent of the original images: card x/y, then lobby x/y.
 // Keep alternate forms independent from the collection ID.
 const faceAnchors={
+ 40:[51,23,54,24],sp4:[54,23,53,23],41:[52,16,50,25],sp5:[50,21,49,23],
  39:[53,22,50,21],sp3:[47,25,52,24],
  37:[55,22,52,26],38:[52,31,52,30],sp1:[52,25,54,27],sp2:[51,22,52,30],
  0:[50,24,38,28],1:[61,25,55,36],2:[57,27,50,21],3:[49,24,47,26],
