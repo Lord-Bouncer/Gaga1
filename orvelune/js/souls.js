@@ -20,7 +20,8 @@ function soulCard(id,male){
  return c
 }
 function soulSearch(c){
- return soulForms.has(c.id)?[soulCard(c.id,false),soulCard(c.id,true)].map(v=>v.name+' '+v.title).join(' '):c.name+' '+c.title
+ const tags=' '+[roleNames[c.combatRole],talentNames[c.talentId],ELEMENTS[c.element].name,c.id,c.factionId].filter(Boolean).join(' ')
+ return tags+(soulForms.has(c.id)?[soulCard(c.id,false),soulCard(c.id,true)].map(v=>v.name+' '+v.title).join(' '):c.name+' '+c.title)
 }
 function restoreSouls(src){
  const data={forms:{}}

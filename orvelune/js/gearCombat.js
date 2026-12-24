@@ -132,10 +132,10 @@ function runRound03(b, random = Math.random) {
       kitWard(x, 0.07 * x.maxHp)
     }
   }
-  function hit(a, d, n, crit = false) {
+  function hit(a, d, n, crit = false, details = null) {
     const amount = Math.round(n)
     d.loss += amount
-    hits.push({ a, d, amount, crit })
+    hits.push({ a, d, amount, crit, details })
   }
   for (const [us, them] of [
     [A, B],
@@ -251,7 +251,23 @@ function runRound03(b, random = Math.random) {
         (1 + Math.min(0.65, Math.max(-0.25, add - (a.weak || 0)))) *
         (1 - D) *
         (raid?.type === 2 && r % 3 === 0 ? 0.75 : 1)
-      hit(a, d, amount, crit)
+      hit(
+        a,
+        d,
+        amount,
+        crit,
+        b.trace
+          ? {
+              atk: a.atk,
+              element: getElementMult(a.element, d.element),
+              ult,
+              cm,
+              outgoing: Math.min(0.65, Math.max(-0.25, add - (a.weak || 0))),
+              D,
+              surge: raid?.type === 2 && r % 3 === 0,
+            }
+          : null,
+      )
       if (a.k === 2 && d !== lead && us.filter((z) => z.k === 2).length === 1)
         hit(a, lead, Math.round(amount) * 0.27, crit)
     }
@@ -288,6 +304,30 @@ function runRound03(b, random = Math.random) {
     heal03(a, a.healing, r)
     a.dead = !a.hp
     a.shield = a.ward > 0
+  }
+  if (b.trace) {
+    b.trace.push(
+      hits.map(({ a, d, amount, details: h }) => {
+        const pct = (x) => Math.round(x * 100) + '%'
+        let caption = (a.name || 'Босс') + ' → ' + (d.name || 'Босс') + ' · ' + amount
+        if (h)
+          caption +=
+            ' (ATK ' +
+            h.atk +
+            ' × стихия ' +
+            h.element +
+            (h.ult ? ' × ульта 1,55' : '') +
+            (h.cm > 1 ? ' × крит ' + h.cm.toFixed(2) : '') +
+            ' × усиление ' +
+            pct(1 + h.outgoing) +
+            ' × после защиты ' +
+            pct(1 - h.D) +
+            (h.surge ? ' × волна 0,75' : '') +
+            ')'
+        else if (a.card) caption += ' (дополнительный удар по фронту)'
+        return caption
+      }),
+    )
   }
   return hits
 }

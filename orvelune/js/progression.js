@@ -30,6 +30,8 @@ function installBalance(p) {
   delete p.fresh03
   const q = (p.progress = {
     version: 3,
+    origin: fresh ? 'new' : 'migrated',
+    journal: [],
     catalog: 1,
     day: { id: day - 1, fights: 0, raids: 0, tower: 0 },
     week: { id: weekOf(day) - 1, fights: 0, raids: 0, paid: [0, 0, 0] },
@@ -165,6 +167,10 @@ function cycle(day = utcDay()) {
     q.seasonBest = state.arena.trophies
     q.season = balanceSeason(day)
   }
+  if (q.week.id === wk && q.week.reserveEnabled) {
+    const skipped = day - q.day.id - (q.day.done ? 1 : 0)
+    q.week.missed = Math.min(3 - (q.week.recovered || 0), (q.week.missed || 0) + skipped)
+  }
   if (q.week.id < wk) {
     q.theme = null
     q.week = { id: wk, fights: 0, raids: 0, paid: [0, 0, 0] }
@@ -232,6 +238,7 @@ function activity(mode) {
   state.coins += gold
   state.kit.marks += marks
   q.train += train
+  w.earned = (w.earned || 0) + train
   addXP(xp)
   state.rift.shards += frag
   if (state.rift.shards >= 100) {
@@ -239,6 +246,7 @@ function activity(mode) {
     state.packInventory.SP++
     msg += ' · Пак SP'
   }
+  logEntry03({ mode, source: 'activity', gold, train, marks, frag, xp })
   return (
     '+' + gold + ' монет · +' + train + ' трен. · +' + marks + ' ✧ · +' + frag + ' SP · +' + xp + ' XP' + msg
   )
@@ -345,6 +353,11 @@ function validateWallet03(q, p) {
     ),
   )
   check(q.medals && q.week && q.day)
+  check(
+    !q.journal ||
+      (Array.isArray(q.journal) && q.journal.length <= 24 && q.journal.every((x) => x && natural(x.seq))),
+  )
+  check(!q.week.earned || (natural(q.week.earned) && q.week.earned <= 490))
   for (const t of [p.tower, q.practice].filter(Boolean)) {
     check(natural(t.floor) && t.floor >= 1 && natural(t.maxFloor))
     const r = t.coast
@@ -385,4 +398,37 @@ function validateWallet03(q, p) {
       enemySquad: opp.squad,
     }
   }
+}
+
+// Bounded, profile-local records. No player names, external IDs or network writes.
+function logEntry03(data) {
+  const q = progress()
+  q.serial = (q.serial || 0) + 1
+  const list = (q.journal ??= [])
+  list.unshift({ seq: q.serial, day: q.day.id, version: q.version, catalog: q.catalog, ...data })
+  list.length = Math.min(24, list.length)
+}
+function logCombat03(b, result) {
+  const team = b.mySquad.map((f) => ({
+    id: f.id,
+    level: f.lvl,
+    role: f.k,
+    damage: Math.round(f.damage),
+    fell: f.fell || null,
+    gear: kitLoad(f.id)
+      .filter(Boolean)
+      .map((key) => [key, kitCopy(key).stars]),
+  }))
+  logEntry03({
+    source: 'battle',
+    mode: b.raid ? 'raid' : b.cfg.mode,
+    team,
+    result,
+    rounds: b.trace.length,
+    tactic: progress().tactic,
+    floor: b.cfg.td?.floor,
+    opponent: b.cfg.opp?.id,
+    boss: b.raid?.type,
+    tier: b.raid ? progress().raidTier : undefined,
+  })
 }

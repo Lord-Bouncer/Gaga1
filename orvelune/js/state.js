@@ -52,7 +52,7 @@
         owned: {}, souls:restoreSouls(),
         cardLevels: {},
         squadOrder: [],
-        packInventory: { F: 5, E: 0, D: 0, C: 0, A: 0, S: 0, SS: 0, SSS: 0, UR: 0, SP: 0 },
+        packInventory: Object.fromEntries(PACKS.map(p=>[p.id,p.id==='F'?5:0])),
         rift:restoreRift(),
         items: { heal: 2, shield: 1, fury: 1, ult: 1, revive: 0 },
         selectedPackId: 'F',

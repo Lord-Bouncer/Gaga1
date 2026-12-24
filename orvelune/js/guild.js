@@ -176,7 +176,7 @@ function raidRun(practice=false){
  if(potion&&(!ITEM_KEYS.includes(potion)||!practice&&!state.items[potion]))return gameQuestionBox('Сначала купи зелье в лавке или выбери тренировку.','notice')
  const boss=enemy03({isBoss:true,maxHp:1e9,atk:.56*P,element:raidEls[type]})
  setupTeam03(party,q.tactic)
- const b={mySquad:party,enemySquad:[boss],cfg:{},raid:{type,P},target,potion},steps=[]
+ const b={trace:[],mySquad:party,enemySquad:[boss],cfg:{},raid:{type,P},target,potion},steps=[]
  for(b.round=1;b.round<=10&&alive03(party).length;b.round++){
   const hits=runRound03(b)
   steps.push({damage:1e9-boss.hp,critical:hits.some(h=>h.crit),hp:party.map(x=>Math.ceil(x.hp*100/x.maxHp))})
@@ -194,6 +194,7 @@ function raidRun(practice=false){
   q[key]=Math.max(q[key]||0,damage)
   s.badges.fights=(s.badges.fights||0)+1;s.badges['b'+type]=1;s.badges.bosses=raidNames.filter((_,i)=>s.badges['b'+i]).length
   s.raidTeam=raidGroup.slice();s.attempts++;s.last={day:s.day,damage,type,steps,tier,potion}
+  logCombat03(b,damage+' урона'+(potion?' · зелье':''))
   riftReward=activity('raid')
  }))return
  renderTopbarAndIdle();renderLobby()
@@ -205,7 +206,8 @@ function raidRun(practice=false){
   sheet('Итоги рейда',`<section class="spoils">${achievementMedal(17)}<small>${raidNames[type]} · ${steps.length} из 10 раундов</small>
    <h3>${formatNum(damage)} урона</h3><p>${potion?'Усиленный · '+(b.used?'зелье сработало':'зелье сохранено'):['Без медали','Бронза','Серебро','Золото'][medal]+' · '+points+' очк.'}</p>
    <p>${riftReward}</p><p>Осталось атак · ${2-s.attempts}</p>
-   ${act('К рейду','raidPick()',true,true)}</section>`)
+   <button id="raidReport" class="path03">По раундам</button>${act('К рейду','raidPick()',true,true)}</section>`)
+  byId('raidReport').onclick=()=>roundReport03(b.trace,showRaidResult)
  }
  let frame=0
  paintGuild()

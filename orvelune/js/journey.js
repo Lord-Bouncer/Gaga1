@@ -322,6 +322,7 @@ function journey(tab = 'home', id) {
     d = q.day,
     w = q.week
   const pages = {
+    log: () => journal03(),
     card: () => hero03(id),
     wish: () => wishes03(id),
     album: album03,
@@ -350,9 +351,11 @@ function journey(tab = 'home', id) {
    ['album', 'Лавка страниц'],
    ['train', 'Наставник'],
    ['tower', 'Повторы Башни'],
+   ['log', 'Журнал'],
  ]
    .map(([k, n]) => kgBtn(n, `journey('${k}')`))
    .join('')}</div>
+ ${typeof weekendPanel03 === 'function' ? weekendPanel03() : ''}
  <p>Рекорд рейда · ${q.raidBest || 0} · с зельем ${q.boostedBest || 0}<br>${Object.entries(q.raidAwards || {})
    .map(([k, v]) => k + ' · ' + ['—', 'Бронза', 'Серебро', 'Золото'][v])
    .join(' / ')}</p>
@@ -374,5 +377,75 @@ function journey(tab = 'home', id) {
     'Путь героя · ' + q.train + ' опыта',
     `<section class="pathPanel03">${(pages[tab] || home)()}</section>`,
     tab === 'home' ? null : () => journey(),
+  )
+}
+function roundReport03(trace, back) {
+  kgSheet(
+    'Урон до щитов и отсечения избытка',
+    trace
+      .map(
+        (lines, i) =>
+          '<details ' +
+          (!i ? 'open' : '') +
+          '><summary>Раунд ' +
+          (i + 1) +
+          '</summary>' +
+          lines.map((x) => '<p>' + safeText(x) + '</p>').join('') +
+          '</details>',
+      )
+      .join(''),
+    back,
+  )
+}
+function journal03() {
+  const names = { arena: 'Арена', tower: 'Башня', raid: 'Рейд', reserve: 'Компенсация' }
+  return (
+    (progress().journal || [])
+      .map((x) => {
+        const label = names[x.mode] || 'Бой'
+        const result =
+          x.source === 'battle'
+            ? x.result
+            : '+' +
+              x.gold +
+              ' монет, ' +
+              x.train +
+              ' опыта, ' +
+              x.marks +
+              ' ✧, ' +
+              x.frag +
+              ' SP, ' +
+              x.xp +
+              ' XP'
+        const title = '№' + x.seq + ' · ' + label + (x.floor ? ' · этаж ' + x.floor : '') + ' · ' + result
+        if (!Array.isArray(x.team)) return '<p>' + safeText(title) + '</p>'
+        return (
+          '<details><summary>' +
+          safeText(title) +
+          '</summary>' +
+          x.team
+            .map(
+              (f) =>
+                '<p>' +
+                safeText(
+                  (heroBy(f.id)?.name || f.id) +
+                    ' · ур. ' +
+                    f.level +
+                    ' · ' +
+                    roleNames[f.role] +
+                    ' · урон ' +
+                    f.damage,
+                ) +
+                '<br>' +
+                safeText(
+                  (f.gear || []).map(([k, s]) => (kitModel(k)?.name || k) + ' ' + s + '★').join(', '),
+                ) +
+                '</p>',
+            )
+            .join('') +
+          '</details>'
+        )
+      })
+      .join('') || 'Здесь появятся последние 24 записи о боях и наградах за активность.'
   )
 }

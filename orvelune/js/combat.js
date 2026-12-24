@@ -396,6 +396,7 @@ function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
  if(!rehearsal){
  const ok=atomic03(()=>{
   cycle()
+  if(!(tower&&progress().practice))logCombat03(b,b.surrendered?'Выход':win?'Победа':draw?'Ничья':'Поражение')
   if(!tower){
    const a=state.arena
    if(!progress().pending)return false
@@ -431,7 +432,8 @@ function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
  }
  Steel.play(win?'win':'lose')
  let more=''
- if(!b.surrendered&&!win){note+=lesson03(b);more='<button class="path03" onclick="retryLesson()">Повтор с заменой · без наград</button>'}
+ if(b.trace?.length)more='<button class="path03" onclick="roundReport03(battle.trace)">По раундам</button>'
+ if(!b.surrendered&&!win){note+=lesson03(b);more+='<button class="path03" onclick="retryLesson()">Повтор с заменой · без наград</button>'}
  byId('bEndPanel').innerHTML=battleResultHTML(win,rehearsal?'Тренировка':tower?'Башня · '+td.floor:'Арена',draw?'Ничья':win?'Победа':b.surrendered?'Выход':cfg.previewRounds?'Разбор':'Поражение',prizes,note,more)
  focusBattlePanel(byId('bEndOverlay'),true)
 }
@@ -491,7 +493,7 @@ function launchEliminationBattle(resume=false){
  hideModal('prepModal')
  Steel.play('block',0,.82)
  battleAuto=true;battlePaused=false;isBusy=true
- battle={cfg,mySquad,enemySquad,turn:'my',round:1,myActorCursor:0,enActorCursor:0,turnCount:0,selectedAllyIdx:0,waitingManual:false,elapsedSec:0,actionText:'Бой начался',actionSide:null,usedItems:{},enemyPots:{},rolls:cfg.rolls,cursor:0,buff:cfg.buff||0,finished:false}
+ battle={trace:[],cfg,mySquad,enemySquad,turn:'my',round:1,myActorCursor:0,enActorCursor:0,turnCount:0,selectedAllyIdx:0,waitingManual:false,elapsedSec:0,actionText:'Бой начался',actionSide:null,usedItems:{},enemyPots:{},rolls:cfg.rolls,cursor:0,buff:cfg.buff||0,finished:false}
  renderBattleModalShell()
  byId('battleModal').classList.add('open')
  startBattleClock();scheduleNextTurn(800)

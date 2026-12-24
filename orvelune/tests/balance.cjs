@@ -3,7 +3,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict')
 let db={},nodes={},broken='',fail=false
 const elem=id=>nodes[id]??={id,style:{setProperty(){},getPropertyValue(){return ''},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},contains(){return false},toggle(){}},querySelector:elem,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},removeAttribute(){},appendChild(){},insertAdjacentHTML(){},replaceChildren(){},append(){},getAttribute(){},add(){},remove(){},scrollTo(){},parentElement:{querySelector:elem},focus(){},showModal(){this.open=true},close(){this.open=false},value:'',scrollTop:0}
 const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),documentElement:elem('html'),getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:elem,addEventListener(){}},localStorage:{getItem:k=>db[k],setItem:(k,v)=>{if(fail)throw Error('quota');db[k]=v}},history:{pushState(){},back(){}},innerHeight:844,innerWidth:390,addEventListener(){},matchMedia:()=>({matches:false}),scrollTo(){},setInterval(){},clearInterval(){},requestAnimationFrame:fn=>fn(),setTimeout(fn,delay){if(delay===2450||delay===2850||delay===1020||delay===3550)fn()},clearTimeout(){},navigator:{},performance,URL,console,assert,location:{reload(){}},Image:class{set src(s){if(s===broken||!fs.existsSync(s.split('?')[0]))this.onerror();else this.onload()}},setBroken:v=>broken=v,fail:v=>fail=v}
-o.structuredClone=structuredClone
+o.URLSearchParams=URLSearchParams;o.structuredClone=structuredClone
 o.full=process.env.FULL==="1";o.window=o
 vm.createContext(o)
 vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
@@ -25,7 +25,7 @@ for(;day<monday+7;day++){
  for(let n=0;n<9;n++)activity(n<4?'tower':'arena')
  for(let n=0;n<3;n++)activity('raid')
 }
-assert.equal(progress().train,490)
+assert.equal(progress().train,490);assert.equal(progress().week.earned,490);assert.equal(progress().journal.length,24)
 assert.equal(state.coins,3600+7*3600+4900)
 assert.equal(state.kit.marks,140)
 assert.equal(state.rift.shards,68)
@@ -39,6 +39,23 @@ payTrail([12000,35,135]);assert.deepEqual(progress().queue,[560,9,15])
 cycle();cycle()
 assert.deepEqual(progress().queue,[0,0,0])
 assert.deepEqual(progress().week.paid,[560,9,15])
+if(typeof weekendAvailable03==='function'){
+ state=structuredClone(reserve)
+ day=monday+7;cycle();progress().week.reserveEnabled=true
+ day+=5;cycle()
+ assert.equal(progress().week.missed,3)
+ for(const mode of ['tower','tower','tower','arena','arena','arena','raid','raid'])activity(mode)
+ assert(weekendAvailable03());claimWeekend03();claimWeekend03();claimWeekend03()
+ assert.equal(progress().week.recovered,2)
+ assert.equal(progress().week.earned,108)
+ day++;cycle()
+ for(const mode of ['arena','arena','arena','arena','arena','arena','raid','raid'])activity(mode)
+ assert(weekendAvailable03());claimWeekend03()
+ assert.equal(progress().week.recovered,3)
+ assert(!weekendAvailable03())
+ assert.equal(progress().week.earned,192)
+ console.log('Weekend experiment OK')
+}
 Date.now=clock
 state=structuredClone(reserve)
 const original=Math.random

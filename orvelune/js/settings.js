@@ -60,9 +60,33 @@
       byId('cheatModalContent').scrollTop=0;
     }
 
+// Only the separate test build exposes the weekly trial. Recover a missed
+// objective for each 3+1 additional activities, without increasing the cap.
+function weekendAvailable03(){
+ 
+ const {day:d,week:w}=progress()
+ return !!(w.reserveEnabled&&(d.id+3)%7>=5&&w.missed>0&&(w.recovered||0)<3&&d.fights>=6&&d.raids>=2&&(d.recovered||0)<(d.tower===3?2:1)&&d.done&&(w.earned||0)+24<=490)
+}
+function claimWeekend03(){
+ cycle()
+ if(!weekendAvailable03())return
+ if(atomic03(()=>{
+  const {day:d,week:w}=progress()
+  d.recovered=(d.recovered||0)+1;w.missed--;w.recovered=(w.recovered||0)+1;w.earned+=24
+  progress().train+=24;state.coins+=1000;state.kit.marks+=2;addXP(30)
+  logEntry03({source:'activity',mode:'reserve',train:24,gold:1000,marks:2,xp:30,frag:0})
+ })){renderTopbarAndIdle();journey()}
+}
+function weekendPanel03(){
+ const {week:w}=progress()
+ if(!w.reserveEnabled)return ''
+ return '<p>Запас недели · пропущено '+(w.missed||0)+'. В субботу и воскресенье за 6 боёв и 2 рейда можно вернуть цель. За три зачётных боя Башни в этот день доступна ещё одна.</p>'+kgBtn('Вернуть цель','claimWeekend03()',true,weekendAvailable03())
+}
+
     function testProgressControls(){
       const g=guild()
       return `<section class="testProgress">
+        <button onclick="progress().week.reserveEnabled=!progress().week.reserveEnabled;saveState();openCheatModal()">Запас выходного дня · ${progress().week.reserveEnabled?'вкл':'выкл'}</button>
         <h3>Двойственность души</h3>
         <button onclick="applyCheat('souls')">Получить карты с двумя обликами</button>
         <small>${[...soulOriginals.values()].map(c=>c.name).join(', ')} · без повторных копий</small>
