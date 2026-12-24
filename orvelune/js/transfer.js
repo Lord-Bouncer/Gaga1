@@ -1,9 +1,11 @@
-function exportGame(){
+function exportGame(previous=false){
  if(isBusy)return
- const url=URL.createObjectURL(new Blob([JSON.stringify({game:'ORVELUNE',state})],{type:'application/json'}))
+ const snapshot=previous?JSON.parse(localStorage.getItem(STORAGE_KEY+'_before03')):state
+ if(!snapshot)return
+ const url=URL.createObjectURL(new Blob([JSON.stringify({game:'ORVELUNE',state:snapshot})],{type:'application/json'}))
  const a=document.createElement('a')
  a.href=url
- a.download='Orvelune-'+getTodayStr()+'.json'
+ a.download=(previous?'Orvelune-before-03-':'Orvelune-')+getTodayStr()+'.json'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
@@ -29,7 +31,7 @@ async function importGame(file){
   clean.settings.musicVolume=Math.min(90,clean.settings.musicVolume)
   for(const [k,,lo,hi] of comfortFields)if(Number.isFinite(p.settings?.[k]))clean.settings[k]=Math.max(lo,Math.min(hi,p.settings[k]))
   for(const k of ["night","calm"])clean.settings[k]=!!p.settings?.[k]
-  clean.battleSpeed=[1,2].includes(p.battleSpeed)?p.battleSpeed:1; clean.arena.maxEnergy=5
+  clean.battleSpeed=[1,2].includes(p.battleSpeed)?p.battleSpeed:1; clean.arena.maxEnergy=6
   for(const {id} of CARDS_DB){
    for(const k of ['owned','cardLevels'])if(Number.isSafeInteger(p[k]?.[id])&&p[k][id]>0)clean[k][id]=p[k][id]
    if(p.favorite===id)clean.favorite=id
@@ -41,6 +43,12 @@ async function importGame(file){
   if(!Number.isSafeInteger(clean.tower.floor)||clean.level<1||clean.level>100||!await gameQuestionBox('Заменить текущий прогресс сохранением из файла?'))return
   localStorage.setItem(STORAGE_KEY+'_backup',JSON.stringify(state))
   clean.order=restoreOrder(p.order);initArms(clean,p)
+  if(p.progress)clean.progress=structuredClone(p.progress)
+  if(PACKS.some(x=>x.id===p.selectedPackId))clean.selectedPackId=p.selectedPackId
+  if(p.tower.coast)clean.tower.coast=structuredClone(p.tower.coast)
+  clean.tower.crimsonCrest=!!p.tower.crimsonCrest
+  for(const k of ['owned','cardLevels','packInventory'])for(const [id,n] of Object.entries(p[k]||{}))if(/^[a-zA-Z0-9_-]+$/.test(id)&&Number.isSafeInteger(n)&&n>=0)clean[k][id]=n
+  installBalance(clean)
   const previous=state
   state=clean
   if(!saveState()){state=previous;return}

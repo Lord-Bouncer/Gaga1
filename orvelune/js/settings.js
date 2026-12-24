@@ -32,11 +32,136 @@
           </div>
         </div>
         <div class="book"><button onclick="exportGame()">Экспорт</button><button onclick="byId('loadGame').click()">Импорт</button><input id="loadGame" type="file" accept=".json" hidden onchange="importGame(this.files[0])"></div>
+        ${localStorage.getItem(STORAGE_KEY+"_before03")?'<button class="btn" onclick="exportGame(true)">Скачать копию до переработки</button>':''}
         ${localStorage.getItem(STORAGE_KEY+"_beforeGear")?'<button class="btn" onclick="restoreBeforeGear()">Восстановить профиль до снаряжения</button>':""}
         <button class="btn btn-primary" style="width:100%;" onclick="hideModal('settingsModal')">Готово</button>`;
       document.getElementById('settingsModal').classList.add('open');
     }
     function toggleSetting(key, val) { state.settings[key] = val; document.documentElement.classList.toggle('light',!!state.settings.light); saveState(); if(key==='music'){Steel.activate();Steel.sync()}else if(key==='battleSounds'){if(val)Steel.play('crit');else Steel.stop()}else if(val)SoundFX.click(); }
+
+    function openCheatModal() {
+      SoundFX.click();
+      document.getElementById('cheatModalContent').innerHTML = `
+        <div style="font-size:16px;font-weight:900;color:var(--gold-bright);display:flex;align-items:center;gap:7px;">${ico('wrench', 17, 'var(--gold)')} Панель читов (DEV)</div>
+        ${testProgressControls()}
+        <div style="display:flex;flex-direction:column;gap:7px;width:100%;">
+          <button class="btn" onclick="applyCheat('coins100k')">${ico('coin', 14)} +100 000 монет</button>
+          <button class="btn btn-primary" style="width:100%;" onclick="applyCheat('coins1m')">${ico('coin', 14)} +1 000 000 монет</button>
+          <button class="btn btn-crimson" style="width:100%;" onclick="applyCheat('packs5')">${ico('pack', 14)} +5 паков КАЖДОГО ранга (F → SP)</button>
+          <button class="btn btn-emerald" style="width:100%;" onclick="applyCheat('unlockAll')">${ico('cards', 14)} Открыть все ${CARDS_DB.length} карт (тест всех рамок)</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('resetRoulette')">${ico('roulette', 14, 'var(--gold)')} Сбросить таймер рулетки (крутить снова)</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('potions5')">${ico('potion', 14, 'var(--emerald)')} +5 ВСЕХ зелий (включая Воскрешение)</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('trophies300')">${ico('trophy', 14, 'var(--gold)')} +300 кубков Арены (тест Лиг)</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('towerBoss')">${ico('tower', 14, 'var(--crimson-glow)')} Прыгнуть к следующему Боссу Башни</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('train5k')">+5 000 опыта тренировки карт</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('xp5k')">${ico('bolt', 14, 'var(--ice)')} +5 000 XP + Энергия Арены</button>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('cheatModal')">Закрыть</button>`;
+      document.getElementById('cheatModal').classList.add('open');
+      byId('cheatModalContent').scrollTop=0;
+    }
+
+// Only the separate test build exposes the weekly trial. Recover a missed
+// objective for each 3+1 additional activities, without increasing the cap.
+function weekendAvailable03(){
+ 
+ const {day:d,week:w}=progress()
+ return !!(w.reserveEnabled&&(d.id+3)%7>=5&&w.missed>0&&(w.recovered||0)<3&&d.fights>=6&&d.raids>=2&&(d.recovered||0)<(d.tower===3?2:1)&&d.done&&(w.earned||0)+24<=490)
+}
+function claimWeekend03(){
+ cycle()
+ if(!weekendAvailable03())return
+ if(atomic03(()=>{
+  const {day:d,week:w}=progress()
+  d.recovered=(d.recovered||0)+1;w.missed--;w.recovered=(w.recovered||0)+1;w.earned+=24
+  progress().train+=24;state.coins+=1000;state.kit.marks+=2;addXP(30)
+  logEntry03({source:'activity',mode:'reserve',train:24,gold:1000,marks:2,xp:30,frag:0})
+ })){renderTopbarAndIdle();journey()}
+}
+function weekendPanel03(){
+ const {week:w}=progress()
+ if(!w.reserveEnabled)return ''
+ return '<p>Запас недели · пропущено '+(w.missed||0)+'. В субботу и воскресенье за 6 боёв и 2 рейда можно вернуть цель. За три зачётных боя Башни в этот день доступна ещё одна.</p>'+kgBtn('Вернуть цель','claimWeekend03()',true,weekendAvailable03())
+}
+
+    function testProgressControls(){
+      const g=guild()
+      return `<section class="testProgress">
+        <button onclick="progress().week.reserveEnabled=!progress().week.reserveEnabled;saveState();openCheatModal()">Запас выходного дня · ${progress().week.reserveEnabled?'вкл':'выкл'}</button>
+        <h3>Двойственность души</h3>
+        <button onclick="applyCheat('souls')">Получить карты с двумя обликами</button>
+        <small>${[...soulOriginals.values()].map(c=>c.name).join(', ')} · без повторных копий</small>
+        <h3>Оружие</h3>
+        <div class="testRow">
+          <select id="testWeapon" aria-label="Выбрать оружие">${arsenal.map(w=>`<option value="${w.id}">${gradeW[w.rank]} · ${w.name}</option>`).join('')}</select>
+          <button onclick="testWeaponGrant(byId('testWeapon').value)">Выдать</button>
+        </div>
+        <small>Повторная выдача добавит один дубль</small>
+        <button onclick="testWeaponGrant('all')">Все ${arsenal.length} предметов + дубли</button>
+        <h3>Снаряжение</h3><button onclick="kitCheat()">48 предметов, дубли и знаки</button><h3>Гильдия${g?' · Ур. '+g.lvl+' / 20':''}</h3>
+        ${!g?'<small>Для прокачки вступи в гильдию</small>':g.lvl>=20?'<small>Достигнут максимальный уровень</small>':
+        `<div class="testRow"><button onclick="testGuildLevel('one')">+1 ур.</button>
+          <button onclick="testGuildLevel('crest')">Герб · ур. ${5*(1+Math.floor(g.lvl/5))}</button>
+          <button onclick="testGuildLevel('max')">Макс. 20</button></div>`}
+      </section>`
+    }
+
+    function testWeaponGrant(id){
+      const all=id==='all',pick=all?arsenal[0]:armBy(id)
+      if(!pick)return
+      const duplicate=bag(pick).owned
+      if(all)for(const w of arsenal){grantArm(w);bag(w).duplicates+=11}
+      else grantArm(pick)
+      resetShelf(true)
+      hideModal('cheatModal')
+      switchTab('weapons')
+      byId('armory').scrollTop=0
+      showToast(all?'Выдан весь арсенал и дубли':pick.name+(duplicate?' · +1 дубль':' · получено'))
+    }
+
+    function testGuildLevel(mode){
+      GuildService.tick()
+      const g=guild()
+      if(!g||g.lvl>=20)return
+      const target={one:g.lvl+1,crest:5*(1+Math.floor(g.lvl/5)),max:20}[mode]
+      if(!Number.isInteger(target))return
+      // Add whole levels while preserving earned XP below the cap.
+      for(let lvl=g.lvl;lvl<target;lvl++)giveXP(guildXP(lvl))
+      saveState()
+      hideModal('cheatModal')
+      guildUI('quests')
+      showToast('Гильдия · Ур. '+g.lvl)
+    }
+
+    function applyCheat(type) {
+      if (type === 'coins100k') { state.coins += 100000; showToast('+100 000 монет'); }
+      else if (type === 'coins1m') { state.coins += 1000000; showToast('+1 000 000 монет'); }
+      else if (type === 'packs5') { for (const r of RANK_KEYS) state.packInventory[r] = (state.packInventory[r] || 0) + 5; showToast('+5 паков всех рангов'); }
+      else if(type==='souls'){for(const id of soulForms.keys())state.owned[id]=Math.max(1,state.owned[id]||0);showToast('Карты с двумя обликами доступны в коллекции')}
+      else if (type === 'unlockAll') { for (const c of CARDS_DB) state.owned[c.id] = Math.max(2, state.owned[c.id] || 0); showToast(`Все ${CARDS_DB.length} карт открыты (по x2)`); }
+      else if (type === 'resetRoulette') { state.roulette.lastSpinDate = null; showToast('Рулетка снова доступна!'); }
+      else if (type === 'potions5') { for (const k of ITEM_KEYS) state.items[k] = (state.items[k] || 0) + 5; showToast('+5 всех зелий добавлено'); }
+      else if (type === 'trophies300') { state.arena.trophies += 300; state.arena.peakTrophies = Math.max(state.arena.peakTrophies, state.arena.trophies); showToast(`Кубки: ${state.arena.trophies} (${getLeagueByTrophies().name})`); }
+      else if (type === 'towerBoss') {
+        const q=progress()
+        if(q.practice){state.tower=q.practice;delete q.practice}
+        const t=state.tower
+        t.floor=(Math.floor(t.floor/10)+1)*10
+        t.maxFloor=Math.max(t.maxFloor,t.floor-1)
+        detachSkippedRoute(t)
+        if(t.floor===10){
+          t.coast={floor:10,seed:10,trail:Array(9).fill(1),hp:100,attack:0,ward:0,key:false,activity:Array(9).fill(true),paid:{0:2,1:2,2:2}}
+        }
+        ascentPage='map'
+        showToast('Этаж Башни · '+t.floor+' (БОСС)')
+      }
+      else if (type === 'train5k') { progress().train+=5000; showToast('+5 000 опыта тренировки карт') }
+      else if (type === 'xp5k') { addXP(5000); state.arena.energy = state.arena.maxEnergy; showToast('+5 000 XP и полная энергия'); }
+      if(type==='unlockAll'||type==='souls')codexUpdate()
+      if(type==='trophies300'||type==='xp5k')currentArenaOpps=[]
+      SoundFX.coin(); haptic('success'); saveState(); renderActiveView();
+    }
+
 
 const comfortFields=[
  ['brightness','Яркость фона',55,110,80],

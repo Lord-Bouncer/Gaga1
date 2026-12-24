@@ -1,7 +1,7 @@
     function claimAccumulated() {
       processPassiveIncome();
       const whole = Math.floor(state.accumulatedCoins); if (whole <= 0) return showToast('Доход пока копится');
-      state.coins += whole; state.accumulatedCoins -= whole;
+      if(!atomic03(()=>{state.coins += whole; state.accumulatedCoins -= whole}))return
       SoundFX.coin(); haptic('success'); showToast(`Собрано +${formatNum(whole)} монет`);
       saveState(); renderActiveView(); animateIncome();
     }
@@ -14,12 +14,8 @@
     function canSpinRoulette() { return state.roulette.lastSpinDate !== getTodayStr(); }
 
     // Keep visual labels tied to prize IDs. The rules own weights and rewards.
-    const prizeArt = {
-      c400:['400',0],c1200:['1 200',1],heal2:['Зелье ×2','heal'],
-      packF2:['Пак F ×2','F'],energy3:['+3',2],packE:['Пак E','E','shield'],
-      packD:['Пак D','D','fury'],jackpot:['Пак S','S','revive']
-    }
-    function buildRouletteSVG() {
+    const prizeArt={c200:['200',0],c400:['400',0],c1000:['1 000',1],packE:['Пак E','E'],packD:['Пак D','D'],packC:['Пак C','C']}
+function buildRouletteSVG() {
       const total=ROULETTE_SECTORS.reduce((n,s)=>n+s.weight,0)
       const step=360/ROULETTE_SECTORS.length
       return ROULETTE_SECTORS.map((s,i)=>{
@@ -42,7 +38,7 @@
         if(!isBusy){
           btn.disabled=false
           const result=byId('rouletteResText')
-          if(result?.textContent==='Сегодня награда получена') result.textContent='Бонус · Жезл Феникса 2,5%'
+          if(result?.textContent==='Сегодня награда получена') result.textContent='Одна попытка в сутки'
           btn.textContent='Крутить'
         }
         return
@@ -67,7 +63,7 @@
           <div class="roulette-wheel" id="dailyWheelEl" style="--spin:${rouletteAngle}deg">${buildRouletteSVG()}</div>
           <div class="roulette-hub">${navigationEmblem("packs")}</div>
         </div>
-        <div class="jackpot">✦ Джекпот · Пак S + воскрешение ✦<small>Пак E + щит　·　Пак D + ярость</small></div><div id="rouletteResText" role="status">${ready?"Бонус · Жезл Феникса 2,5%":"Сегодня награда получена"}</div>
+        <div class="jackpot">✦ Ежедневный приз ✦<small>Монеты или пак E, D, C</small></div><div id="rouletteResText" role="status">${ready?"Одна попытка в сутки":"Сегодня награда получена"}</div>
         <button class="btn btn-primary" id="spinRouletteBtn" style="width:100%;" ${ready ? '' : 'disabled'} onclick="spinDailyRoulette()">${ready ? 'Крутить' : 'Завтра'}</button>
         <button class="btn btn-secondary" style="width:100%;" onclick="if(!isBusy) hideModal('rouletteModal')">Закрыть</button>`;
       byId('rouletteModal').classList.add('open')
@@ -87,6 +83,11 @@
         r -= ROULETTE_SECTORS[i].weight;
       }
 
+      let rewardMsg
+      if(!atomic03(()=>{
+       rewardMsg=ROULETTE_SECTORS[winIdx].apply()
+       state.roulette.lastSpinDate=getTodayStr()
+      })){isBusy=false;byId('spinRouletteBtn').disabled=false;return}
       const step = 360 / ROULETTE_SECTORS.length;
       const targetCenter = winIdx * step + step / 2;
       const jitter = (Math.random() - 0.5) * (step * 0.52);
@@ -104,9 +105,7 @@
 
       setTimeout(() => {
         clearInterval(tInt);
-        let rewardMsg = ROULETTE_SECTORS[winIdx].apply();
-        if(Math.random()<.025){const w=armBy('w3_fire');if(bag(w).owned){state.coins+=2000;rewardMsg+=' +2000 монет'}rewardMsg+=' · '+grantArm(w)}
-        state.roulette.lastSpinDate = getTodayStr();
+
         SoundFX.win(); haptic('success');
         byId('rouletteModalContent').querySelector('.btn-secondary').disabled=false
         watchWheel();byId('dailyWheelEl').querySelectorAll('.slice')[winIdx].classList.add('winner');const resEl = document.getElementById('rouletteResText');
@@ -130,10 +129,11 @@
       if (isBusy) return;
       const pack = PACKS.find(p => p.id === state.selectedPackId);
       if(pack.id==="SP")return riftDetails();
+      if(!Number.isSafeInteger(qty)||qty<1)return
       const totalCost = pack.price * qty;
       if (state.coins < totalCost) { SoundFX.lose(); haptic('error'); showToast(`Нужно ${formatNum(totalCost)} монет`); return; }
-      state.coins -= totalCost;
-      state.packInventory[pack.id] = (state.packInventory[pack.id] || 0) + qty;
+      if(!atomic03(()=>{state.coins -= totalCost;
+      state.packInventory[pack.id] = (state.packInventory[pack.id] || 0) + qty;}))return
       SoundFX.coin(); haptic('medium'); showToast(`Куплено: ${qty} шт. (${pack.name})`);
       saveState(); renderActiveView();
     }
@@ -148,9 +148,12 @@
       const have = state.packInventory[pack.id] || 0;
       if (have <= 0) { haptic('warning'); showToast('Нет паков в наличии'); return; }
 
+      if(!Number.isSafeInteger(count)||count<=0)return
+      GuildService.tick();cycle()
       const toOpen = Math.min(count, have);
-      state.packInventory[pack.id] -= toOpen;
       const drops = [];
+      if(!atomic03(()=>{
+      state.packInventory[pack.id] -= toOpen;
       for (let i = 0; i < toOpen; i++) {
         const card = drawPackCard(pack);
         const isNew = !(state.owned[card.id] > 0);
@@ -158,7 +161,7 @@
         drops.push({ card, isNew });
       }
       mission('packs',toOpen);state.stats.packsOpened += toOpen; state.stats.totalDrops += toOpen;
-      addXP(pack.xp * toOpen); saveState();
+      codexUpdate();}))return
 
       if (!state.settings.packAnimation || toOpen > 1) {
         drops.sort((a, b) => RANKS[b.card.rank].order - RANKS[a.card.rank].order);
@@ -212,7 +215,7 @@
         stage.innerHTML = `
           ${renderFramedCard(drop.card, { size: 'lg', forceUnlocked: true, holo: true })}
           <div style="font-size:12px;font-weight:900;color:${drop.isNew ? 'var(--emerald)' : 'var(--gold-bright)'};text-align:center;">
-            ${drop.isNew ? 'Новая карта' : 'Дубль для улучшения'} • +${pack.xp} XP
+            ${drop.isNew ? 'Новая карта' : 'Дубль для обмена'}
           </div>`;
         stage.classList.add('show');
       }, 1020);
@@ -237,7 +240,7 @@
       const rewards=drops.length>10?[...grouped.values()]:drops
       document.getElementById('multiModalContent').innerHTML = `
         <div style="font-size:15px;font-weight:900;color:var(--gold-bright);">Призыв ${pack.id} · ×${drops.length}</div>
-        <div style="font-size:11px;color:var(--emerald);font-weight:700;">Получено +${formatNum(pack.xp * drops.length)} XP</div>
+        <div style="font-size:11px;color:var(--emerald);font-weight:700;">Открыто · ${drops.length}</div>
         <div class="multi-drop-grid" data-count="${rewards.length}">
           ${rewards.map(d => `
             <div style="position:relative;">
@@ -253,22 +256,19 @@
     // =========================================================================
     // 11. ПРОКАЧКА КАРТ (С НОВОЙ РАМКОЙ И СТИХИЕЙ)
     // =========================================================================
-    function trainingCost(card){
-      const {copiesNeeded,coinsNeeded}=getCardUpgradeCost(card)
-      const spent=Math.min(copiesNeeded,Math.max(0,(state.owned[card.id]||0)-1))
-      const extra=(copiesNeeded-spent)*RANKS[card.rank].value*2
-      return {total:coinsNeeded+extra,spent,extra}
-    }
-    function upgradeCardLevel(cardId) {
+    function trainingCost(card){let c=getCardUpgradeCost(card);return {total:c.coinsNeeded,spent:0,extra:0,training:c.training}}
+function upgradeCardLevel(cardId) {
       const card = heroBy(cardId);
       const dups = (state.owned[cardId] || 0) - 1;
       const { maxed, copiesNeeded, coinsNeeded } = getCardUpgradeCost(card);
       const cost=trainingCost(card);
-      if (maxed || dups<0 || state.coins<cost.total) return;
-      state.owned[cardId]-=cost.spent; state.coins-=cost.total;
+      if (maxed || dups<0 || state.coins<cost.total||state.progress.train<cost.training) return;
       const oldStars=starCount(card)
+      if(!atomic03(()=>{
+      const log=state.progress.spend[cardId]??={coins:0,xp:0,base:getCardLevel(cardId)}
+      log.coins+=cost.total;log.xp+=cost.training;state.progress.train-=cost.training; state.coins-=cost.total;
       state.cardLevels[cardId] = getCardLevel(cardId) + 1;
-      addXP(20 * RANKS[card.rank].order);
+      codexUpdate();}))return
       SoundFX.win(); haptic('success');
       showToast(`${card.name} повышена до LVL ${state.cardLevels[cardId]}`);
       saveState(); openCardModal(cardId); renderActiveView();
@@ -299,8 +299,8 @@
       foil.classList.toggle('tier-ur', ri.animTier === 'ur');
       foil.innerHTML = renderPackVisual(pack);
 
-      document.getElementById('stagePackName').textContent = `${pack.name} • ${pack.series}`;
-      const values=Object.entries(special&&r.misses===riftLimit-1?{SP:100}:pack.weights).filter(([,n])=>n>0)
+      byId('stagePackName').textContent=pack.name+' · Цели ›';byId('stagePackName').onclick=()=>journey('wish');
+      const values=Object.entries(actualWeights(pack)).filter(([,n])=>n>0)
       const sum=values.reduce((n,[,w])=>n+w,0)
       byId('stagePackOdds').innerHTML=values.map(([rank,w])=>`<span><b style="--rank-light:${editions[RANK_KEYS.indexOf(rank)][2]}">${rank}</b> ${w*100/sum}%</span>`).join('')
       const openBtn = document.getElementById('stageOpenBtn');

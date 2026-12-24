@@ -45,14 +45,15 @@
     const ELEMENT_KEYS = Object.keys(ELEMENTS);
 
     function getElementMult(atkEl, defEl) {
-      if (ELEMENTS[atkEl]?.beats === defEl) return 1.25;
-      if (ELEMENTS[defEl]?.beats === atkEl && atkEl !== 'light' && atkEl !== 'dark') return 0.85;
+      if (ELEMENTS[atkEl]?.beats === defEl) return ['light','dark'].includes(atkEl)?1.12:1.16;
+      if (ELEMENTS[defEl]?.beats === atkEl && atkEl !== 'light' && atkEl !== 'dark') return 0.90;
       return 1.0;
     }
 
     function initStaticIcons() {
       document.getElementById('btnTopHof').innerHTML = ico('crown', 15, 'var(--gold)');
       document.getElementById('rouletteBtn').innerHTML = ico('roulette', 15, 'var(--text-main)') + '<span class="dot-badge" id="rouletteDot"></span>';
+      document.getElementById('btnTopCheat').innerHTML = ico('wrench', 14, 'var(--gold)');
       document.getElementById('btnTopSettings').innerHTML = ico('gear', 15, 'var(--text-main)');
 
       document.getElementById('idleTitleRow').innerHTML = ico('spark', 13, 'var(--gold)') + ' Пассивный доход';

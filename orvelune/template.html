@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/ascent.css">
 <link rel="stylesheet" href="css/coast.css">
 <link rel="stylesheet" href="css/rift.css">
+<link rel="stylesheet" href="css/journey.css">
 </head>
 <body class="tab-home">
 <svg style="position:absolute;pointer-events:none" aria-hidden="true" width="0" height="0"><defs>
@@ -47,6 +48,7 @@
         <div class="top-quick-btns">
           <button class="icon-btn" id="btnTopHof" title="Зал Славы" onclick="openHallOfFameQuick()"></button>
           <button class="icon-btn" id="rouletteBtn" title="Ежедневная рулетка" onclick="openRouletteModal()"></button>
+          <button class="icon-btn gold-ring" id="btnTopCheat" title="Читы (Тест)" onclick="openCheatModal()"></button>
           <button class="icon-btn" id="btnTopSettings" title="Настройки" onclick="openSettingsModal()"></button>
         </div>
       </div>
@@ -57,8 +59,8 @@
     <section class="view active" id="view-packs"><h2>Призыв</h2>
       <div class="idle-card">
         <div class="idle-left">
-          <div class="idle-title" id="idleTitleRow">Пассивный доход (макс. 6ч АФК)</div>
-          <div class="idle-desc" id="idleStatus">Открой стартовые паки F, чтобы начать фарм.</div>
+          <div class="idle-title" id="idleTitleRow">Пассивный доход · 100 монет/ч</div>
+          <div class="idle-desc" id="idleStatus">Резерв от 48 до 60 часов.</div>
         </div>
         <button class="btn btn-primary btn-sm" id="claimBtn" onclick="claimAccumulated()">Копится...</button>
       </div>
@@ -101,8 +103,8 @@
     <section class="view" id="view-inventory"><h2>Персонажи</h2><div class="book"><button onclick="switchTab('inventory')">Персонажи</button><button onclick="switchTab('weapons')">Оружие</button><button onclick="switchTab('kits')">Снаряжение</button></div>
       <div class="section-head">
         <div>
-          <div class="section-title">Персонажи (<span id="invOwnedCount">0</span>/<span id="invTotalCount">27</span>)</div>
-          <div class="section-sub">Огонь → Природа → Вода → Огонь (+25%) • Свет ↔ Тьма (+25%)</div>
+          <div class="section-title">Персонажи (<span id="invOwnedCount">0</span>/<span id="invTotalCount">38</span>)</div>
+          <div class="section-sub">Огонь → Природа → Вода → Огонь (+16%, обратно −10%) • Свет ↔ Тьма (+12%)</div>
         </div>
       </div>
 
@@ -152,6 +154,7 @@
   <div class="modal-backdrop" id="multiModal" onclick="if(event.target.id==='multiModal') hideModal('multiModal')"><div class="modal-card" id="multiModalContent"></div></div>
   <div class="modal-backdrop" id="rouletteModal" onclick="if(event.target.id==='rouletteModal' && !isBusy) hideModal('rouletteModal')"><div class="modal-card" id="rouletteModalContent" role="dialog" aria-modal="true" aria-label="Колесо фортуны"></div></div>
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') hideModal('settingsModal')"><div class="modal-card" id="settingsModalContent"></div></div>
+  <div class="modal-backdrop" id="cheatModal" onclick="if(event.target.id==='cheatModal') hideModal('cheatModal')"><div class="modal-card" id="cheatModalContent"></div></div>
   <div class="modal-backdrop" id="prepModal" onclick="if(event.target.id==='prepModal') hideModal('prepModal')"><div class="modal-card" style="max-width:410px;" id="prepModalContent"></div></div>
   <div class="modal-backdrop" id="battleModal"><div class="battle-modal-card" id="battleModalContent"></div></div>
 
@@ -183,5 +186,6 @@
   <button class="btn btn-primary" type="submit" value="accept">Подтвердить</button></div>
  </form>
 </dialog>
+<script src="js/progression.js"></script><script src="js/journey.js"></script><script src="js/abyss.js"></script>
 <dialog id="ledgerBox"></dialog><script src="js/arms.js"></script><script src="js/guild.js"></script><script src="js/routes.js"></script><script src="js/steel.js"></script><script src="js/gear.js"></script><script src="js/gearCombat.js"></script><script src="js/gearUi.js"></script><script src="js/gearStore.js"></script><script src="js/coast.js"></script><script src="js/ascent.js"></script><script src="js/main.js"></script>
 </body></html>

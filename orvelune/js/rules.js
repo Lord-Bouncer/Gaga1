@@ -73,19 +73,34 @@
     };
     const ITEM_KEYS = ['heal', 'shield', 'fury', 'ult', 'revive'];
 
-    // 8 секторов Ежедневной Рулетки (1 крутка в день — с зельями и Джекпотом)
-    const ROULETTE_SECTORS = [
-      { id: 'c400',    short: '400',      weight: 25, color: '#334155', apply: () => { state.coins += 400; return '+400 монет'; } },
-      { id: 'c1200',   short: '1.2K',     weight: 18, color: '#9c7422', apply: () => { state.coins += 1200; return '+1 200 монет'; } },
-      { id: 'heal2',   short: 'Хил×2',    weight: 16, color: '#047857', apply: () => { state.items.heal = (state.items.heal || 0) + 2; return 'Зелье лечения ×2'; } },
-      { id: 'packF2',  short: 'Пак F×2',  weight: 14, color: '#475569', apply: () => { state.packInventory.F = (state.packInventory.F || 0) + 2; return 'Пак F ×2'; } },
-      { id: 'energy3', short: '+3 Эн.',   weight: 10, color: '#0369a1', apply: () => { state.arena.energy = Math.min(state.arena.maxEnergy + 3, state.arena.energy + 3); return '+3 энергии Арены'; } },
-      { id: 'packE',   short: 'Пак E',    weight: 8,  color: '#0f766e', apply: () => { state.packInventory.E = (state.packInventory.E || 0) + 1; state.items.shield = (state.items.shield || 0) + 1; return 'Пак E + Щит Эгиды'; } },
-      { id: 'packD',   short: 'Пак D',    weight: 7,  color: '#c2410c', apply: () => { state.packInventory.D = (state.packInventory.D || 0) + 1; state.items.fury = (state.items.fury || 0) + 1; return 'Пак D + Эликсир ярости'; } },
-      { id: 'jackpot', short: 'ДЖЕКПОТ',  weight: 2,  color: '#be123c', apply: () => { state.packInventory.S = (state.packInventory.S || 0) + 1; state.items.revive = (state.items.revive || 0) + 1; return 'ДЖЕКПОТ! Пак S + Зелье воскрешения!'; } }
-    ];
+    // One spin per UTC day.
+    const ROULETTE_SECTORS=[['c200',40,200],['c400',30,400],['c1000',10,1000],['packE',10,'E'],['packD',6,'D'],['packC',4,'C']].map(([id,weight,x])=>({
+ id,weight,short:String(x),apply(){
+ if(typeof x==='number'){state.coins+=x;return '+'+x+' монет'}
+ state.packInventory[x]++;return 'Пак '+x
+ }}))
+const oldRanks=structuredClone(RANKS), oldOdds=Object.fromEntries(PACKS.map(p=>[p.id,p.weights]))
+const oldLadder=ARENA_LEAGUES.map(l=>l.min)
+const seasonLevels=[5,11,17,23,29,35,41,47,53,59,65,71,77,83,90,97]
+const summon03={"F": {"price": 350, "weights": {"F": 66, "E": 24, "D": 8, "C": 2}, "group": null}, "E": {"price": 800, "weights": {"F": 16, "E": 52, "D": 24, "C": 7, "A": 1}, "group": null}, "D": {"price": 1650, "weights": {"E": 14, "D": 49, "C": 26, "A": 9, "S": 2}, "group": null}, "C": {"price": 3300, "weights": {"D": 14, "C": 48, "A": 26, "S": 10, "SS": 2}, "group": null}, "A": {"price": 6500, "weights": {"C": 16, "A": 46, "S": 26, "SS": 10, "SSS": 2}, "group": null}, "S": {"price": 12250, "weights": {"A": 16, "S": 46, "SS": 26, "SSS": 10, "UR": 2}, "group": "ur"}, "SS": {"price": 24500, "weights": {"S": 18, "SS": 46, "SSS": 28, "UR": 8}, "group": "ur"}, "SSS": {"price": 49000, "weights": {"SS": 20, "SSS": 50, "UR": 30}, "group": "ur"}, "UR": {"price": 85750, "weights": {"SSS": 35, "UR": 65}, "group": "ur"}, "SP": {"price": null, "weights": {"SS": 50, "SSS": 35, "UR": 10, "SP": 5}, "group": "rift"}}
 
-    const HOF_RIVALS = [
+const rankCurve={F:100,E:102,D:104,C:106,A:108,S:110,SS:112,SSS:114,UR:117,SP:115}
+for(const [id,k] of Object.entries(rankCurve)){
+ const veteran=['F','E','D','C','A'].includes(id)?4:0
+ Object.assign(RANKS[id],{basePower:k,maxPower:Math.round((k+veteran)*4.25611),maxLvl:100,veteran,hpFactor:1,incomeHr:0,maxIncomeHr:0})
+}
+for(const pack of PACKS){
+ const data=summon03[pack.id]
+ if(!data||Object.values(data.weights).reduce((a,b)=>a+b,0)!==100)throw Error('Проверь шансы '+pack.id)
+ pack.xp=0;pack.version=3;pack.pityGroup=data.group
+ if(data.price)pack.price=data.price
+ pack.weights=data.weights
+ pack.oddsLabel=Object.entries(pack.weights).map(([k,v])=>k+' '+v+'%').join(' · ')
+}
+ARENA_LEAGUES.forEach((g,i)=>Object.assign(g,{min:[0,80,180,300,450,620,810,1020,1250,1510,1800,2130,2500,2920,3400,3950][i],reward:{},winCup:18,loseCup:i<3?0:8}))
+ITEM_KEYS.forEach((id,i)=>Object.assign(ITEMS_DB[id],{price:[250,300,350,400,600][i],desc:['Первому ниже 50% здоровья +12%','Щит 10% перед раундом 4','Урон +12% в раундах 3–4','Первая ульта +20%','Одно воскрешение с 12% здоровья'][i]+' · рейд'}))
+function legacyXP(lvl){return Math.round(180*Math.pow(lvl,2.35)+350*lvl)}
+const HOF_RIVALS = [
       { name: 'Kuro_Sama',    tag: 'KS', level: 64, season: 5420, alltime: 6150, tower: 142, power: 1120000, unique: 27, coins: 1850000 },
       { name: 'SakuraQueen',  tag: 'SQ', level: 52, season: 4510, alltime: 4980, tower: 110, power: 680000,  unique: 25, coins: 920000  },
       { name: 'ZeroTwo_KZ',   tag: 'ZT', level: 41, season: 3720, alltime: 4120, tower: 84,  power: 340000,  unique: 22, coins: 460000  },
@@ -97,6 +112,12 @@
       { name: 'Senpai_777',   tag: 'S7', level: 4,  season: 115,  alltime: 150,  tower: 5,   power: 1150,    unique: 4,  coins: 1900    }
     ];
 
+// Local leaderboard entries use the same order of magnitude as the player.
+HOF_RIVALS.forEach((r,i)=>{
+ r.power=Math.round(340*(1+.022*r.level+.00011*r.level*r.level))
+ r.season=Math.round(r.season*.7)
+ r.alltime=Math.round(r.alltime*.7)
+})
     const ACHIEVEMENTS = [
       { id: 'p_1',   type: 'packs', target: 1,   title: 'Первый шаг',        desc: 'Открой 1 пак',          coins: 100,   pack: null },
       { id: 'p_15',  type: 'packs', target: 15,  title: 'Коллекционер',      desc: 'Открой 15 паков',       coins: 350,   pack: 'E' },
@@ -108,7 +129,7 @@
       { id: 't_50',  type: 'tower', target: 50,  title: 'Покоритель Башни',  desc: 'Пройди 50-й этаж Башни',coins: 8000,  pack: 'A' }
     ];
     function getXpForNextLevel(lvl) {
-      return Math.round(180 * Math.pow(lvl, 2.35) + 350 * lvl);
+      return 40+3*(lvl-1);
     }
 
 // Keep existing IDs stable so claimed rewards survive updates.

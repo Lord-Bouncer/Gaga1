@@ -166,26 +166,6 @@
         b.selectedAllyIdx = activeMyIdx;
       }
 
-      // Enemy mini potions: build once, then only update their counters/states.
-      const epEl = document.getElementById('bEnemyPots');
-      if (epEl) {
-        if (epEl.children.length !== 3) {
-          epEl.innerHTML = ['heal', 'shield', 'fury'].map(k => `
-            <div class="arena-mini-pot" data-potion="${k}" aria-label="${ITEMS_DB[k].name}">
-              ${renderPotionIconImg(k, 24)}
-              <span class="arena-mini-pot-cnt">x0</span>
-            </div>`).join('');
-        }
-        ['heal', 'shield', 'fury'].forEach(k => {
-          const item = epEl.querySelector(`[data-potion="${k}"]`);
-          if (!item) return;
-          const count = b.enemyPots[k] || 0;
-          item.classList.toggle('empty', count <= 0);
-          const counter = item.querySelector('.arena-mini-pot-cnt');
-          if (counter) counter.textContent = `x${count}`;
-        });
-      }
-
       // Enemy cards: keep existing image/SVG nodes between turns to prevent flashing.
       const enRow = document.getElementById('bEnemyRow');
       if (enRow) {
@@ -261,7 +241,7 @@
       if (tb) {
         if (b.turn === 'my') {
           tb.className = 'arena-turn-banner';
-          tb.lastElementChild.textContent = b.waitingManual ? 'Выбери цель' : b.cfg.mode==='tower'?'Ваш ход':'Твой ход';
+          tb.lastElementChild.textContent = b.waitingManual?'Коснись врага':'Раунд '+b.round;
         } else {
           tb.className = 'arena-turn-banner enemy-turn';
           tb.lastElementChild.textContent = 'Ход соперника';
@@ -270,42 +250,10 @@
       const logEl = document.getElementById('bActionLog');
       if (logEl) logEl.innerHTML = `<span class="bt-log-label">${b.actionSide === 'ally' ? 'Вы' : b.actionSide === 'enemy' ? 'Враг' : ''}</span><span class="bt-log-text">${b.actionText}</span>`;
 
-      // Potion buttons: preserve image nodes and update only counters/availability.
-      const potBar = document.getElementById('bPotionBar');
-      const targetAlly = b.mySquad[b.selectedAllyIdx];
-      const hasDead = b.mySquad.some(f => f.dead);
-      if (potBar) {
-        if (potBar.children.length !== ITEM_KEYS.length) {
-          potBar.innerHTML = ITEM_KEYS.map(k => {
-            const it = ITEMS_DB[k];
-            return `
-              <button class="arena-pot-btn" data-potion="${k}" style="--p-col:${it.color};" onclick="useBattlePotion('${k}')" title="${it.name}" aria-label="${it.name}">
-                ${renderPotionIconImg(k, 28)}
-                <span class="arena-pot-cnt">x0</span>
-              </button>`;
-          }).join('');
-        }
-        ITEM_KEYS.forEach(k => {
-          const it = ITEMS_DB[k];
-          const btn = potBar.querySelector(`[data-potion="${k}"]`);
-          if (!btn) return;
-          const inv = state.items[k] || 0;
-          const left = it.limit - (b.usedItems[k] || 0);
-          let canUse = !b.finished && inv > 0 && left > 0 && targetAlly && !targetAlly.dead;
-          if (k === 'revive') canUse = !b.finished && inv > 0 && left > 0 && hasDead;
-          if (k === 'heal' && targetAlly && targetAlly.hp >= targetAlly.maxHp) canUse = false;
-          if (k === 'ult' && targetAlly && targetAlly.ult >= 100) canUse = false;
-          btn.disabled = !canUse;
-          const reason=canUse?'':b.finished?'Бой окончен':!inv?'Нет в запасе':left<=0?'Лимит в бою':k==='revive'?'Нет поверженных':!targetAlly||targetAlly.dead?'Выбери персонажа':k==='heal'?'Полное здоровье':'Ульта готова';
-          btn.title=reason?it.name+' · '+reason:it.name;
-          btn.setAttribute('aria-label',btn.title+' × '+inv);
-          const counter = btn.querySelector('.arena-pot-cnt');
-          if (counter) counter.textContent = `x${inv}`;
-        });
-      }
-    }
-
-    function setBattleHpBar(slot, f) {
+      const bar=byId('bPotionBar')
+ if(bar)bar.textContent=b.cfg.practice?'Тренировка · без наград':'Раунд '+b.round+' / 12 · одновременный ход'
+}
+function setBattleHpBar(slot, f) {
       const track = slot.querySelector('.arena-hp-track');
       const fill = slot.querySelector('.arena-hp-fill');
       const lag = slot.querySelector('.arena-hp-lag');
@@ -376,57 +324,6 @@
       setTimeout(() => fx.remove(), 620);
     }
 
-    function useBattlePotion(key) {
-      if (!battle || battle.finished || battlePaused) return;
-      if (battle.lastPotion===key && performance.now()-battle.lastPotionAt<300) return;
-      const it = ITEMS_DB[key];
-      if ((state.items[key] || 0) <= 0 || battle.usedItems[key] >= it.limit) return;
-
-      battle.actionSide = 'ally';
-      let fxIdx = battle.selectedAllyIdx;
-      if (key === 'revive') {
-        const deadIdx = battle.mySquad.findIndex(f => f.dead);
-        if (deadIdx === -1) return;
-        const deadF = battle.mySquad[deadIdx];
-        deadF.dead = false;
-        deadF.hp = Math.round(deadF.maxHp * 0.65);
-        deadF.ult = 35;
-        battle.selectedAllyIdx = deadIdx;
-        fxIdx = deadIdx;
-        battle.actionText = `${deadF.name} возвращается в бой!`;
-        spawnArenaFloat(`bMySlot_${deadIdx}`, 'ВОСКРЕШЕНИЕ!', '#e879f9');
-      } else {
-        const idx = battle.selectedAllyIdx;
-        const myF = battle.mySquad[idx];
-        if (!myF || myF.dead) return;
-        if (key === 'heal') {
-          const amt = Math.min(myF.maxHp - myF.hp, Math.round(myF.maxHp * 0.42));
-          myF.hp = Math.min(myF.maxHp, myF.hp + amt);
-          battle.actionText = `${myF.name} восстанавливает +${formatCompact(amt)} HP!`;
-          spawnArenaFloat(`bMySlot_${idx}`, `+${formatCompact(amt)} HP`, '#34d399');
-        } else if (key === 'shield') {
-          myF.shield = true;
-          battle.actionText = `${myF.name} активирует Щит Эгиды!`;
-          spawnArenaFloat(`bMySlot_${idx}`, 'ЩИТ ЭГИДЫ!', '#38bdf8');
-        } else if (key === 'fury') {
-          myF.furyHits = 2;
-          battle.actionText = `${myF.name} входит в Ярость (+35% урона)!`;
-          spawnArenaFloat(`bMySlot_${idx}`, 'ЯРОСТЬ!', '#fb7185');
-        } else if (key === 'ult') {
-          myF.ult = 100;
-          battle.actionText = `Ульта ${myF.name} полностью заряжена!`;
-          spawnArenaFloat(`bMySlot_${idx}`, 'УЛЬТА 100%!', '#fde047');
-        }
-      }
-
-      spawnPotionFX(`bMySlot_${fxIdx}`, key);
-      battle.lastPotion=key; battle.lastPotionAt=performance.now();
-      state.items[key] -= 1;
-      battle.usedItems[key] += 1;
-      Steel.play('heal'); haptic('medium');
-      saveState(); updateBattleUI();
-    }
-
     function scheduleNextTurn(delayMs) {
       clearTimeout(battleTimer);
       if (!battle || battle.finished || battlePaused) return;
@@ -439,7 +336,7 @@
           if (actorIdx !== -1) {
             battle.selectedAllyIdx = actorIdx;
             battle.actionSide = 'ally';
-            battle.actionText = battle.cfg.mode==='tower' ? `${battle.mySquad[actorIdx].name} · коснитесь противника` : `${battle.mySquad[actorIdx].name} готова! Тапни по врагу.`;
+            battle.actionText = battle.cfg.mode==='tower' ? `${battle.mySquad[actorIdx].name} · продолжить раунд` : `${battle.mySquad[actorIdx].name} · продолжить раунд`;
           }
           updateBattleUI();
           return;
@@ -448,152 +345,29 @@
       }, Math.round(delayMs / state.battleSpeed));
     }
 
-    function executeBattleTurn(manualTargetIdx = null) {
-      if (!battle || battle.finished || battlePaused) return;
-      const b = battle;
-      const isMyTurn = b.turn === 'my';
-
-      const atkSquad = isMyTurn ? b.mySquad : b.enemySquad;
-      const defSquad = isMyTurn ? b.enemySquad : b.mySquad;
-
-      let atkIdx = isMyTurn
-        ? getNextAliveIdx(b.mySquad, b.myActorCursor)
-        : getNextAliveIdx(b.enemySquad, b.enActorCursor);
-
-      if (atkIdx === -1) return finishBattle();
-
-      if (isMyTurn) {
-        b.selectedAllyIdx = atkIdx;
-        b.myActorCursor = (atkIdx + 1) % b.mySquad.length;
-      } else {
-        b.enActorCursor = (atkIdx + 1) % b.enemySquad.length;
-      }
-
-      const aliveDefs = defSquad.map((f, i) => ({ f, i })).filter(x => !x.f.dead);
-      if (!aliveDefs.length) return finishBattle();
-
-      let defIdx;
-      if (isMyTurn && manualTargetIdx !== null && !defSquad[manualTargetIdx]?.dead) {
-        defIdx = manualTargetIdx;
-      } else {
-        // Smart target: prefer elemental advantage or random alive
-        const atkEl = atkSquad[atkIdx].element;
-        const advantaged = aliveDefs.find(x => getElementMult(atkEl, x.f.element) > 1);
-        defIdx = advantaged && Math.random() < 0.6
-          ? advantaged.i
-          : aliveDefs[Math.floor(Math.random() * aliveDefs.length)].i;
-      }
-
-      const atkF = atkSquad[atkIdx];
-      const defF = defSquad[defIdx];
-
-      // Enemy AI heal potion check (once, when low HP)
-      if (!isMyTurn && b.enemyPots.heal > 0 && atkF.hp < atkF.maxHp * 0.35) {
-        b.enemyPots.heal -= 1;
-        const healAmt = Math.round(atkF.maxHp * 0.3);
-        atkF.hp = Math.min(atkF.maxHp, atkF.hp + healAmt);
-        spawnArenaFloat(`bEnSlot_${atkIdx}`, `+${formatCompact(healAmt)}`, '#34d399');
-        spawnPotionFX(`bEnSlot_${atkIdx}`, 'heal');
-      }
-
-      const atkCardEl = document.getElementById(isMyTurn ? `bMyCard_${atkIdx}` : `bEnCard_${atkIdx}`);
-      const defCardEl = document.getElementById(isMyTurn ? `bEnCard_${defIdx}` : `bMyCard_${defIdx}`);
-      const defSlotId = isMyTurn ? `bEnSlot_${defIdx}` : `bMySlot_${defIdx}`;
-
-      Steel.play('swing',0,Math.min(1.7,state.battleSpeed))
-      if (atkCardEl) atkCardEl.classList.add(isMyTurn ? 'lunge-up' : 'lunge-down');
-
-      setTimeout(() => {
-        if (battle!==b || b.finished) return;
-        if (atkCardEl) atkCardEl.classList.remove('lunge-up', 'lunge-down');
-
-        kitBegin(atkF,b.round)
-        if (defF.shield) {
-          defF.shield = false;
-          Steel.play('block');
-          b.actionSide = isMyTurn ? 'enemy' : 'ally';
-          b.actionText = `${defF.name} полностью блокирует удар щитом!`;
-          spawnArenaFloat(defSlotId, 'БЛОК!', '#38bdf8');
-          spawnPotionFX(defSlotId, 'shield');
-          advanceBattleTurn();
-          return;
-        }
-
-        const isUlt = atkF.ult >= 100;
-        const elMult = getElementMult(atkF.element, defF.element);
-        const critChance = kitCrit(atkF,atkSquad,b.round);
-        const isCrit = Math.random() < critChance;
-        let dmg = atkF.atk * (0.90 + Math.random() * 0.20) * elMult;
-        if (atkF.furyHits > 0) { dmg *= 1.35; atkF.furyHits -= 1; }
-        b.actionSide = isMyTurn ? 'ally' : 'enemy';
-        if (isUlt) {
-          dmg *= 1.75;
-          atkF.ult = 0;
-          Steel.play('ult');
-        } else {
-          atkF.ult = Math.min(100, atkF.ult + 34 + [0,6,16][kitFx(atkF).time||0]);
-          Steel.play(atkF.isBoss?'boss':isCrit?'crit':'hit',0,b.cfg.mode==='tower'?.87:1);
-        }
-        dmg=armedHit(atkF,defF,Math.max(12,dmg),isCrit,atkSquad,isUlt);
-
-        const lost = Math.min(defF.hp, dmg)
-        if (b.cfg.mode === 'tower') {
-          const move = isUlt ? 'ультимейт' : isCrit ? 'критический удар' : 'удар'
-          b.actionText = `${atkF.name} · ${move} −${formatCompact(lost)}`
-        }
-        kitTake(defF,dmg);
-        if(isMyTurn && b.cfg.gift===1)kitHeal(atkF,lost*.08,b.round)
-        if(!defF.rose)defF.ult = Math.min(100, defF.ult + 22);
-
-        if (defCardEl) {
-          defCardEl.classList.add('hit-flash');
-          setTimeout(() => defCardEl.classList.remove('hit-flash'), 180);
-        }
-        const stage = document.getElementById('bStageEl');
-        if ((isUlt || isCrit) && stage) {
-          stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
-          haptic('medium');
-        }
-
-        let tag = `-${formatCompact(lost)}`;
-        let col = '#ffffff';
-        if (isUlt && isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">УЛЬТА КРИТ!</span>`; col = '#fb7185'; }
-        else if (isUlt) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;">УЛЬТА!</span>`; col = '#fde047'; }
-        else if (isCrit) { tag = `-${formatCompact(lost)}<br><span style="font-size:11px;color:#fde047;">КРИТ!</span>`; col = '#fb7185'; }
-        else if (elMult > 1) { tag = `-${formatCompact(lost)}<br><span style="font-size:10px;">+25%</span>`; col = ELEMENTS[atkF.element].color; }
-
-        spawnArenaFloat(defSlotId, defF.rose?'ФЕНИКС':tag, col);
-        spawnElementImpact(defSlotId, atkF.element, isCrit || isUlt);
-
-        if (defF.hp <= 0) {
-          defF.dead = true;
-          b.actionSide = isMyTurn ? 'enemy' : 'ally';
-          b.actionText += " · Нокаут";
-          if (defSquad.every(f => f.dead)) {
-            updateBattleUI();
-            setTimeout(()=>{if(battle===b)finishBattle()}, Math.round(580 / state.battleSpeed));
-            return;
-          }
-        }
-
-        advanceBattleTurn();
-      }, Math.round(230 / state.battleSpeed));
-    }
-
-    function advanceBattleTurn() {
-      if (!battle || battle.finished) return;
-      battle.turnCount += 1;
-      if (battle.turnCount % 4 === 0) {
-        battle.round += 1;
-        const rb = document.getElementById('bTopRibbon');
-        if (rb) rb.textContent = formatBattleRibbon();
-      }
-      battle.turn = battle.turn === 'my' ? 'en' : 'my';
-      updateBattleUI();
-      scheduleNextTurn(720);
-    }
-
-    function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
+    function executeBattleTurn(){
+ const b=battle
+ if(!b||b.finished||battlePaused)return
+ const hits=runRound03(b,()=>b.rolls[b.cursor++]??.5)
+ const A=alive03(b.mySquad),B=alive03(b.enemySquad)
+ for(const [team,key] of [[b.mySquad,'bMySlot_'],[b.enemySquad,'bEnSlot_']]){
+  team.forEach((f,i)=>{
+   const hit=hits.find(x=>x.d===f)
+   if(hit){spawnElementImpact(key+i,hit.a.element,hit.crit);spawnArenaFloat(key+i,'−'+f.loss,hit.crit?'#ffd66c':'#fff')}
+   if(!f.hp&&!f.fell)f.fell=b.round
+  })
+ }
+ const incoming=hits.filter(h=>b.mySquad.includes(h.d)).reduce((n,h)=>n+h.amount,0),out=hits.filter(h=>b.enemySquad.includes(h.d)).reduce((n,h)=>n+h.amount,0)
+ b.actionText='Урон '+out+' · Входящий '+incoming
+ if(b.cfg.td?.isBoss&&b.round%3===2)b.actionText='Далее · волна по всей группе'
+ if(b.cfg.td?.isBoss&&b.round===3)b.actionText='Далее · щит босса'
+ Steel.play(hits.some(h=>h.crit)?'crit':'hit')
+ updateBattleUI()
+ if(!A.length||!B.length||b.round>=12||b.cfg.previewRounds===b.round)return finishBattle()
+ b.round++
+ scheduleNextTurn(1180)
+}
+function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
       return `<div class="bt-result ${win ? 'is-win' : 'is-lose'}">
         <div class="bt-result-emblem">${relic(win ? 'crown' : 'star')}</div>
         <span class="bt-result-kicker">${kicker}</span>
@@ -605,79 +379,82 @@
       </div>`;
     }
 
-    function finishBattle() {
-      if (!battle || battle.finished) return;
-      battle.finished = true;
-      clearTimeout(battleTimer);
-      clearInterval(battleClockInt);
-
-      mission(battle.cfg.mode);const isWin = battle.enemySquad.every(f => f.dead);
-      const cfg = battle.cfg;
-      let summaryHtml = '';
-
-      if (cfg.mode === 'arena') {
-        const oldLg = getLeagueByTrophies();
-        if (isWin) {
-          state.arena.wins += 1;
-          state.arena.trophies += oldLg.winCup;
-          state.arena.peakTrophies = Math.max(state.arena.peakTrophies, state.arena.trophies);
-          state.coins += cfg.opp.rewardCoins;
-          addXP(cfg.opp.rewardXp);
-          let leagueBonus = '';
-          const newLg = getLeagueByTrophies();
-          if (!state.arena.claimedLeagues[newLg.id]) {
-            state.arena.claimedLeagues[newLg.id] = true;
-            if (newLg.reward.coins) state.coins += newLg.reward.coins;
-            if (newLg.reward.pack) state.packInventory[newLg.reward.pack] = (state.packInventory[newLg.reward.pack] || 0) + 1;
-            if (newLg.reward.item) state.items[newLg.reward.item] = (state.items[newLg.reward.item] || 0) + 1;
-            leagueBonus = `НОВАЯ ЛИГА: ${newLg.name}! Награда зачислена!`;
-          }
-          Steel.play('win'); haptic('success');
-          const marks=kitReward('arena')
-          summaryHtml = battleResultHTML(true, 'Арена · победа', 'Победа на арене',
-            [`${ico('trophy', 12)} +${oldLg.winCup}`, `${ico('coin', 12)} +${formatNum(cfg.opp.rewardCoins)}`, `${ico('xp', 12)} +${cfg.opp.rewardXp} XP`,...(marks?['+'+marks+' знаков']:[])],
-            `Соперник ${cfg.enemyName} повержен.`, leagueBonus);
-          currentArenaOpps = PvPAdapter.getOpponents(arenaRating(), getLeagueByTrophies());
-        } else {
-          state.arena.losses += 1;
-          state.arena.trophies = Math.max(0, state.arena.trophies - oldLg.loseCup);
-          addXP(12);
-          Steel.play('lose'); haptic('error');
-          summaryHtml = battleResultHTML(false, 'Арена · поражение', 'Поражение',
-            [`${ico('trophy', 12)} ${oldLg.loseCup ? '−' + oldLg.loseCup : '0'}`, `${ico('xp', 12)} +12 XP`],
-            oldLg.loseCup ? 'Кубки частично потеряны. Смени отряд или используй зелья.' : 'Кубки защищены. Смени отряд или используй зелья.');
-        }
-      } else {
-        const td = cfg.td;
-        if (isWin && td.route?.k<9) {
-          summaryHtml=coastWin(td,battle.mySquad)
-          Steel.play('win'); haptic('success')
-        } else if (isWin) {
-          const {marks,lootArm}=completeTowerFloor(td)
-          Steel.play('win'); haptic('success');
-          summaryHtml = battleResultHTML(true, 'Башня · победа', `Этаж ${td.floor} пройден`,
-            [`${ico('coin', 12)} +${formatNum(td.rewardCoins)}`, `${ico('xp', 12)} +${formatNum(td.rewardXp)} XP`,
-             lootArm,...(marks?[' +'+marks+' знаков']:[]),...(td.rewardPack ? [`${ico('pack', 12)} Пак ${td.rewardPack}`] : []),
-             ...(td.rewardItem ? [`${ico('potion', 12)} ${ITEMS_DB[td.rewardItem].name}`] : [])],
-            'Следующий этаж уже открыт.');
-        } else {
-          if (!battle.surrendered) addXP(15);
-          Steel.play('lose'); haptic('error');
-          summaryHtml = battleResultHTML(false, 'Башня · поражение', `Этаж ${td.floor} не пройден`,
-            battle.surrendered ? [] : [`${ico('xp', 12)} +15 XP`],
-            'Подбери стихии против врагов или возьми зелья.');
-        }
-      }
-
-      const endP = document.getElementById('bEndPanel');
-      const endOv = document.getElementById('bEndOverlay');
-      const riftReward=battle.surrendered?'':earnRift(cfg.mode);
-      if (endP) endP.innerHTML = summaryHtml+(riftReward?`<small class="riftReward">${riftReward}</small>`:"");
-      focusBattlePanel(endOv,true);
-      saveState();
+    function finishBattle(){
+ const b=battle
+ if(!b||b.finished)return
+ b.finished=true
+ clearTimeout(battleTimer);clearInterval(battleClockInt)
+ const cfg=b.cfg,tower=cfg.mode==='tower',td=cfg.td
+ const score=g=>g.reduce((n,x)=>n+frac03(x),0)
+ const diff=score(b.mySquad)-score(b.enemySquad)
+ const draw=!tower&&!b.surrendered&&Math.abs(diff)<1e-8
+ const win=!b.surrendered&&!draw&&(tower?!alive03(b.enemySquad).length&&alive03(b.mySquad).length>0:diff>0)
+ const log=b.mySquad.map(f=>f.name+' · '+Math.round(f.damage)+(f.fell?' (пал в '+f.fell+' р.)':'')).join(' / ')
+ const prizes=[]
+ let note=b.surrendered?'Вы вышли из боя':log
+ const rehearsal=cfg.practice
+ if(!rehearsal){
+ const ok=atomic03(()=>{
+  cycle()
+  if(!(tower&&progress().practice))logCombat03(b,b.surrendered?'Выход':win?'Победа':draw?'Ничья':'Поражение')
+  if(!tower){
+   const a=state.arena
+   if(!progress().pending)return false
+   delete progress().pending
+   let delta=win?cfg.opp.win:draw?0:-Math.min(a.trophies,cfg.opp.lose)
+   a.trophies+=delta
+   a.peakTrophies=Math.max(a.trophies,a.peakTrophies)
+   progress().seasonBest=Math.max(progress().seasonBest||0,a.trophies)
+   if(!draw)a[win?'wins':'losses']++
+   prizes.push((delta>0?'+':'')+delta+' куб.')
+   if(!b.surrendered)prizes.push(activity('arena'))
+   currentArenaOpps=[]
+  }else if(!coastReady(td))return false
+  else{
+   const r=state.tower.coast
+   if(win){
+    if(!progress().practice&&!r?.activity?.[td.route?.k]){
+     prizes.push(activity('tower'))
+     if(r)(r.activity??=[])[td.route.k]=true
     }
-
-    function closeBattleModal() {
+    if(td.route?.k<9)prizes.push(coastWin(td,b.mySquad))
+    else{
+     const result=completeTowerFloor(td)
+     prizes.push(result.lootArm)
+    }
+   }else if(r&&!b.surrendered){
+    r.fails=(r.fails||0)+1
+    if(r.fails>=2&&!r.help)note+=' · В разделе «Путь» доступен привал.'
+   }
+  }
+ })
+ if(!ok){prizes.length=0;note='Состояние не сохранено. Перезагрузите игру.'}
+ }
+ Steel.play(win?'win':'lose')
+ let more=''
+ if(b.trace?.length)more='<button class="path03" onclick="roundReport03(battle.trace)">По раундам</button>'
+ if(!b.surrendered&&!win){note+=lesson03(b);more+='<button class="path03" onclick="retryLesson()">Повтор с заменой · без наград</button>'}
+ byId('bEndPanel').innerHTML=battleResultHTML(win,rehearsal?'Тренировка':tower?'Башня · '+td.floor:'Арена',draw?'Ничья':win?'Победа':b.surrendered?'Выход':cfg.previewRounds?'Разбор':'Поражение',prizes,note,more)
+ focusBattlePanel(byId('bEndOverlay'),true)
+}
+function lesson03(b){
+ const fallen=b.mySquad.filter(f=>f.fell).sort((a,b)=>a.fell-b.fell)[0]||b.mySquad.at(-1)
+ const threat=b.enemySquad.slice().sort((a,b)=>b.damage-a.damage)[0]
+ const score=c=>getCardPower(c)*getElementMult(c.element,threat.element)/getElementMult(threat.element,c.element)
+ const alt=kitOwn().filter(c=>!b.mySquad.some(x=>x.id===c.id)).sort((a,b)=>score(b)-score(a))[0]
+ const tip=b.cfg.td?.isBoss?' · Волна каждые 3 раунда, щит в 4-м.':''
+ const cause=fallen.fell?' · '+fallen.name+' выбыл в раунде '+fallen.fell:''
+ if(!alt)return cause+tip+' · Попробуй переставить героев.'
+ b.swap={from:fallen.id,to:alt.id}
+ return cause+tip+' · Проверь замену '+fallen.name+' → '+alt.name+' против '+threat.name+' с теми же бросками.'
+}
+function retryLesson(){
+ const ids=battle.mySquad.map(f=>f.id===battle.swap?.from?battle.swap.to:f.id)
+ if(!battle.swap&&ids.length>1)ids.unshift(ids.pop())
+ const cfg={...battle.cfg,trialIds:ids,practice:true,rolls:battle.rolls}
+ closeBattleModal();pendingBattleConfig=cfg;launchEliminationBattle()
+}
+function closeBattleModal() {
       Steel.stop()
       clearTimeout(battleTimer);
       clearInterval(battleClockInt);
@@ -687,80 +464,40 @@
       battlePaused = false;
       renderActiveView();
     }
-    function launchEliminationBattle() {
-      if (isBusy || !pendingBattleConfig) return;
-      if(pendingBattleConfig.mode==="tower"&&!coastReady(pendingBattleConfig.td))return showToast("Откройте маршрут заново")
-      const chosenSquad = (state.squadOrder || [])
-        .filter(id => (state.owned[id] || 0) > 0)
-        .slice(0, 3)
-        .map(id => heroBy(id))
-        .filter(Boolean);
-      if (!chosenSquad.length) { showToast('Выбери хотя бы одну карту!'); return; }
-
-      Steel.play('block',0,.82)
-      hideModal('prepModal');
-      const cfg = pendingBattleConfig;
-      if (cfg.mode === 'arena') {
-        if (state.arena.energy <= 0) return;
-        if(state.arena.energy===state.arena.maxEnergy) state.arena.lastEnergyAt=Date.now(); state.arena.energy -= 1;
-        saveState();
-      }
-
-      isBusy = true;
-      battleAuto = true;
-      battlePaused = false;
-
-      const mySquad = chosenSquad.map(c => {
-        const pow = Math.round(getCardPower(c) * towerBonus(cfg));
-        return {
-          ...armFighter(c), id: c.id, card: c, name: c.name, element: c.element, rank: c.rank,
-          power: pow, maxHp: Math.round(pow * 4.4), hp: Math.round(pow * 4.4),
-          atk: Math.round(pow * 0.72), ult: 0, dead: false, shield: false, furyHits: 0
-        };
-      });
-
-      kitStart(mySquad)
-      if(cfg.mode==="tower")ascentStart(cfg,mySquad)
-      const enemySquad = cfg.enemySquad.map((s, i) => {
-        const pow = s.power;
-        const hpMult = s.isBoss ? 6.4 : 4.3;
-        return {
-          id: s.isBoss ? `boss_${s.floor}` : (s.isMob ? `mob_${i}_${s.mob.id}` : `en_${i}_${s.card.id}`),
-          isBoss: !!s.isBoss, boss: s.boss, floor: s.floor,
-          isMob: !!s.isMob, mob: s.mob,
-          card: s.card,
-          name: s.isBoss || s.isMob ? s.name : s.card.name,
-          element: s.isBoss || s.isMob ? s.element : s.card.element,
-          rank: s.isBoss ? 'BOSS' : (s.isMob ? 'MOB' : s.card.rank),
-          lvl: s.lvl || 1,
-          power: pow, maxHp: Math.round(pow * hpMult), hp: Math.round(pow * hpMult),
-          atk: Math.round(pow * (s.isBoss ? 0.78 : 0.70)), ult: 0, dead: false
-        };
-      });
-
-      battle = {
-        cfg, mySquad, enemySquad,
-        myActorCursor: 0,
-        enActorCursor: 0,
-        selectedAllyIdx: 0,
-        turn: 'my',
-        round: 1,
-        turnCount: 0,
-        elapsedSec: 0,
-        waitingManual: false,
-        actionText: 'Бой начался',
-        actionSide: null,
-        usedItems: { heal: 0, shield: 0, fury: 0, ult: 0, revive: 0 },
-        enemyPots: { heal: cfg.mode === 'arena' ? 1 : 0, shield: 0, fury: cfg.mode === 'arena' ? 1 : 0 },
-        finished: false
-      };
-
-      renderBattleModalShell();
-      document.getElementById('battleModal').classList.add('open');
-      startBattleClock();
-      scheduleNextTurn(700);
-    }
-
+    function resumeArena(){
+ const pending=progress().pending
+ if(pending){
+  pendingBattleConfig=pending.cfg
+  launchEliminationBattle(true)
+ }
+}
+function launchEliminationBattle(resume=false){
+ if(isBusy||!pendingBattleConfig)return
+ cycle()
+ const cfg=pendingBattleConfig
+ const tower=cfg.mode==='tower'
+ if(tower&&!cfg.practice&&!coastReady(cfg.td))return showToast('Обнови маршрут')
+ const team=(resume?progress().pending.ids:cfg.trialIds||state.squadOrder).map(heroBy).filter(c=>c&&state.owned[c.id])
+ if(!team.length||team.length>3||new Set(team).size!==team.length)return showToast('Выбери отряд')
+ if(!cfg.rolls){
+  const route=cfg.td?.route
+  cfg.rolls=Array.from({length:72},(_,i)=>route&&!cfg.practice?seedRoll(route.seed+cfg.td.floor*100000,route.k*100+i):Math.random())
+ }
+ if(!tower&&!cfg.practice&&!resume){
+  if(progress().pending||state.arena.energy<=0||cfg.opp.matchedPower!==arenaRating())return showToast('Обнови список Арены')
+  if(!atomic03(()=>{state.arena.energy--;progress().pending={cfg,ids:team.map(c=>c.id)}}))return
+ }
+ const mySquad=team.map(c=>fighter03(c,cfg.mentor?.[c.id]||getCardLevel(c.id))),enemySquad=cfg.enemySquad.map(enemy03)
+ setupTeam03(mySquad,progress().tactic);if(!tower)setupTeam03(enemySquad)
+ if(tower&&!cfg.previewRounds)ascentStart(cfg,mySquad)
+ hideModal('prepModal')
+ Steel.play('block',0,.82)
+ battleAuto=true;battlePaused=false;isBusy=true
+ battle={trace:[],cfg,mySquad,enemySquad,turn:'my',round:1,myActorCursor:0,enActorCursor:0,turnCount:0,selectedAllyIdx:0,waitingManual:false,elapsedSec:0,actionText:'Бой начался',actionSide:null,usedItems:{},enemyPots:{},rolls:cfg.rolls,cursor:0,buff:cfg.buff||0,finished:false}
+ renderBattleModalShell()
+ byId('battleModal').classList.add('open')
+ startBattleClock();scheduleNextTurn(800)
+}
 let suspendedFight=null
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&suspendedFight){
@@ -776,16 +513,3 @@ function battleParticipant(art,name,pow,lg,side,extra=''){
  </div>`
 }
 
-function completeTowerFloor(td){
-  const marks=td.floor>state.tower.maxFloor?kitReward('tower',td.floor):0
-  state.tower.maxFloor = Math.max(state.tower.maxFloor, td.floor);
-  state.tower.floor = td.floor + 1;const lootArm=armDrop(td.floor);
-  if(td.route&&state.tower.coast.trail.every(l=>l===2))state.tower.crimsonCrest=true
-  delete state.tower.coast
-  ascentWon(td)
-  state.coins += td.rewardCoins;
-  addXP(td.rewardXp);
-  if (td.rewardPack) state.packInventory[td.rewardPack] = (state.packInventory[td.rewardPack] || 0) + 1;
-  if (td.rewardItem) state.items[td.rewardItem] = (state.items[td.rewardItem] || 0) + 1;
-  return {marks,lootArm}
-}

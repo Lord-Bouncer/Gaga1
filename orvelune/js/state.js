@@ -38,8 +38,8 @@
     // 4. СОСТОЯНИЕ ИГРЫ (С МИГРАЦИЕЙ СТАРОГО ПРОГРЕССА)
     // =========================================================================
     const account = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 'guest';
-    const coastPreview = false
-    const STORAGE_KEY = (coastPreview?'orvelune_coast_preview_':'orvelune_v1_')+account;
+    const coastPreview = typeof location!=="undefined" && typeof document!=="undefined" && document.getElementById?.("btnTopCheat") && new Map([["1",1],["boss",10]]).get(new URLSearchParams(location.search).get("coast")) || false
+    const STORAGE_KEY = (coastPreview===10?'orvelune_regent_preview_':coastPreview?'orvelune_coast_preview_':'orvelune_v1_')+account;
     const PREV_STORAGE_KEY = 'waifu_gacha_tma_v13_part2';
 
     function defaultState() {
@@ -52,7 +52,7 @@
         owned: {}, souls:restoreSouls(),
         cardLevels: {},
         squadOrder: [],
-        packInventory: { F: 5, E: 0, D: 0, C: 0, A: 0, S: 0, SS: 0, SSS: 0, UR: 0, SP: 0 },
+        packInventory: Object.fromEntries(PACKS.map(p=>[p.id,p.id==='F'?5:0])),
         rift:restoreRift(),
         items: { heal: 2, shield: 1, fury: 1, ult: 1, revive: 0 },
         selectedPackId: 'F',
@@ -131,10 +131,18 @@ function powerLookup(){
           if(raw){JSON.parse(raw);localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem('orvelune_migrated',String(account))}
         }
         lastProfile=raw
-
-        if (!raw) return defaultState();
+        if (!raw && coastPreview) {
+          const demo=defaultState()
+          if(coastPreview===10)Object.assign(demo.tower,{floor:10,maxFloor:9,giftChapter:1,gift:2,coast:{floor:10,seed:10,trail:Array(9).fill(1),hp:100,attack:0,ward:0,key:false}})
+          demo.activeTab='battle'
+          demo.battleTab='tower'
+          demo.squadOrder=['A','S','SS'].map(rank=>CARDS_DB.find(c=>c.rank===rank).id)
+          for(const id of demo.squadOrder)demo.owned[id]=1
+          return demo
+        }
+        if (!raw) return {...defaultState(),fresh03:true};
         const p = JSON.parse(raw), b = defaultState();
-        const removed=retireCards(p)
+        if(!p.progress&&!localStorage.getItem(STORAGE_KEY+"_before03"))localStorage.setItem(STORAGE_KEY+"_before03",raw);const removed=retireCards(p)
         const backup=STORAGE_KEY+(p.kit?'_beforeRoster':'_beforeGear')
         if((removed||!p.kit)&&!localStorage.getItem(backup))localStorage.setItem(backup,raw)
         if(p.favorite==="c4")p.favorite=null
@@ -196,56 +204,26 @@ function powerLookup(){
       return Math.min(maxL, state.cardLevels[cardId] || 1);
     }
 
-    function baseCardPower(card, customLvl = null) {
-      const r = RANKS[card.rank], lvl = Math.min(r.maxLvl, customLvl ?? getCardLevel(card.id));
-      if (r.maxLvl <= 1) return r.basePower;
-      return Math.round(r.basePower + (r.maxPower - r.basePower) * Math.pow((lvl - 1) / (r.maxLvl - 1), 1.15));
-    }
+    function baseCardPower(card,level=getCardLevel(card.id)){
+ const x=Math.min(100,level??getCardLevel(card.id))-1,r=RANKS[card.rank]
+ return Math.round((r.basePower+(x>=59?r.veteran||0:0))*(1+.022*x+.00011*x*x))
+}
+function getCardIncomeHr(){return 0}
+function getCardUpgradeCost(c,l=getCardLevel(c.id)){
+ const i=Math.floor(l/10)
+ return {maxed:l>=100,copiesNeeded:0,coinsNeeded:[100,160,260,400,620,900,1280,1800,2450,3200][i]||0,training:[0,2,4,7,11,16,22,30,40,58][i]||0}
+}
+function getUniqueCount() { return CARDS_DB.reduce((n,c)=>n+(state.owned[c.id]>0?1:0),0); }
 
-    function getCardIncomeHr(card, customLvl = null) {
-      const r = RANKS[card.rank], lvl = Math.min(r.maxLvl, customLvl ?? getCardLevel(card.id));
-      if (r.maxLvl <= 1) return r.incomeHr;
-      return Math.round(r.incomeHr + (r.maxIncomeHr - r.incomeHr) * ((lvl - 1) / (r.maxLvl - 1)));
-    }
-
-    function getCardUpgradeCost(card) {
-      const r = RANKS[card.rank], lvl = getCardLevel(card.id);
-      if (lvl >= r.maxLvl) return { maxed: true, copiesNeeded: 0, coinsNeeded: 0 };
-      return {
-        maxed: false,
-        copiesNeeded: Math.min(5, 1 + Math.floor((lvl - 1) / 5)),
-        coinsNeeded: Math.round(r.value * (0.25 + (lvl - 1) * 0.12))
-      };
-    }
-
-    function getUniqueCount() { return CARDS_DB.reduce((n,c)=>n+(state.owned[c.id]>0?1:0),0); }
-
-    function getIncomePerHour() {
-      let sum = 0, owned = 0;
-      for (const card of CARDS_DB) {
-        if (!(state.owned[card.id] > 0)) continue;
-        owned++;
-        sum += getCardIncomeHr(card);
-      }
-      if (sum === 0) return 0;
-      return Math.round(sum * (1 + Math.floor(owned / 4) * 0.05 + (state.level - 1) * 0.01));
-    }
-
-    function processPassiveIncome() {
-      const now = Date.now();
-      const elapsedHrs = Math.max(0, now - (state.lastTickAt || now)) / 3600000;
-      state.lastTickAt = now;
-      const energyElapsed = Math.floor((now - (state.arena.lastEnergyAt || now)) / (20 * 60000));
-      if (energyElapsed > 0) {
-        state.arena.energy = Math.min(state.arena.maxEnergy, state.arena.energy + energyElapsed);
-        state.arena.lastEnergyAt = state.arena.energy === state.arena.maxEnergy ? now : state.arena.lastEnergyAt + energyElapsed*1200000;
-      } else if (state.arena.energy >= state.arena.maxEnergy) state.arena.lastEnergyAt = now;
-      const rateHr = getIncomePerHour();
-      if (rateHr > 0) state.accumulatedCoins = Math.min(rateHr * 6, (state.accumulatedCoins || 0) + elapsedHrs * rateHr);
-      return rateHr;
-    }
-
-    function getTopSquad() {
+    function getIncomePerHour(){return 100}
+function processPassiveIncome(){
+ const now=Date.now(),hrs=Math.max(0,now-state.lastTickAt)/3600000
+ state.lastTickAt=Math.max(now,state.lastTickAt)
+ state.accumulatedCoins+=Math.max(0,Math.min(hrs*100,bankHours()*100-state.accumulatedCoins))
+ if(!isBusy&&state.progress)cycle()
+ return 100
+}
+function getTopSquad() {
       const ownedCards = CARDS_DB.filter(c => (state.owned[c.id] || 0) > 0);
       if (!ownedCards.length) { state.squadOrder = []; return []; }
       const validCustom = (state.squadOrder || [])
@@ -263,12 +241,12 @@ function powerLookup(){
     function getSquadPower() { return getTopSquad().reduce((s, c) => s + getCardPower(c), 0); }
 
     function addXP(amount) {
-      state.xp += amount;
+      if(state.level>=100)return;state.xp += amount;
       let up = false;
       while (state.level < 100 && state.xp >= getXpForNextLevel(state.level)) {
         state.xp -= getXpForNextLevel(state.level);
         state.level += 1;
-        state.arena.energy = state.arena.maxEnergy;
+        
         up = true;
       }
       if (up) { SoundFX.win(); haptic('success'); showToast(`Новый уровень · ${state.level}`); }

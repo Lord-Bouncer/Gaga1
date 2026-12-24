@@ -17,10 +17,8 @@
     function claimAch(id) {
       const a = ACHIEVEMENTS.find(x => x.id === id);
       if (!a || state.claimedAchievements[id] || getAchProgress(a) < a.target) return;
-      state.claimedAchievements[id] = true; state.coins += a.coins;
-      if (a.pack) state.packInventory[a.pack] = (state.packInventory[a.pack] || 0) + 1;
-      SoundFX.win(); haptic('success'); showToast(`+${formatNum(a.coins)} монет${a.pack ? ` + Пак ${a.pack}` : ''}`);
-      saveState(); renderActiveView();
+      state.claimedAchievements[id]=true;SoundFX.win();haptic('success');showToast(a.title);
+saveState(); renderActiveView();
       const confirmation=byId('awardNotice')
       if(confirmation)confirmation.textContent='Получено · '+a.title
     }
@@ -96,7 +94,7 @@ function renderHonours(box){
  <div class="ach-list">${entries.map(({a,i,cur,done,ready})=>`<article class="honour ${done?'complete':ready?'earned':''}">
  ${achievementMedal(i)}
  <section><strong>${a.title}</strong><small>${a.desc}</small><div class="track"><progress max="${a.target}" value="${cur}"></progress>${cur}/${a.target}</div>
- <div class="loot">${stat('coin','+'+formatNum(a.coins))} ${a.pack?`<span class="rewardPack">${renderPackVisual({id:a.pack})}</span> Пак ${a.pack}`:''}</div></section>
+ <div class="loot">Титул</div></section>
  ${done?'<span class="seal" aria-label="Получено">✓ <small>Получено</small></span>':ready?`<button class="btn btn-primary" onclick="claimAch('${a.id}')">Забрать</button>`:`<span>${Math.floor(cur/a.target*100)}%</span>`}</article>`).join('')}</div>`
 }
 // Atlas cells include a transparent margin. Do not crop artwork to the row.

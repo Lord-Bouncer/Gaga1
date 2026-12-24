@@ -1,24 +1,5 @@
-const arsenal=[{"id": "w1_fire", "name": "Клинок Угля", "power": 140, "crit": 3, "defense": 0, "effect": "Первая атака +6%", "rank": 1, "element": "fire"},
-{"id": "w1_water", "name": "Копьё Ручья", "power": 115, "crit": 0, "defense": 60, "effect": "Входящий урон −4%", "rank": 1, "element": "water"},
-{"id": "w1_nature", "name": "Нож Лозы", "power": 125, "crit": 4, "defense": 0, "effect": "Лечение 4% нанесённого урона", "rank": 1, "element": "nature"},
-{"id": "w1_light", "name": "Молот Зари", "power": 110, "crit": 0, "defense": 75, "effect": "Щит 6% HP", "rank": 1, "element": "light"},
-{"id": "w1_dark", "name": "Кинжал Тени", "power": 145, "crit": 2, "defense": 0, "effect": "+7% урона при HP ниже половины", "rank": 1, "element": "dark"},
-{"id": "w2_fire", "name": "Посох Искры", "power": 380, "crit": 6, "defense": 0, "effect": "Горение +10%", "rank": 2, "element": "fire"},
-{"id": "w2_water", "name": "Лук Прилива", "power": 340, "crit": 0, "defense": 140, "effect": "Атака врага −8% на ход", "rank": 2, "element": "water"},
-{"id": "w2_nature", "name": "Кинжалы Шипа", "power": 360, "crit": 8, "defense": 0, "effect": "Лечение 8% урона", "rank": 2, "element": "nature"},
-{"id": "w2_light", "name": "Алебарда Рассвета", "power": 320, "crit": 0, "defense": 180, "effect": "Щит 10% HP", "rank": 2, "element": "light"},
-{"id": "w2_dark", "name": "Копьё Сумерек", "power": 400, "crit": 5, "defense": 0, "effect": "+12% урона при HP ниже половины", "rank": 2, "element": "dark"},
-{"id": "w3_fire", "name": "Жезл Феникса", "power": 950, "crit": 12, "defense": 0, "effect": "При крите +20% огненного урона", "rank": 3, "element": "fire"},
-{"id": "w3_water", "name": "Кристальный Лук", "power": 880, "crit": 0, "defense": 320, "effect": "20% шанс заморозки: урон врага −35% на ход, без пропуска хода", "rank": 3, "element": "water"},
-{"id": "w3_nature", "name": "Клинки Изумрудного Ветра", "power": 920, "crit": 14, "defense": 0, "effect": "Лечение команды 5% урона", "rank": 3, "element": "nature"},
-{"id": "w3_light", "name": "Секира Соляриса", "power": 850, "crit": 0, "defense": 420, "effect": "Входящий урон −12%", "rank": 3, "element": "light"},
-{"id": "w3_dark", "name": "Гримуар Бездны", "power": 1020, "crit": 10, "defense": 0, "effect": "Игнор 15% защиты", "rank": 3, "element": "dark"},
-{"id": "w4_astral", "name": "Астральный Клинок", "power": 2800, "crit": 20, "defense": 0, "effect": "+25% урона по боссам, +10% силы команды только в гильдейском рейде", "rank": 4, "element": "all"},
-{"id": "w4_valkyrie", "name": "Копьё Валькирии", "power": 2500, "crit": 0, "defense": 950, "effect": "Первый смертельный удар оставляет 1 HP и щит 25%", "rank": 4, "element": "all"},
-{"id": "w4_eclipse", "name": "Корона Затмения", "power": 2650, "crit": 18, "defense": 0, "effect": "Каждая третья собственная атака удваивает критический множитель (предел 2,5)", "rank": 4, "element": "all"},
-{"id": "w4_eternity", "name": "Меч Вечной Луны", "power": 2400, "crit": 15, "defense": 640, "effect": "+15% урона, лечение 10% HP каждый второй собственный ход", "rank": 4, "element": "all"},
-{"id": "w4_chronos", "name": "Песочница Хроноса", "power": 2550, "crit": 16, "defense": 500, "effect": "+10 п.п. крита команды первые три раунда", "rank": 4, "element": "all"}]
-const gradeW=['','I','II','III','IV'],needW=[0,0,50,80,100],wpct=[[3,4,5,6,8],[6,8,10,12,15],[10,13,16,19,21],[15,18,21,23,25]]
+const arsenal=[{"id": "w1_fire", "name": "Клинок Угля", "power": 140, "crit": 3, "defense": 0, "effect": "+24% урона первым ударом", "rank": 1, "element": "fire"}, {"id": "w1_water", "name": "Копьё Ручья", "power": 115, "crit": 0, "defense": 60, "effect": "−4% входящего", "rank": 1, "element": "water"}, {"id": "w1_nature", "name": "Нож Лозы", "power": 125, "crit": 4, "defense": 0, "effect": "Лечение себе 6% урона по HP", "rank": 1, "element": "nature"}, {"id": "w1_light", "name": "Молот Зари", "power": 110, "crit": 0, "defense": 75, "effect": "Щит 8% HP в начале", "rank": 1, "element": "light"}, {"id": "w1_dark", "name": "Кинжал Тени", "power": 145, "crit": 2, "defense": 0, "effect": "+12% урона при своих HP <50%", "rank": 1, "element": "dark"}, {"id": "w2_fire", "name": "Посох Искры", "power": 380, "crit": 6, "defense": 0, "effect": "+9% по целям без щита", "rank": 2, "element": "fire"}, {"id": "w2_water", "name": "Лук Прилива", "power": 340, "crit": 0, "defense": 140, "effect": "Цели −9% урона в следующем раунде", "rank": 2, "element": "water"}, {"id": "w2_nature", "name": "Кинжалы Шипа", "power": 360, "crit": 8, "defense": 0, "effect": "Лечение себе 9% урона по HP", "rank": 2, "element": "nature"}, {"id": "w2_light", "name": "Алебарда Рассвета", "power": 320, "crit": 0, "defense": 180, "effect": "Щит 11% HP в начале", "rank": 2, "element": "light"}, {"id": "w2_dark", "name": "Копьё Сумерек", "power": 400, "crit": 5, "defense": 0, "effect": "+15% по цели с HP <50%", "rank": 2, "element": "dark"}, {"id": "w3_fire", "name": "Жезл Феникса", "power": 950, "crit": 12, "defense": 0, "effect": "+8 п.п. крита, +12% урона при крите", "rank": 3, "element": "fire"}, {"id": "w3_water", "name": "Кристальный Лук", "power": 880, "crit": 0, "defense": 320, "effect": "В чётных раундах цель наносит на 18% меньше в следующем", "rank": 3, "element": "water"}, {"id": "w3_nature", "name": "Клинки Изумрудного Ветра", "power": 920, "crit": 14, "defense": 0, "effect": "Каждому живому лечение 4% урона по HP", "rank": 3, "element": "nature"}, {"id": "w3_light", "name": "Секира Соляриса", "power": 850, "crit": 0, "defense": 420, "effect": "−7% входящего", "rank": 3, "element": "light"}, {"id": "w3_dark", "name": "Гримуар Бездны", "power": 1020, "crit": 10, "defense": 0, "effect": "Игнорировать до 12 п.п. D, минимум D = 0", "rank": 3, "element": "dark"}, {"id": "w4_astral", "name": "Астральный Клинок", "power": 2800, "crit": 20, "defense": 0, "effect": "+12% против рейдового босса, в прочих боях +6% по щиту", "rank": 4, "element": "all"}, {"id": "w4_valkyrie", "name": "Копьё Валькирии", "power": 2500, "crit": 0, "defense": 950, "effect": "Один раз сохранить 1 HP и дать щит 8% HP после смертельного обмена", "rank": 4, "element": "all"}, {"id": "w4_eclipse", "name": "Корона Затмения", "power": 2650, "crit": 18, "defense": 0, "effect": "+10 п.п. крита, каждый третий удар +0,20 к крит. множителю", "rank": 4, "element": "all"}, {"id": "w4_eternity", "name": "Меч Вечной Луны", "power": 2400, "crit": 15, "defense": 640, "effect": "+4% урона, в конце чётных раундов лечение себе 4% HP", "rank": 4, "element": "all"}, {"id": "w4_chronos", "name": "Песочница Хроноса", "power": 2550, "crit": 16, "defense": 500, "effect": "Всем +10 п.п. крита в раундах 1–3, владельцу +5 п.п. далее", "rank": 4, "element": "all"}]
+const gradeW=['','I','II','III','IV'],needW=[0,0,50,80,100]
 const utcDay=()=>Math.floor(Date.now()/86400000)
 const weaponsById=new Map(arsenal.map(w=>[w.id,w]))
 const armBy=id=>weaponsById.get(id)
@@ -31,7 +12,7 @@ function initArms(s,p=s){
   book[w.id]={owned:!!a.owned,stars:Math.min(5,Math.max(1,a.stars|0)),duplicates:Math.max(0,a.duplicates|0),shards:Math.max(0,a.shards|0),equippedBy:valid?a.equippedBy:null,bought:a.bought|0}
  }
  s.weapons=book
- if(s.tower.maxFloor>=1||s.tower.floor>1)book.w1_fire.owned=true
+ 
  restoreKit(s,p)
 }
 function grantArm(w,n=0){
@@ -41,22 +22,7 @@ function grantArm(w,n=0){
  else a.owned=true
  return w.name+(n?' · осколки +'+n:'')
 }
-function armStats(c,w,b,s){
- if(!w)return {power:b,crit:0,def:0,e:0}
- const k=(s||bag(w).stars)-1,m=[1,1.25,1.55,1.95,2.5][k],r=w.rank===4||w.element===c.element?1.2:1
- const raw=(b*wpct[w.rank-1][k]/100+Math.min(w.power*m,b*.05))*r
- return {id:w.id,r,raw,power:Math.round(b+raw),crit:w.crit*m*r/100,def:Math.round(w.defense*m*r),e:[1,1.15,1.3,1.5,1.8][k]}
-}
 function getCardPower(c,l=null){return kitStats(c,baseCardPower(c,l)).power}
-function armDrop(f){
- if(f===1)return grantArm(armBy('w1_fire'))
- const j=(Math.random()<.3?10:5)+Math.floor(Math.random()*5)
- return grantArm(arsenal[j],f%10===0?15:f%5===0?10:3+Math.floor(Math.random()*5))
-}
-function armFighter(c){
- const b=baseCardPower(c),a=kitStats(c,b)
- return {arm:a,base:b,ward:Math.round(a.power*4.4*a.e*({w1_light:.06,w2_light:.1}[a.id]||0))}
-}
 const box35=byId('ledgerBox')
 function sheet(title,html){
  box35.classList.remove('inGear');box35.innerHTML=`<header><strong>${title}</strong><button onclick="box35.close()" aria-label="Закрыть">×</button></header>${html}`
@@ -107,15 +73,6 @@ function armDetail(id,cid=''){
  const current=cid&&kitLoad(cid)[0]
  kitDetail(current&&kitModel(current)===m?current:kitKey(m),cid||kitHero()?.id)
 }
-function offers(){
- const day=utcDay()
- return [0,5,10,15].map((k,i)=>({w:arsenal[k+(day+i)%5],price:[1000,1500,4000,7500][i],count:[0,10,10,5][i]}))
-}
-function buyArm(id){
- const o=offers().find(o=>o.w.id===id)
- if(!o||state.coins<o.price||bag(o.w).bought===utcDay())return
- state.coins-=o.price;bag(o.w).bought=utcDay();grantArm(o.w,o.count);afterArm()
-}
 function armShop(){
  if(box35.open)box35.close()
  if(byId('cardModal').classList.contains('open'))hideModal('cardModal')
@@ -123,13 +80,6 @@ function armShop(){
  state.battleTab='shop'
  battlePositions.set('shop',0)
  switchTab('battle')
-}
-function armOffers(){
- return '<p class="stockTime">Обновление в 00:00 UTC</p>'+offers().map(({w,price,count})=>{
- const sold=bag(w).bought===utcDay()
- return `<article class="stockRow">${armArt(w,'stockArt')}<div>${w.name}<small>${gradeW[w.rank]} · ${count?count+' осколков':'Оружие'}</small></div>
- <button class="bt-buy" onclick="buyArm('${w.id}')" ${sold||price>state.coins?'disabled':''}>${sold?'Куплено':'<small>Купить</small><span>'+ico('coin',15)+formatNum(price)+'</span>'}</button></article>`
- }).join('')
 }
 function jewel(id){
  const el=ELEMENTS[id]
@@ -140,17 +90,6 @@ for(const [k,n] of [1,3,5,10,15,20,1,3,5,1,3,5].entries()){
  const desc=k<6?'Собери оружие':k<9?'Надень оружие':'Улучши до 5★'
  ACHIEVEMENTS.push({id:'arm_'+k,type:'arms',title:['Первый клинок','Три реликвии','Кузница','Арсенал','Знаток стали','Оружейник','К бою','Снаряжение','Гвардия','Искра','Позолота','Мастер ковки'][k],desc,target:n,coins:n*200,read:()=>arsenal.filter(w=>k<6?bag(w).owned:k<9?kitCopies(w).some(x=>x.equippedBy):kitCopies(w).some(x=>x.stars===5)).length})
 }
-function arenaRating(){
- return Math.round(guildBuff('arena')*getTopSquad().reduce((sum,c)=>{
-  const b=baseCardPower(c),t=kitStats(c,b)
-  return sum+Math.round(t.power*(1+t.crit*.45+Math.min(.6,t.def/(t.def+.15*b))*.5+t.e*.04))
- },0))
-}
-function awardStandings(week){
- for(const [key,value,id] of [['tower',state.tower.maxFloor,'w4_eclipse'],['season',state.arena.trophies,'w4_valkyrie']]){
-  const place=HOF_RIVALS.filter(x=>x[key]>=value).length+1
-  if(place<=3)mailReward('ladder-'+key+week,0,place===1?0:35,null,id,place===1)
- }
-}
-
+function arenaRating(){return utcDay()*100+state.arena.maxEnergy-state.arena.energy}
+function awardStandings(week){progress().lastSeasonRank=state.arena.trophies}
 function renderArsenal(reset=false){renderShelf(true,reset)}

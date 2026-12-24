@@ -1,19 +1,9 @@
     function getTowerFloorData(floor) {
       const isBoss = floor % 10 === 0;
       const biomeIdx = Math.floor((floor - 1) / 10) % BIOMES.length;
-      const basePow = Math.round(180 * 1.084 ** Math.min(floor-1,99) * (1+Math.max(0,floor-100)*0.018));
-      const rewardCoins = Math.round((110 + floor * 45) * (isBoss ? 2.8 : 1));
-      const rewardXp = Math.round((25 + floor * 12) * (isBoss ? 2.5 : 1));
-      let rewardPack = null, rewardItem = null;
-      if (isBoss) {
-        const pIdx = Math.min(STANDARD_RANKS.length - 1, Math.floor((floor - 1) / 10));
-        rewardPack = STANDARD_RANKS[pIdx];
-        rewardItem = (floor % 20 === 0) ? 'revive' : (floor % 30 === 0 ? 'ult' : 'heal');
-      } else if (floor % 5 === 0) {
-        rewardItem = ['heal', 'shield', 'fury', 'ult'][floor % 4];
-      }
-
-      let squad = [];
+      const {P:basePow,B:rewardCoins,xp:rewardXp}=floor03(floor)
+ const rewardPack=null,rewardItem=null
+ let squad = [];
       if (isBoss) {
         const boss = BOSSES_DB[((floor / 10) - 1) % BOSSES_DB.length];
         squad = [
@@ -38,7 +28,7 @@
           };
         });
       }
-      return { floor, isBoss, biomeIdx, totalPow: squad.reduce((s, x) => s + x.power, 0), squad, rewardCoins, rewardXp, rewardPack, rewardItem };
+      return tuneEnemies({ floor, isBoss, biomeIdx, totalPow: squad.reduce((s, x) => s + x.power, 0), squad, rewardCoins, rewardXp, rewardPack, rewardItem },null,0,0,0);
     }
 
     // Helper to render any enemy unit (Boss / Mob / Arena Hero Card)
