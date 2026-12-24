@@ -136,7 +136,7 @@ function renderTopbarAndIdle(){
    byId('meter').textContent=state.arena.energy+'/'+state.arena.maxEnergy
    if(byId('arenaRecoveryTime')) byId('arenaRecoveryTime').textContent=arenaRecovery()
    if(byId('arenaNotice')) byId('arenaNotice').textContent=!hasSquad?'Нужна карта в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''
-   document.querySelectorAll('.bt-opp .bt-cta').forEach(b=>b.disabled=state.arena.energy<=0||!hasSquad)
+   eclipseAvailability(hasSquad)
  }
  return rate
 }

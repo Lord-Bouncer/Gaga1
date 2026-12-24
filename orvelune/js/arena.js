@@ -1,3 +1,33 @@
+// Profiles are deterministic for the matched group, including after a saved battle resumes.
+// The displayed bot score stays within its league and never enters combat or payout math.
+const arenaBotRoster = [
+ ['Akira','Алый рассвет','s1'],['Lunaris','Лунный сад','ur2'],['ShadowFox','Ночная стая','sp1'],
+ ['Aster','Полярис','sss1'],['Kaede','Листопад','sss3'],['Vesper','Пепел луны','s3'],
+ ['Nox','Эхо бездны','ur4'],['Iris','Лазурь','c3'],['Reina','Заря','ss1'],
+ ['Atlas','Тихий гром','s4'],['Lyra','Белый лотос','ur3'],['Kitsune','Семь огней','sp3']
+]
+function arenaBotProfile(seed,lg,i){
+ const day=Math.floor(seed/100), attempt=seed%100
+ const slot=((day%4)*3+attempt*3+lg.id+i)%arenaBotRoster.length
+ const [name,guild,avatarId]=arenaBotRoster[slot]
+ const upper=ARENA_LEAGUES[lg.id+1]?.min??Math.max(state.arena.trophies,lg.min)+240
+ const span=upper-lg.min
+ const start=Math.max(lg.min,Math.min(upper-1,state.arena.trophies))
+ const offset=Math.min(36,Math.floor(span*.35))
+ const floor=Math.max(lg.min,Math.min(upper-1-offset,start-Math.floor(offset/2)))
+ const trophies=floor+Math.floor(offset*([.1,.48,.87][i]+((seed+slot)%8)/100))
+ return {name,guild,avatarId,trophies,matchedTrophies:state.arena.trophies,isBot:true}
+}
+function arenaStyle(squad){
+ const roles=squad.map(({card})=>card.combatRole)
+ const count=(...keys)=>roles.filter(k=>keys.includes(k)).length
+ if(count(2)>=2)return ['Стрелы','Два стрелка бьют по последней живой карте. Поставь в тыл героя с запасом здоровья.']
+ if(count(0)&&count(3))return ['Оплот','Страж защищает отряд, а целитель лечит раненых. Подбери против стража бойца с преимуществом стихии.']
+ if(count(1,5)>=2)return ['Прорыв',count(5)?'Крушитель наносит больше урона по щиту. Поставь впереди героя с высоким запасом здоровья и выгодной стихией.':'Первый герой примет основной удар. Поставь впереди стража и поддержи его целителем.']
+ if(count(3)>=2)return ['Исцеление','Несколько целителей восстанавливают здоровье отряда. Сосредоточь урон на одной цели.']
+ if(count(2))return ['Обход','Стрелок атакует тыл, остальные бьют по фронту. Защити крайние позиции.']
+ return ['Сумерки','Смешанный состав без стрелков. Основной урон придётся по первой живой карте.']
+}
     const PvPAdapter={
  getOpponents(matchedPower,lg){
   const templates=lg.id<3?[['f1','e1','e2'],['d5','f3','d1'],['d2','c1','e3'],['f1','f2','f3']]:[['a3','e1','ss2'],['ur4','sss1','sp1'],['a1','d2','s2'],['ss1','d4','ur2']]
@@ -17,7 +47,7 @@
     }
     return {card,lvl,parts,power:gearStats(card,baseCardPower(card,lvl),parts).power}
    })
-   return {matchedPower,id:'pvp_'+i,name:['Оплот','Стрелы','Прорыв','Сумерки'][j]+' · '+lvl,tag:['ОП','СТ','ПР','СУ'][j],trophies:state.arena.trophies,squad,totalPow:squad.reduce((v,s)=>v+s.power,0),win:[10,18,26][i],lose:lg.id<3?0:[10,8,6][i],rewardCoins:300,rewardXp:10}
+   return {matchedPower,id:'pvp_'+i,...arenaBotProfile(matchedPower,lg,i),squad,totalPow:squad.reduce((v,s)=>v+s.power,0),win:[10,18,26][i],lose:lg.id<3?0:[10,8,6][i],rewardCoins:300,rewardXp:10}
   })
  }
 }
@@ -117,72 +147,10 @@ let currentArenaOpps = [];
     }
 
     function arenaRecovery(){return '00:00 UTC'}
-function scoutArena03(i){
- const opp=currentArenaOpps[i]
- kgSheet(opp.name,opp.squad.map(({card:c,lvl,parts})=>`<article>${c.name} · ур. ${lvl} · ${roleNames[c.combatRole]}<p>${talentText[c.talentId]}</p>${parts.map(([x,s])=>x.name+' '+s+'★').join('<br>')||'Без вещей'}</article>`).join(''))
+function scoutArena03(opp){
+ if(!opp)return
+ eclipseProfile(opp)
 }
-function renderArenaSub(box) {
-      const lg = getLeagueByTrophies();
-      const nextLg = getNextLeague();
-      const pct = nextLg ? Math.min(100, Math.max(0, Math.round(((state.arena.trophies - lg.min) / (nextLg.min - lg.min)) * 100))) : 100;
-      if (!currentArenaOpps.length || currentArenaOpps[0].matchedPower !== arenaRating()) currentArenaOpps = PvPAdapter.getOpponents(arenaRating(), lg);
-      const squad = getTopSquad();
-
-      box.innerHTML = `
-        <div class="bt-arena">
-          <section class="bt-arena-hero" aria-label="Лига арены: ${lg.name}">
-            <div class="bt-arena-art" aria-hidden="true"></div>
-            <div class="bt-arena-veil" aria-hidden="true"></div>
-            <div class="bt-league-plate">
-              <div class="bt-league-copy">
-                <span class="bt-kicker">Лига арены</span>
-                <strong class="bt-league-name" style="color:${lg.color}">${lg.name}</strong>
-                <div class="bt-league-stats">
-                  <span class="bt-pill">${ico('trophy', 12, lg.color)} ${state.arena.trophies}${nextLg ? ` <em>/ ${nextLg.min}</em>` : ''}</span>
-                </div>
-                <div class="bt-meter" role="progressbar" aria-label="Прогресс лиги" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
-                <small class="bt-meter-note">${nextLg ? `До ${nextLg.name}: ${Math.max(0, nextLg.min - state.arena.trophies)} куб.` : 'Высшая лига'}</small>
-                <span class="bt-defense ${lg.loseCup ? '' : 'safe'}">${ico('shield', 10)} ${lg.loseCup ? '−10 / 8 / 6 при поражении' : 'Кубки защищены'}</span>
-              </div>
-              <div class="bt-league-crest">${renderRankBadgeImg(lg.id, 76, lg.color)}</div>
-            </div>
-            <div class="bt-energy-medal" title="Энергия Арены">${ico('energy', 18)} <b id="meter">${state.arena.energy}/${state.arena.maxEnergy}</b><small id="arenaRecoveryTime">${arenaRecovery()}</small></div>
-          </section>
-          <div class="bt-list-head">
-            <div class="bt-list-title"><strong>Соперники</strong><span>· боты</span></div>
-            <button class="bt-refresh" onclick="journey('train')">Тренировка</button>
-          </div>
-          <div id="arenaNotice" role="status">${!squad.length?'Нужна карта в коллекции':state.arena.energy<=0?'Нет энергии для вызова':''}</div>
-          <div class="bt-opp-list">${!currentArenaOpps.length?'Нет соперников · обнови список':''}
-            ${currentArenaOpps.map((o, idx) => `
-            <article class="bt-opp">
-              <div class="bt-opp-top">
-                <div class="bt-opp-id">
-                  <strong class="bt-opp-name" title="${o.name}">${o.name}</strong>
-                  <span class="opponent-tier">${getLeagueByTrophies(o.trophies).name}</span>
-                  <div class="bt-opp-meta">
-                    <span class="bt-chip">${ico('trophy', 11)} ${formatNum(o.trophies)}</span>
-                    <span class="bt-chip" title="Сила ${formatNum(o.totalPow)}">${ico('swords', 11)} ${formatCompact(o.totalPow)}</span>
-                  </div>
-                </div>
-                <div class="bt-opp-squad" aria-label="Отряд соперника">${o.squad.map(u => `<div class="bt-opp-card" role="button" onclick="scoutArena03(${idx})">${renderEnemyUnitCard(u)}<span class="rivalName">${u.card.name}</span></div>`).join('')}</div>
-              </div>
-              <div class="bt-opp-bottom">
-                <div class="bt-rewards">
-                  <small>Кубки за исход</small>
-                  <div class="bt-reward-row">
-                    <span>${ico('coin', 12)} +${progress().day.fights>=6?0:o.rewardCoins}</span>
-                    <span>${ico('xp', 12)} +${progress().day.fights>=6?0:o.rewardXp} XP</span>
-                    <span>${ico('trophy', 12)} +${o.win} / −${o.lose}</span>
-                  </div>
-                </div>
-                <button class="bt-cta" ${state.arena.energy <= 0 || !squad.length ? 'disabled' : ''} onclick="openBattlePrep('arena',${idx})">${ico('swords',16)} Вызов</button>
-              </div>
-            </article>`).join('')}
-          </div>
-        </div>`;
-    }
-
     function renderRanksSub(box) {
       const curLg = getLeagueByTrophies();
       box.innerHTML = `
@@ -272,7 +240,7 @@ function renderArenaSub(box) {
           enemySquad: td.squad
         };
       }
-      prepQuery='';prepElement='';prepSort='power';new Image().src=mode+'_vs.webp';renderPrepModal();
+      prepQuery='';prepElement='';prepSort='power';new Image().src=mode==='arena'?'art/eclipse/coliseum.webp':'tower_vs.webp';renderPrepModal();
       document.getElementById('prepModal').classList.add('open');
     }
 
@@ -328,6 +296,7 @@ function renderArenaSub(box) {
       const myPow = pickedCards.reduce((s, c) => s + Math.round(getCardPower(c) * bonus), 0);
       const enemyPow = cfg.enemySquad.reduce((s, x) => s + x.power, 0);
       const panel = byId('prepModalContent');
+      panel.classList.toggle('eclipsePrep',cfg.mode==='arena');
       const y = byId('choices')?.scrollTop || 0;
       const elementOf = u => ELEMENTS[u.element || u.card?.element] || ELEMENTS.light;
       panel.innerHTML = `<header class="bt-prep-head">
@@ -356,6 +325,7 @@ function renderArenaSub(box) {
       </div>
       <div id="choices" class="bt-shelf"></div>
       <div class="bt-prep-actions"><button class="btn" onclick="hideModal('prepModal')">Отмена</button><button class="btn-challenge" ${pickedCards.length ? '' : 'disabled'} onclick="launchEliminationBattle()">${pickedCards.length?'В бой · '+pickedCards.length:'Выбери карту'}</button></div>`;
+      if(cfg.mode==='arena') eclipsePrep(panel,cfg,pickedCards)
       byId('prepFind').value = prepQuery;
       prepList();
       byId('choices').scrollTop = y;

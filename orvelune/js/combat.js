@@ -4,7 +4,7 @@
         if (!battle || battle.finished || battlePaused || document.hidden) return;
         battle.elapsedSec += 1;
         const rb = document.getElementById('bTopRibbon');
-        if (rb) rb.textContent = formatBattleRibbon();
+        if (rb && !battle.eclipse) rb.textContent = formatBattleRibbon();
       }, 1000);
     }
 
@@ -104,41 +104,10 @@
     function renderBattleModalShell() {
       const b = battle;
       const isTower = b.cfg.mode === 'tower';
-      const myLg = getLeagueByTrophies();
-      const enLg = b.cfg.enemyLeague || myLg;
-      const myLead = b.mySquad[0]?.card || CARDS_DB[0];
-      const enLeadCard = b.enemySquad[0]?.card || CARDS_DB[0];
-      const myAvSvg = accountPortrait();
-      const firstEnemy = b.enemySquad[0];
-      const enAvSvg = firstEnemy.card ? renderCharacterArt(enLeadCard) : beastArt(firstEnemy.boss || firstEnemy.mob);
-
-      const myTotalPow = b.mySquad.reduce((s, f) => s + f.power, 0);
-      const enTotalPow = b.enemySquad.reduce((s, f) => s + f.power, 0);
-
-
+      if(!isTower) b.eclipse={rounds:[],focus:null}
       document.getElementById('battleModalContent').innerHTML = `
-        <div class="${isTower ? 'spireStage mode-tower' : 'arena-fs-stage mode-arena'}" id="bStageEl">
-          ${isTower ? spireBattle(b) : `
-          <div class="arena-top-ribbon" id="bTopRibbon">${formatBattleRibbon()}</div>
-
-          ${battleParticipant(enAvSvg, b.cfg.enemyName, enTotalPow, isTower ? null : enLg, 'is-enemy', '<div class="arena-enemy-pots" id="bEnemyPots"></div>')}
-          <div class="arena-cards-row ${b.enemySquad.length === 2 ? 'cols-2' : ''} ${b.enemySquad.length === 1 && b.enemySquad[0].isBoss ? 'boss-solo' : ''}" id="bEnemyRow"></div>
-
-          <div class="arena-center-zone">
-            <div class="arena-vs-emblem" aria-hidden="true"></div>
-            <div class="arena-turn-banner" id="bTurnBanner">${navigationEmblem("battle")}<span>Твой ход</span></div>
-            <div class="arena-action-log" id="bActionLog">${b.actionText}</div>
-          </div>
-
-          <div class="arena-cards-row ${b.mySquad.length === 2 ? 'cols-2' : ''}" id="bMyRow"></div>
-
-          ${battleParticipant(myAvSvg, getMyDisplayName(), myTotalPow, isTower ? null : myLg, 'is-ally', '<div class="arena-potions-dock" id="bPotionBar"></div>')}
-          <div class="actions controls bt-controls">
-            <button class="arena-ctrl-btn danger" onclick="askSurrender()" aria-label="Сдаться">Сдаться</button>
-            <button class="arena-ctrl-btn ${state.battleSpeed === 2 ? 'is-on' : ''}" id="bSpeedBtn" onclick="toggleBattleSpeed()" aria-label="Скорость боя">x${state.battleSpeed}</button>
-            <button class="arena-ctrl-btn ${battleAuto ? 'is-on' : ''}" id="bAutoBtn" aria-pressed="${battleAuto}" onclick="toggleBattleAuto()" aria-label="Автобой">Авто</button>
-          </div>
-          `}
+        <div class="${isTower ? 'spireStage mode-tower' : 'eclipseDuel mode-arena'}" id="bStageEl">
+          ${isTower ? spireBattle(b) : eclipseStage(b)}
           <!-- Pause Overlay -->
           <div class="arena-sub-overlay" role="dialog" aria-modal="true" aria-label="Пауза" id="bPauseOverlay">
             <div class="arena-overlay-box">
@@ -161,6 +130,7 @@
     function updateBattleUI() {
       if (!battle) return;
       const b = battle;
+      if(b.eclipse) return eclipseUpdate(b)
       const activeMyIdx = getNextAliveIdx(b.mySquad, b.myActorCursor);
       if (b.mySquad[b.selectedAllyIdx]?.dead && activeMyIdx !== -1) {
         b.selectedAllyIdx = activeMyIdx;
@@ -332,6 +302,7 @@ function setBattleHpBar(slot, f) {
         if (!battle || battle.finished || battlePaused) return;
         if (battle.turn === 'my' && !battleAuto) {
           battle.waitingManual = true;
+          if(battle.eclipse){ updateBattleUI();return }
           const actorIdx = getNextAliveIdx(battle.mySquad, battle.myActorCursor);
           if (actorIdx !== -1) {
             battle.selectedAllyIdx = actorIdx;
@@ -349,6 +320,7 @@ function setBattleHpBar(slot, f) {
  const b=battle
  if(!b||b.finished||battlePaused)return
  const hits=runRound03(b,()=>b.rolls[b.cursor++]??.5)
+ if(b.eclipse)return eclipseResolve(b,hits)
  const A=alive03(b.mySquad),B=alive03(b.enemySquad)
  for(const [team,key] of [[b.mySquad,'bMySlot_'],[b.enemySquad,'bEnSlot_']]){
   team.forEach((f,i)=>{
@@ -391,7 +363,7 @@ function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
  const win=!b.surrendered&&!draw&&(tower?!alive03(b.enemySquad).length&&alive03(b.mySquad).length>0:diff>0)
  const log=b.mySquad.map(f=>f.name+' · '+Math.round(f.damage)+(f.fell?' (пал в '+f.fell+' р.)':'')).join(' / ')
  const prizes=[]
- let note=b.surrendered?'Вы вышли из боя':log
+ let note=b.surrendered?'Вы вышли из боя':b.eclipse?'':log
  const rehearsal=cfg.practice
  if(!rehearsal){
  const ok=atomic03(()=>{
@@ -432,9 +404,11 @@ function battleResultHTML(win, kicker, title, rewards, note, bonus = '') {
  }
  Steel.play(win?'win':'lose')
  let more=''
- if(b.trace?.length)more='<button class="path03" onclick="roundReport03(battle.trace)">По раундам</button>'
- if(!b.surrendered&&!win){note+=lesson03(b);more+='<button class="path03" onclick="retryLesson()">Повтор с заменой · без наград</button>'}
+ if(b.eclipse&&b.trace?.length)more='<button class="path03" onclick="eclipseJournal()">По раундам</button>'
+ else if(b.trace?.length)more='<button class="path03" onclick="roundReport03(battle.trace)">По раундам</button>'
+ if(!b.surrendered&&!win){note+=lesson03(b);if(b.eclipse)note=note.replace(/^ · /,'');more+='<button class="path03" onclick="retryLesson()">Повтор с заменой · без наград</button>'}
  byId('bEndPanel').innerHTML=battleResultHTML(win,rehearsal?'Тренировка':tower?'Башня · '+td.floor:'Арена',draw?'Ничья':win?'Победа':b.surrendered?'Выход':cfg.previewRounds?'Разбор':'Поражение',prizes,note,more)
+ if(b.eclipse)eclipseResult(b,win)
  focusBattlePanel(byId('bEndOverlay'),true)
 }
 function lesson03(b){
@@ -455,6 +429,7 @@ function retryLesson(){
  closeBattleModal();pendingBattleConfig=cfg;launchEliminationBattle()
 }
 function closeBattleModal() {
+      if(battle?.eclipse) eclipseCleanup()
       Steel.stop()
       clearTimeout(battleTimer);
       clearInterval(battleClockInt);
