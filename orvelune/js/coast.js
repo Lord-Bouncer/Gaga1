@@ -39,104 +39,37 @@ function coastKind(r,l,k){
  const j=k%3===0||!swap?k:k%3===1?k+1:k-1
  return decks[l][j]
 }
-function coastPoint(r,l,k){
- if(k<0)return [50,227]
- if(k===9)return [50,10]
- return [20+30*l+(r.floor%3+5)*Math.sin(r.floor*1.6+k*2.15+l*.8),204-20.8*k+2*Math.cos(k+l+r.floor)]
+// Each group of three steps ends at a junction. The saved trail alone unlocks nodes.
+function coastSprite(kind,l){
+ const sprites=[l===2?'node5':'node3','node8',['node0','node4','node2'][l],
+  'event0','event1','event2','event3','event4','event5','event6','event7','node6']
+ return 'art/paths/'+sprites[kind]+'.webp'
 }
-function coastMap(f,team){
+function coastMap(f,preview){
  const r=coastRun(),n=r.trail.length,last=coastLast(r)
- let roads='',nodes=''
- const xy=([x,y])=>'left:'+x+'%;top:'+y/2.4+'%'
- const line=(d,l,cls='')=>'<g class="lane'+l+' '+cls+'"><path d="'+d+'"/><path d="'+d+'"/><path d="'+d+'"/></g>'
- for(let l=0;l<3;l++){
-  let [x,y]=coastPoint(r,l,-1),d='M'+x+' '+y
-  for(let k=0;k<=9;k++){
-   const p=coastPoint(r,l,k),[a,b]=p,h=(y+b)/2
-   d+=' C'+x+' '+h+' '+a+' '+h+' '+a+' '+b
-   if((k===2||k===5)&&l<2)roads+=line('M'+p+' L'+coastPoint(r,l+1,k),'X','cross')
-   x=a;y=b
-   if(k===9&&l!==last)continue
-   const kind=coastKind(r,l,k),live=k===n&&coastValid(r,l),done=r.trail[k]===l
-   const badge=kind===9?'art/abyss/e9.webp':kind===1?abyssArt(abyssGuards[f-1][3]):'art/coast/i'+kind+'.webp'
-   const label=k===9?(f===10?'Регент Бездны':f===5?'Безмолвная':'Этаж '+(f+1)):coastTitles[kind]
-   nodes+='<button style="'+xy(p)+'" class="coastNode lane'+l+(live?' live':'')+(done?' done':k<n?' past':'')+(k===9?' gate':'')+'" aria-label="'+label+' · '+coastLanes[l]+'" '+(live?'onclick="coastVisit(this,'+l+','+k+')"':'disabled')+'><img alt="" src="'+badge+'">'+(k===9?'<b>'+label+'</b>':'')+'</button>'
-  }
-  roads+=line(d,l)
+ const current=Math.min(2,Math.floor(n/3)),page=preview??current
+ const positions=[[19,50,81,56],[16.5,50,84.5,40.5],[25.5,50,75,29]]
+ const nodes=[]
+ function point(l,k,x,y,row){
+  const kind=coastKind(r,l,k),live=k===n&&coastValid(r,l),done=r.trail[k]===l
+  const label=k===9?(f===10?'Регент Бездны':f===5?'Безмолвная':'Этаж '+(f+1)):coastTitles[kind]
+  nodes.push(`<button style="left:${x}%;top:${y}%" class="coastNode lane${l} row${row} ${live?'live':''} ${done?'done':k<n?'past':''}" aria-label="${label} · ${coastLanes[l]}" ${live?`onclick="coastVisit(this,${l},${k})"`:'disabled'}><img alt="" src="${coastSprite(kind,l)}"></button>`)
  }
- const gateArt=abyssArt(f===10?6:abyssGuards[f-1][3])
- const player=team[0]?'<img alt="" src="'+cardImage(team[0],false)+'">':'♛'
- const buttons=coastLanes.map((name,l)=>'<button class="lane'+l+'" '+(coastValid(r,l)?'onclick="coastNext('+l+')"':'disabled')+'>'+name+'<small>×'+String(coastRates[l]).replace('.',',')+'</small></button>').join('')
- const pos=coastPoint(r,last,n-1)
- return '<div class="coastHead"><strong>'+coastNames[f-1]+'</strong><small>'+(coastPreview?'Пробный отряд':'Башня Бездны')+' · '+f+' / 10</small></div><button class="ascInfo" onclick="ascentInfo()" aria-label="Правила">?</button>'+
- '<div class="coastScroll"><div class="abyssSummit '+(f===10?'regent':'')+'" style="background-image:url(art/abyss/f'+f+'.webp)"><img alt="" src="'+gateArt+'"><b>'+(f===10?'♛ &nbsp; БОСС &nbsp; · &nbsp; РЕГЕНТ БЕЗДНЫ':f===5?'ЭЛИТА · БЕЗМОЛВНАЯ':abyssMobs[abyssGuards[f-1][3]])+'</b></div><div class="coastLand" data-floor="'+f+'" data-step="'+n+'" style="background-image:url(art/abyss/f'+f+'.webp)"><svg viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">'+roads+'</svg>'+
- '<div class="coastMist" style="height:'+Math.max(0,(pos[1]-52)/2.4)+'%"></div>'+nodes+
- '<button aria-label="Отряд" onclick="ascentSquad()" class="coastHero '+(state.tower.crimsonCrest?'crimson':'')+'" style="'+xy(pos)+'">'+player+'</button></div></div>'+
- '<div class="coastDock"><div><button onclick="ascentSquad()">Отряд ♥ '+r.hp+'%</button><button onclick="coastFocus()">Шаг '+n+'/9</button><button onclick="coastStats()">Усиления ◆</button></div>'+
- (n===9?'<button class="coastExit" onclick="coastNext('+last+')">'+(f===10?'В бой с Регентом':f===5?'Безмолвная':'На этаж '+(f+1))+'</button>':buttons)+'</div>'
+ positions.forEach((p,row)=>coastLanes.forEach((_,l)=>point(l,3*page+row,p[l],p[3],row)))
+ if(page===2)point(last,9,50,18,3)
+ const buttons=coastLanes.map((name,l)=>`<button class="lane${l}" ${coastValid(r,l)?`onclick="coastNext(${l})"`:'disabled'}>${name}<small>×${String(coastRates[l]).replace('.',',')}</small></button>`).join('')
+ const exit=n===9?`<button class="coastExit" onclick="coastNext(${last})">${f===10?'В бой с Регентом':f===5?'Безмолвная':'На этаж '+(f+1)}</button>`:buttons
+ return `<div class="paths ${state.tower.crimsonCrest?"crimson":""}" data-floor="${f}" data-step="${n}">
+ <header><strong>${coastNames[f-1]}</strong><small>Шаг ${n} / 9</small></header>
+ <button class="ascInfo" onclick="ascentInfo()" aria-label="Правила">i</button>
+ ${nodes.join('')}
+ <nav aria-label="Участок пути">${[0,1,2].map(j=>`<button aria-pressed="${page===j}" onclick="coastPage(${j})">${j*3+1}–${j*3+3}</button>`).join('')}</nav>
+ <div class="pathStatus"><button onclick="ascentSquad()">Отряд ♥ ${r.hp}%</button><button onclick="coastStats()">Усиления ◆</button></div>
+ <div class="coastDock">${page===current?exit:`<button class="coastExit" onclick="coastPage(${current})">К текущему шагу</button>`}</div></div>`
 }
-function coastTarget(land,y,n){
- const scroll=land.parentElement
- return n===9?0:Math.max(0,Math.min(scroll.scrollHeight-scroll.clientHeight,
-  land.offsetTop+land.clientHeight*y/240-scroll.clientHeight*.78))
-}
-function coastStill(canvas){
- return canvas.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-function coastFocus(initial=false){
- const land=document.querySelector('.coastLand')
- if(!land)return
- const r=coastRun(),n=r.trail.length
- land.parentElement.scrollTo({top:coastTarget(land,coastPoint(r,coastLast(r),n-1)[1],n),
-  behavior:initial||coastStill(land.closest('.ascCanvas'))?'instant':'smooth'})
-}
-// Keep the scrolling surface and hero alive across hub renders, including battle returns.
-function coastRefresh(box,f,still){
- const land=box.querySelector('.coastLand'),r=coastRun(),n=r.trail.length
- if(!land||+land.dataset.floor!==f)return false
- const old=+land.dataset.step,scroll=land.parentElement,canvas=scroll.parentElement
- if(n!==old&&n!==old+1)return false
- canvas.classList.toggle('still',still)
- const next=document.createElement('template')
- next.innerHTML=coastMap(f,getTopSquad())
- const find=sel=>next.content.querySelector(sel)
- const nodes=next.content.querySelectorAll('.coastNode')
- land.querySelectorAll('.coastNode').forEach((node,i)=>{
-  if(!node.isEqualNode(nodes[i]))node.replaceWith(nodes[i])
- })
- canvas.querySelector('.coastDock').replaceWith(find('.coastDock'))
- land.querySelector('.coastMist').style.height=find('.coastMist').style.height
- const hero=land.querySelector('.coastHero'),dest=find('.coastHero')
- if(hero.innerHTML!==dest.innerHTML)hero.innerHTML=dest.innerHTML
- hero.className=dest.className
- if(old===n)return true
- land.dataset.step=n
- const lane=coastLast(r),[x,y]=coastPoint(r,lane,n-2),[a,b]=coastPoint(r,lane,n-1)
- const start=coastPoint(r,r.trail[n-2]??lane,n-2),mid=(y+b)/2
- const path=document.createElementNS('http://www.w3.org/2000/svg','path')
- path.setAttribute('d',`M${start} L${x} ${y} C${x} ${mid} ${a} ${mid} ${a} ${b}`)
- const length=path.getTotalLength(),from=scroll.scrollTop,to=coastTarget(land,b,n)
- const duration=coastStill(canvas)?0:Math.min(900,440+length*4+Math.abs(to-from)*.42)
- const scaleX=land.clientWidth/100,scaleY=land.clientHeight/240
- canvas.inert=true
- let begin
- function frame(time){
-  if(!hero.isConnected)return
-  begin??=time
-  const t=duration?Math.min(1,(time-begin)/duration):1,u=t*t*(3-2*t)
-  if(t===1){
-   hero.style.cssText=dest.style.cssText
-   scroll.scrollTop=to
-   canvas.inert=false
-   return
-  }
-  const point=path.getPointAtLength(length*u)
-  hero.style.transform=`translate3d(${(point.x-start[0])*scaleX}px,${(point.y-start[1])*scaleY}px,0)`
-  scroll.scrollTop=from+(to-from)*u
-  requestAnimationFrame(frame)
- }
- frame(performance.now())
- return true
+function coastPage(page){
+ const map=document.querySelector('.paths')
+ if(map&&inAscent()&&!isBusy)map.outerHTML=coastMap(state.tower.floor,page)
 }
 function coastStats(){
  const r=coastRun()

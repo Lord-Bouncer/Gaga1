@@ -1,0 +1,52 @@
+.asc-home .ascVista{height:100%;background:url(../art/paths/entry.webp) center 36%/cover}
+.asc-home .ascVista i{display:none}
+.asc-home .ascIntro{height:25%;border:3px double #ebb962;border-bottom:none;border-radius:12cqw 12cqw 0 0;background:linear-gradient(#171333f5,#080617);justify-content:center;gap:.45cqh}
+.asc-home .ascIntro strong:after{display:none}
+.floorGems{display:flex;gap:4.7cqw;padding:1cqh}
+.floorGems i,.paths .coastDock>button:before,.ascIntro:before{content:'';display:block;width:2.4cqw;aspect-ratio:1;transform:rotate(45deg);border:1px solid #ffdc7f;background:#110d26;box-shadow:0 0 0 1px #704017}
+.floorGems i.lit,.paths .coastDock>button:before,.ascIntro:before{background:radial-gradient(white,var(--hue,#199fff) 36%,var(--base,#121776) 68%);box-shadow:0 0 7px var(--hue,#449aff)}
+.paths .coastDock>button:before,.ascIntro:before{position:absolute;top:-2cqw;left:calc(50% - 1.8cqw);width:3.6cqw;border:2px ridge #ffcf69}
+.asc-home .ascIntro button,.asc-gift .ascAccept{width:85%;height:7.5cqh;left:auto;margin:.5cqh auto 0;border:4px ridge #ffcb71;background:linear-gradient(#fff4c2,#ffc754 18%,#fff5b4 52%,#e69424 90%,#ffea93);box-shadow:0 0 0 1px #75421a,inset 0 0 0 2px #a15714,0 0 12px #f3982366;border-radius:5cqw}
+.asc-gift .ascAccept{left:15%;width:70%;top:87%}
+.ascDeck button[aria-pressed=true]:after{inset:auto 38% -10%}
+.paths{position:absolute;inset:0;background:linear-gradient(#09031eab,transparent 11% 85%,#09031e88),url(../art/paths/map.webp) center/100% 100%}
+.paths header{position:absolute;top:.9%;width:100%;color:#ffe8b5;text-shadow:0 2px 3px #100320,0 0 7px #130719}
+.paths header strong{display:block;font:600 min(6.7cqw,3.8cqh)/1.1 var(--royal)}
+.paths header strong:after{content:'◆';display:block;color:#81cbff;font:3cqw/1 Georgia;background:linear-gradient(90deg,transparent,#ffc86b,transparent) center/47% 1px no-repeat}
+.paths header small{font-size:3.65cqw}
+.paths .coastNode{background:none;box-shadow:none;border:0;width:24%;translate:-50% -67%;animation:none}
+.paths .row1{width:18%}.paths .row2{width:max(44px,14%)}.paths .row3{width:max(44px,13%)}
+.paths .coastNode img{border-radius:0;outline:none;object-fit:contain;filter:drop-shadow(0 3px 2px #100325aa)}
+.paths .coastNode.live img{filter:drop-shadow(0 4px 2px #1a082c) drop-shadow(0 0 5px var(--hue))}
+.paths .live:before{content:'';position:absolute;inset:51% 6% 6%;border-radius:50%;box-shadow:0 0 9px var(--hue),inset 0 0 6px var(--hue);animation:pathGlow 1.6s ease-in-out infinite alternate}
+@keyframes pathGlow{from{opacity:.42}to{opacity:1}}
+.paths .coastNode.done:after{inset:25%;font-size:4cqw;border:1px solid #ffdf97}
+.paths .coastDock{height:10.4%;grid-template-rows:7.5cqh;background:none;border:0;box-shadow:none;padding:0 2% 1%}
+.paths .coastDock>button{position:relative;font:600 min(4.65cqw,2.7cqh)/1.15 var(--ledger);border:3px ridge #ffcf7e;box-shadow:inset 0 0 0 1px #714315,inset 0 0 0 2px #ffdb95,0 3px 6px #080320;border-radius:6cqw 6cqw 3cqw 3cqw;background:radial-gradient(ellipse at bottom,var(--base,#542252),#030415 125%);text-shadow:0 2px 3px #000}
+.paths .lane0{--base:#007665;--hue:#18ffe8}.paths .lane1{--base:#103dbe;--hue:#36bfff}.paths .lane2{--base:#b10021;--hue:#ff2244}
+.paths nav,.pathStatus{position:absolute;display:flex;justify-content:center;left:0;right:0;gap:1cqw;top:63%}
+.pathStatus{top:84%;gap:15%}
+.paths :is(nav,.pathStatus) button{padding:0 3cqw;min-height:max(28px,4cqh);background:#100a26e8;border:1px solid #daa457;border-radius:6cqw;font-size:3.55cqw;box-shadow:0 2px 5px #090520}
+.paths nav [aria-pressed=true]{color:#2e1606;background:linear-gradient(#fff5b6,#e9aa4c)}
+.spireStage:has(.abyssSky) .spirePortrait.foeArt span.abyssFoe{background-size:cover;background-position:center 25%;height:100%}
+.spireBoss .guardianArt span.abyssFoe{top:0;height:100%;background-size:cover;background-position:50% 33%;border-radius:0}
+.spireBoss .guardianArt:has(.abyssFoe) b{display:none}
+.spireStage:has(.abyssSky) .spirePortrait i{display:none}
+.spireStage:has(.abyssSky) #bPauseBtn{left:auto;right:2%;border-radius:22%}
+.coastDialog .coastBanner{height:min(32dvh,50vw)}
+.coastDialog .coastBanner img{object-fit:cover;object-position:50% 28%}
+.coastDialog form button{min-height:42px}
+.floorGems i.lit,.ascIntro:before{background:radial-gradient(white 6%,#29caff 34%,#1234af 67%);box-shadow:0 0 8px #299eff;border:1px solid #fff3af}
+.floorGems i.lit:last-of-type,.floorGems i.lit:has(+i:not(.lit)){scale:1.32}
+#bStageEl.spireStage #bPauseBtn{font-size:0;display:grid;place-items:center}
+#bStageEl.spireStage #bPauseBtn:before{content:'';position:absolute;inset:28% 35%;width:30%;height:44%;box-sizing:border-box;border-inline: .75cqw solid #ffdfa0}
+.paths header small{background:#100625ab;border-radius:20px;padding:0 2cqw}
+.paths.crimson .pathStatus button:first-child{box-shadow:0 0 0 2px #b71d27,0 0 9px #f43}
+.paths .row3{translate:-50% -53%}
+.paths .row2{translate:-50% -62%}
+.paths .coastNode.past{opacity:.42}
+.asc-gift .ascDeck button{border:3px ridge #f0c983}
+.asc-gift .ascDeck img{border-radius:8% 8% 0 0}
+.asc-gift .ascTemple{top:22%;text-shadow:0 2px 6px black}
+.asc-gift .ascCanvas{background-image:linear-gradient(transparent 17%,#07091dc9 24% 31%,transparent 50%,#06091bd9 66% 80%,transparent),url(../art/blessing/temple.webp)}
+.asc-gift .ascEffect{top:67%}
