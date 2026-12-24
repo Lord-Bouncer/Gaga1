@@ -19,13 +19,14 @@ function levelSeal(lvl,stars,large){
  return `<span class="lvSeal ${lvl>=100?'triple ':''}${large?'expanded':''}" aria-label="${stars} из 5 звёзд, уровень ${lvl}"><span class="arcStars">${progress}</span><span class="lvText">${lvl}</span></span>`
 }
 function renderFramedCard(card,opts={}){
+ const largeArt=opts.size==="lg" || (card.rank==="SP" && (globalThis.devicePixelRatio||1)*Math.min(innerWidth,520)*.34>512)
  const rank=card.rank,el=ELEMENTS[card.element],count=state.owned[card.id]||0
  const [,title,tint,shade]=editions[RANK_KEYS.indexOf(rank)]
  const lvl=opts.customLvl??getCardLevel(card.id)
  const stars=starCount(card,lvl)
  const tag=opts.onclick?'button':'div'
  return `<${tag} class="fcard collectible ${stars===5?'perfect':''} r-${rank} size-${opts.size||'md'} ${opts.forceUnlocked||count?'':'locked'}" style="--metal:${tint};--jewel:${shade};--element:${el.color}" aria-label="${card.name}, ${rank}, ${el.name}, уровень ${lvl}, звёзд ${stars} из 5" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
- <span class="print" style="--lift:${card.male?soulForms.get(card.id).lift:[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,10,8,6][card.art]??card.lift??(card.art===33?9:5)}%;--bleed:url(${new URL(".",document.baseURI).href}${cardImage(card,opts.size==="lg")})">${renderCharacterArt(card,opts.size==='lg')}</span>
+ <span class="print" style="--lift:${card.male?soulForms.get(card.id).lift:[4,3,5,5,4,4,3,4,4,5,5,4,6,5,6,7,5,7,7,8,11,11,10,7,10,8,6][card.art]??card.lift??(card.art===33?9:5)}%;--bleed:url(${new URL(".",document.baseURI).href}${cardImage(card,largeArt)})">${renderCharacterArt(card,largeArt)}</span>
  <img class="rankFrame" alt="" src="art/frames/${rank}.${rank==='SP'?'svg':'webp'}">
  <span class="cardPlinth">
   <span class="elementSeal" role="img" aria-label="${el.name}" title="${el.name}"><svg aria-hidden="true" viewBox="0 0 104 104"><use href="art/card-emblems.svg?v=sp5#gem-${card.element}"/></svg></span>

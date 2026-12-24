@@ -40,3 +40,10 @@ html body.tab-home #lobby .scene.soulHome.riftScene.sp1 img.survey{object-positi
  linear-gradient(transparent calc(100% - var(--foot) - 9%),#121732 calc(100% - var(--foot)));
  opacity:1
 }
+/* Quinn's sleeping companion sits just above the nameplate. */
+#inventoryGrid .collectible.r-SP .print:has(img[src*="souls/sp4"])::after{
+ inset:80% 0 0;background:linear-gradient(transparent,#10112842 35%,#0e122c 65%)
+}
+#inventoryGrid .collectible.r-SP .print img.portrait[src*="souls/sp4"]{
+ mask-image:linear-gradient(#000 84%,transparent 94%)
+}
