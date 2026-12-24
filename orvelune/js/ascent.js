@@ -41,10 +41,19 @@ function ascentSave(change){
 }
 function ascentAccept(){
  if(!inAscent()||ascentPage!=='gift'||ascentGift()||state.tower.floor%10===1)return
- if(ascentSave(t=>{t.gift=ascentChoice;t.giftChapter=Math.ceil(t.floor/10)}))ascentGo('map')
+ if(ascentSave(t=>{t.gift=ascentChoice;t.giftChapter=Math.ceil(t.floor/10)})){
+  ascentGo('map')
+  const scene=document.querySelector('.asc-map .pilgrim:not(.still)')
+  if(scene&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const light=document.createElement('i')
+   light.className='giftArrival'
+   scene.append(light)
+   light.onanimationend=()=>light.remove()
+  }
+ }
 }
 function ascentInfo(){
- if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на сияющие точки. После 3-го и 6-го шагов можно сменить путь. Множители повышают бюджет монет. Разведка и привал в разделе Путь. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Регент Бездны.','notice')
+ if(state.tower.floor<=10)return gameQuestionBox('Выбери дорогу и нажимай на подсвеченные объекты. После 3-го и 6-го шагов можно сменить путь. Множители повышают бюджет монет. Разведка и привал в разделе Путь. Ворота учитывают весь маршрут. Здоровье общее для отряда. После победы возвращается 15%, минимум до 35%. Поражение оставляет тебя перед боем. На 5-м этаже ждет страж, на 10-м — Регент Бездны.','notice')
  const t=state.tower
  gameQuestionBox('Глава '+Math.ceil(t.floor/10)+' · Этаж '+t.floor+'\nВыбирай сияющие узлы. За первое завершение этажа положен один бюджет. Награды сверх недельного лимита переносятся. После первого боя выбери один дар до конца главы. На каждом десятом этаже тебя ждёт хранитель. Поражение не отнимает прогресс.','notice')
 }
@@ -144,7 +153,7 @@ const spireRoads=[
  [24,16,83,50,81],[25,16,84,49,81],[25,16,84,49,82],[25,17,83,50,81]
 ]
 function ascMap(f,n,i){
- if(f<=10)return coastMap(f,getTopSquad())
+ if(f<=10)return coastMap(f)
  const end=f+10-n,boss=BOSSES_DB[i],team=getTopSquad()
  const [gate,l,r,y,seal]=spireRoads[i],paths=[],nodes=[]
  const gift=ascentGift(),spring=state.tower.spring===Math.ceil(f/10)
@@ -193,18 +202,18 @@ function renderTowerSub(box){
  if(typeof Image!=='undefined'&&!globalThis.navigator?.connection?.saveData){
   const next=new Image()
   next.fetchPriority='low'
-  next.src=f<=10?'art/abyss/f'+f+'.webp':'art/spire/'+(home||ascentPage==='gift'?'zone':'battle')+i+'.webp'
+  next.src=f<=10?'art/pilgrim/f'+f+'.webp':'art/spire/'+(home||ascentPage==='gift'?'zone':'battle')+i+'.webp'
  }
- box.innerHTML=`<section class="ascScene asc-${ascentPage}"><div class="ascCanvas ${still?'still':''}">
+ box.innerHTML=`<section class="ascScene asc-${ascentPage}"><div class="ascCanvas ${f<=10?'pilgrim':''} ${still?'still':''}">
  ${home?`<div class="ascVista"><i></i><i></i><i></i></div>
  <div class="spireTitle">Башня судеб</div><button class="ascInfo" aria-label="Правила Башни" onclick="ascentInfo()">i</button>
  <div class="ascIntro"><strong>${f<=10?"Башня Бездны":regions[i][0]}</strong><small>Этаж ${n} из 10</small>
- <div class="ascGauge"><span style="width:${n*10}%"></span></div>
+ <div class="ascGems" aria-hidden="true">${Array.from({length:10},(_,j)=>'<i class="'+(j<n?'lit':'')+'"></i>').join('')}</div>
  <button aria-label="Продолжить" onclick="ascentGo('map')">Продолжить</button></div>`:ascentPage==='gift'?ascGifts():ascMap(f,n,i)}
  ${still?'':ascSparks()}
  <button class="ascBack" aria-label="Назад" onclick="ascentBack()">‹</button>
  </div></section>`
- if(f<=10&&ascentPage==="map")coastFocus(true)
+
 }
 
 // Tower-specific presentation. Keep the arena's timers, turn logic, slots and overlays.
@@ -213,8 +222,8 @@ function spireBattle(b){
  const floor=b.cfg.td.floor
  const bg=floor<=10?'art/abyss/f'+floor+'.webp':'art/spire/battle'+i+'.webp'
  return `<div class="spireSky ${floor<=10?'abyssSky':''}" style="background-image:linear-gradient(#050818c9,transparent 36%,#05081c40 65%,#0b1127),url(${bg})"></div>
- <header><button id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза">Ⅱ</button>
- <strong>${floor===10&&isBoss?"♛ БОСС · ЭТАЖ 10":floor<=10?coastNames[floor-1]:regions[i][0]}</strong><small id="bTopRibbon">${formatBattleRibbon()}</small></header>
+ <header><button id="bPauseBtn" onclick="toggleBattlePause()" aria-label="Пауза"><span aria-hidden="true">Ⅱ</span></button>
+ <strong>${floor===10&&isBoss?"Регент Бездны":floor<=10?coastNames[floor-1]:regions[i][0]}</strong><small id="bTopRibbon">${formatBattleRibbon()}</small></header>
  <section id="bEnemyRow" class="spireRow ${isBoss?'spireBoss':''}"></section>
  <div class="spireTurn"><div id="bTurnBanner">${ico('swords',18)}<span>Ваш ход</span></div><div id="bActionLog"></div></div>
  <section id="bMyRow" class="spireRow"></section>

@@ -1,62 +1,16 @@
-.coastHead,.coastDock{position:absolute;inset:0 0 auto;z-index:3;display:grid;place-content:center;background:radial-gradient(ellipse at top,#302631,#100f17 65%,#06060b);border-bottom:2px solid #ffcf74;box-shadow:0 3px 14px #060e29aa;color:#ffedbb}
-.coastHead{height:10cqh;font:700 min(5.3cqw,3cqh)/1.2 var(--ledger)}
-.coastHead small{font-size:3.5cqw;color:#ebd9b7}
-.coastScroll{position:absolute;inset:10cqh 0 15cqh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
-.coastLand{height:300cqw;position:relative;background-size:cover;background-position:center bottom;isolation:isolate;overflow:hidden}
-.coastLand svg,.coastMist{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.coastLand svg{filter:drop-shadow(0 2px 3px #111428aa)}
 .lane0{--hue:#9ee4c8;--base:#124738}
 .lane1{--hue:#8dbeff;--base:#173365}
 .lane2{--hue:#ff8080;--base:#641821}
-.laneX{--hue:#ffc96f;--base:#916234}
-.coastLand path{fill:none;stroke:#130d12;stroke-width:2.45;stroke-linecap:round}
-.coastLand path:nth-child(2){stroke:var(--base);stroke-width:1.75}
-.coastLand path:last-child{stroke:var(--hue);stroke-width:.73;stroke-dasharray:6.9 .1;animation:coastStream 3s linear infinite}
-.coastMist{background:linear-gradient(#0d0a1518 12%,#18162955 48%,transparent);animation:coastFog 5s ease-in-out infinite alternate}
-@keyframes coastStream{to{stroke-dashoffset:-7}}
-@keyframes coastFog{to{opacity:.42}}
-.ascCanvas .coastNode,.ascCanvas .coastHero{position:absolute;translate:-50% -50%;width:max(44px,13cqw);aspect-ratio:1;border-radius:50%;box-shadow:0 2px 6px 2px #0e143cc9,0 0 0 1px #e6ba73;background:#101939;opacity:1}
-.coastNode img,.coastHero img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%}
-.coastNode.live{width:max(45px,15cqw);animation:coastGlow 1.65s ease-in-out infinite alternate}
-@keyframes coastGlow{from{box-shadow:0 0 0 3px #fff3bb,0 0 12px 4px var(--hue)}to{box-shadow:0 0 0 3px var(--hue),0 0 15px 3px var(--hue)}}
-.coastNode.done:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;background:#062d30ad;color:white;font-size:8cqw;border-radius:50%}
-.coastNode.past{filter:grayscale(.85);opacity:.62}
-.coastNode.gate b{position:absolute;top:104%;left:50%;translate:-50%;white-space:nowrap;border:1px solid #ffd26b;background:#081636;color:#ffedb9;border-radius:20px;padding:4px 12px;font-size:4cqw}
-.ascCanvas .coastHero{width:19cqw;overflow:hidden;border:3px solid #ffdb80;box-shadow:0 0 0 2px #784017,0 0 0 4px #ffe99f,0 0 16px 6px #ffae21;z-index:2}
-.coastDock{inset:auto 0 0;height:15cqh;border:0;border-top:2px solid #ffc660;grid-template-columns:repeat(3,1fr);grid-template-rows:5cqh 8.3cqh;gap:0 1.3cqw;padding:0 2cqw 1cqh}
-.coastDock div{grid-column:1/-1;display:flex}
-.coastDock div button{flex:1;font-size:3.15cqw;white-space:nowrap}
-.coastDock>button{background:linear-gradient(#fff2,transparent 55%,#0409267a),var(--base,#16377b);font:700 4.3cqw/1.1 var(--ledger);border:1.5px solid #ffdb90;border-radius:12px;box-shadow:inset 0 0 0 2px #100e24,inset 0 0 0 3px #be924b;color:#fff4d8}
-.coastDock small{display:block;font:600 3.8cqw Georgia;color:#ffdf91}
-.coastDock button:disabled{filter:saturate(.38);opacity:.62}
-.coastExit{grid-column:1/-1}
 .coastDialog{max-width:90vw;padding:0 0 14px;overflow:auto;max-height:88dvh}
 .coastDialog strong{font:700 22px var(--ledger)}
 .coastDialog p{margin:8px 18px 14px;line-height:1.4}
 .coastDialog form{display:grid;gap:7px;margin:0 16px}
 .coastDialog form button{font:600 16px var(--ledger);background:linear-gradient(#ffe4aa,#dcb46f);color:#101935;min-height:42px}
 .coastDialog form button:last-child{background:transparent;color:#ffe4aa}
-.ascCanvas .coastHero.crimson{border-color:#ff6e79;box-shadow:0 0 0 3px #860d27,0 0 0 5px #ffcb71,0 0 22px 10px #f4124c}
-.coastLand:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 42% 60%,#fffad999,transparent 1.1%) 0 0/38% 11%,radial-gradient(ellipse at 15% 50%,white,transparent 1%) 0 0/55% 8%;animation:coastRipple 4s ease-in-out infinite alternate;pointer-events:none}
-@keyframes coastRipple{from{opacity:.15}to{background-position:16px 3px,-10px 0;opacity:.95}}
-
-.coastScroll{position:absolute;background:#090810}
-.abyssSummit{position:relative;height:78cqw;background-size:cover;background-position:50% 30%;isolation:isolate}
-.abyssSummit.regent{height:92cqw;background-position:50% 14%}
-.abyssSummit:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 46%,#090810 100%)}
-.abyssSummit b{position:absolute;left:0;right:0;bottom:6%;color:#ffe7b0;font:600 6cqw var(--royal);text-shadow:0 2px 6px #000}
-.abyssSummit.regent b{color:#ffd27c;font-size:5.4cqw;border-block:1px solid #bb884c;padding:2cqw;background:linear-gradient(90deg,transparent,#440b10cc,transparent)}
-.coastLand:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#090810,transparent 7%,transparent 93%,#090810aa)}
-.coastNode img{filter:saturate(.62) brightness(.92);outline:1.5px solid #d6ad61;outline-offset:-1px}
-.coastNode.live img{filter:saturate(.9) brightness(1.13)}
-.coastNode.gate{width:17cqw}
-.coastNode.gate b{background:#140f17}
 .coastDialog{background:linear-gradient(#251722,#0b0b12)}
 .regentDialog{border:2px solid #edbc68;box-shadow:0 0 40px #ac201d80;background:linear-gradient(#0b0709,#310c10)}
 .regentDialog strong{color:#ffdc91}
 .spireSky.abyssSky{background-size:cover,cover;background-position:center,50% 25%}
-.spirePortrait.foeArt span.abyssFoe,.creature.abyssFoe,#prepModalContent .bt-boss-card-art .creature.abyssFoe{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
-.spireBoss .guardianArt span.abyssFoe{width:100%;height:66%;top:10%;background-size:contain;background-position:center;mask-image:none}
 .spireBoss .guardianArt:has(.abyssFoe) b{background:#320b0c;color:#ffdf91;box-shadow:0 0 20px #ab3a17}
 .spireStage:has(.abyssSky) header{background:linear-gradient(#08070bfd,#10080b9c 65%,transparent)}
 .spireStage:has(.abyssSky):has(.spireBoss) header strong{color:#ffce71;font-size:min(5.4cqw,3cqh);letter-spacing:.08em}
@@ -66,20 +20,123 @@
 #prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-art:after{background:linear-gradient(90deg,#100907,transparent 35%)}
 #prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-name{max-width:40%;white-space:normal;text-align:left;font-size:clamp(15px,4.6vw,20px)}
 #prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-crown{left:20px;top:10px}
-#prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-art .creature.abyssFoe{background-position:center!important}
-.coastExit{letter-spacing:.02em}
-.coastDock:has(.coastExit) .coastExit{background:linear-gradient(#412135,#180a13);color:#ffe2a1}
-.coastLand .coastNode:disabled{cursor:default}
-.abyssSummit.regent+.coastLand .coastNode.gate{border:2px solid #efbc71;box-shadow:0 0 16px #f07d17}
-.abyssSummit.regent+.coastLand .coastNode.gate b{background:linear-gradient(#5b1917,#23090e);color:#fff1b7}
-.coastScroll{overflow-anchor:none}
 .coastBanner{height:min(38dvh,85vw);position:relative;background-size:cover;background-position:center;margin-bottom:12px;border-bottom:1px solid #967143}
 .regentDialog .coastBanner{height:min(45dvh,100vw)}
-.coastBanner:before,.abyssSummit:before{content:'';position:absolute;inset:0;background:linear-gradient(#09081055,#090810aa 80%,#090810)}
-.coastBanner img,.abyssSummit img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-.abyssSummit img{height:79%}
+.coastBanner:before{content:'';position:absolute;inset:0;background:linear-gradient(#09081055,#090810aa 80%,#090810)}
 #bEnemyRow.spireRow:not(.spireBoss) .arena-card-box:has(.abyssFoe){width:100%;height:auto;aspect-ratio:3/5;max-height:calc(100% - 4cqh)}
 .spirePortrait.foeArt:has(.abyssFoe){background:#100d18;border-radius:10%}
-.spirePortrait.foeArt span.abyssFoe{height:81%;background-color:transparent}
-#prepModalContent .bt-prep-enemy-card .monster .creature.abyssFoe{height:calc(100% - 28px);top:0}
-@media(prefers-reduced-motion:no-preference){.ascCanvas:not(.still) .coastMist{transition:height .6s ease-in-out}}
+/* Painted flights. Keep the coordinate surface tied to the entire painting. */
+.ascScene .pilgrim{background:#09051a}
+.asc-map .pilgrim .coastLand{position:absolute;inset:0;margin:auto;height:min(100%,193cqw);background:center/100% 100% no-repeat;isolation:isolate}
+.coastLand:before{content:'';position:absolute;inset:0;background:linear-gradient(#08051cbb,transparent 16% 83%,#09051a)}
+.coastMist{position:absolute;inset:10% -7% 0;pointer-events:none;background:radial-gradient(ellipse at 9% 65%,#c7aeff38,transparent 24%),radial-gradient(ellipse at 95% 35%,#9fb5ff35,transparent 30%)}
+.pilgrim .coastNode,.pilgrim .coastHero{position:absolute;display:grid;place-items:end center;width:var(--size);aspect-ratio:1;translate:-50% -88%;transform-origin:50% 88%;overflow:visible;opacity:1;filter:drop-shadow(0 3px 2px #10051c)}
+.pilgrim .coastNode img,.pilgrim .coastHero img{width:100%;height:100%;object-fit:contain;object-position:center bottom;position:absolute;inset:0}
+.pilgrim .coastNode:disabled{cursor:default}
+.pilgrim .coastNode:before,.pilgrim .coastHero:before{content:'';position:absolute;inset:79% -10% -9%;background:radial-gradient(ellipse,#080311ee,transparent 70%)}
+.pilgrim .coastNode.live:before{background:radial-gradient(ellipse,#fff9bd,var(--hue) 28%,transparent 68%)}
+.pilgrim .coastNode.live:after{content:'';position:absolute;inset:-12%}
+.pilgrim .coastNode.live img{filter:drop-shadow(0 0 4px var(--hue))}
+.pilgrim .coastHero{translate:-61% -98%;transform-origin:61% 98%;z-index:2}
+.pilgrim .coastHero.crimson img{filter:drop-shadow(0 0 4px #ff243e)}
+.pilgrim .coastNode.gate{place-items:center;translate:-50% -50%;font:400 12cqw Georgia;color:#fff4ab;text-shadow:0 0 12px #fc8900}
+.pilgrim .coastNode.gate:before{inset:0;background:radial-gradient(ellipse,#ffeda682,transparent 69%)}
+.coastHead{position:absolute;inset:0 0 auto;padding-top:1.55cqh;background:linear-gradient(#09041a98,transparent);text-shadow:0 2px 3px black,0 0 9px #0e0511;pointer-events:none}
+.coastHead strong{display:block;font:600 min(6.6cqw,3.8cqh)/1.2 var(--royal)}
+.coastHead strong:after,.pilgrim .spireTitle:after{content:'◆';display:block;font:400 3.2cqw/.9 Georgia;color:#3886ff;-webkit-text-stroke:.8px #fff3ac;background:linear-gradient(90deg,transparent,#fbc979,#fff5d5,#e6a14e,transparent) center/60% 1.5px no-repeat}
+.coastHead button{pointer-events:auto;font:600 min(4.5cqw,2.4cqh) var(--ledger);text-shadow:inherit;padding:0 3cqw 1cqh}
+.coastDock{position:absolute;inset:auto 2.2% 2.1%;height:8.1%;display:grid;grid-template-columns:repeat(3,1fr);gap:2.6%;z-index:3}
+.coastDock>div{position:absolute;bottom:115%;width:100%;display:flex;justify-content:space-between}
+.coastDock>div button{font:600 min(3.6cqw,2cqh) var(--ledger);padding:1cqh 2.1cqw;text-shadow:0 2px 3px black;background:#0a071cd9;border-block:1px solid #d5ab6a;border-radius:20px}
+.coastDock>button,.pilgrim .ascIntro button,.pilgrim .ascAccept{position:relative;background:linear-gradient(120deg,#ffffff21,transparent 37%),linear-gradient(#07051290,transparent 60%,#17062644),var(--base,#761930);border:3px double #ffdb86;box-shadow:0 0 0 1px #67380c,0 2px 6px 2px #03010e,inset 0 0 6px #f7a93082;border-radius:4cqw;font:600 min(5.3cqw,3cqh)/1.12 var(--royal);color:#fff4cf;text-shadow:0 2px 2px #09051b}
+.coastDock>button:before,.ascIntro:before{content:'';position:absolute;left:50%;top:-2px;translate:-50% -50%;rotate:45deg;width:min(3.6cqw,2cqh);aspect-ratio:1;border:1.6px solid #fff2aa;background:linear-gradient(135deg,#fff,var(--hue,#7fd7ff) 24%,var(--base,#09319f) 62%,#fff);box-shadow:0 0 0 1px #884912,0 0 6px var(--base,#2759ff)}
+.coastDock small{display:block;font:500 min(4.3cqw,2.4cqh) var(--ledger)}
+.coastDock button:disabled{filter:saturate(.38) brightness(.77)}
+.coastDock .coastExit{grid-column:1/-1}
+.pilgrim .ascVista{height:100%;background:url(../art/pilgrim/home.webp) center 52%/cover}
+.pilgrim .ascVista i{display:none}
+.pilgrim .ascIntro{height:25%;border-radius:8cqw 8cqw 0 0;background:linear-gradient(#18102df7,#090519);border-top:3px double #ffde8a;box-shadow:0 -4px 12px #090315;padding-bottom:1.5cqh;justify-content:center;gap:.45cqh}
+.pilgrim .ascIntro strong:after{display:none}
+.ascGems{display:flex;gap:3.4cqw;height:3.6cqh;align-items:center}
+.ascGems i{width:min(3.6cqw,2cqh);aspect-ratio:1;transform:rotate(45deg);border:1.4px solid #fcd98a;background:#09081e}
+.ascGems i.lit{background:radial-gradient(#fff,#209fff 40%,#1809a8);box-shadow:0 0 9px #257bff}
+.pilgrim .ascIntro button,.pilgrim .ascAccept{background:linear-gradient(#f8b23c,#fffbc3 42%,#ffd777 70%,#db8729);color:#40200d;border-color:#824512;text-shadow:0 1px #fff6ca;box-shadow:0 0 0 1px #fff4ad,0 0 12px #ed81144d;width:88%;font-size:min(6.6cqw,3.8cqh)}
+.pilgrim .ascAccept{left:10%;width:80%}
+.asc-gift .ascCanvas.pilgrim{background:linear-gradient(transparent 15%,#07091dc9 24% 31%,transparent 50%,#06091bd9 66% 80%,transparent),url(../art/blessing/temple.webp) center top/cover}
+.pilgrim .ascDeck button{border:3px double #edc478;box-shadow:0 4px 10px #020111,inset 0 0 5px #ffe6a1}
+.pilgrim .ascDeck button[aria-pressed=true]{box-shadow:0 0 2px #fff8cc,0 0 16px #fca728}
+@media(prefers-reduced-motion:no-preference){
+ .ascCanvas:not(.still) .coastMist{animation:drift 9s ease-in-out infinite alternate}
+ .ascCanvas:not(.still) .coastNode.live:before{animation:pulseStone 1.6s ease-in-out infinite alternate}
+}
+@keyframes drift{from{transform:translate(-5%,2%);opacity:.42}to{transform:translate(5%,-3%)}}
+@keyframes pulseStone{from{opacity:.55;scale:.88}to{opacity:1;scale:1.2}}
+.coastBanner img{position:relative;display:block;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent),linear-gradient(black 88%,transparent);mask-composite:intersect}
+.coastBanner{display:flex;justify-content:center;isolation:isolate}
+.coastBanner img{width:auto;max-width:100%}
+.coastDialog .coastBanner:before{background:linear-gradient(#130b2199,#100a18)}
+.regentDialog .coastBanner img{mask-image:none;width:100%;object-fit:cover;object-position:50% 30%}
+.spirePortrait.foeArt span.abyssFoe,.creature.abyssFoe,#prepModalContent .bt-boss-card-art .creature.abyssFoe{background-size:cover!important;background-position:center 25%!important;background-repeat:no-repeat!important}
+#prepModalContent .bt-prep-enemy-card .monster .creature.abyssFoe{height:calc(100% - 25px);top:0}
+#prepModalContent .bt-boss-card:has(.abyssFoe) .bt-boss-card-art .creature.abyssFoe{background-position:center 28%!important}
+.spireStage:has(.abyssSky) .spirePortrait.foeArt span.abyssFoe{height:92%}
+.spireStage:has(.abyssSky) .spirePortrait.foeArt b{padding:4% 0;bottom:2%;border:1px solid #e8ba6e;border-radius:4px;background:linear-gradient(#241119,#0b0615)}
+#battleModal #bStageEl.spireStage:has(.abyssSky){background:linear-gradient(#141126,#090719 47%,#191029 76%,#060416);grid-template-rows:10% 35% 8% 29% 8% 10%}
+#bStageEl.spireStage:has(.abyssSky) header strong{font-size:min(6.7cqw,3.8cqh)}
+#bStageEl.spireStage:has(.abyssSky) #bPauseBtn{left:auto;right:2.6%;border-radius:23%;display:grid;place-items:center}
+#bStageEl.spireStage #bPauseBtn span{display:block;width:39%;height:49%;border-inline:2.8px solid #ffdd90;font-size:0}
+#bStageEl.spireStage:has(.abyssSky) .arena-hp-track:after{font-size:min(3.2cqw,1.8cqh)}
+#bStageEl.spireStage:has(.abyssSky) .arena-hp-track{border-color:#ffda8e;box-shadow:0 0 0 1px #543624,0 2px 3px #010008}
+#bStageEl.spireStage .spireBoss:has(.abyssFoe) .guardianArt{inset:-29% 0 -3%}
+.spireBoss .guardianArt span.abyssFoe{inset:0;translate:none;width:100%;height:100%;aspect-ratio:auto;background-size:cover;background-position:center 32%;mask-image:none}
+.spireBoss .guardianArt:has(.abyssFoe) b{display:none}
+.spireBoss .guardianArt:has(.abyssFoe):after{background:linear-gradient(#12031082,transparent 28% 80%,#090719)}
+#bStageEl.spireStage .spireBoss:has(.abyssFoe) .arena-hp-wrap{width:82%;height:3.1cqh}
+#bStageEl.spireStage .spireBoss:has(.abyssFoe) .arena-hp-track:after{font-size:min(4cqw,2.1cqh)}
+#bStageEl.spireStage .spireBoss:has(.abyssFoe) .arena-hp-wrap:before{content:'◆';position:absolute;top:-2.3cqh;left:0;right:0;background:linear-gradient(90deg,transparent,#f29838,#fff4a8,#f29838,transparent) center/100% 2px no-repeat;font:600 2.85cqh/1 Georgia;color:#bf001b;-webkit-text-stroke:1px #ffdb86;z-index:2}
+#bStageEl.spireStage #bPotionBar{flex-direction:column;justify-content:center;gap:1cqh;font:500 min(3.8cqw,2cqh) var(--ledger);background:linear-gradient(90deg,transparent,#39213e66,transparent)}
+.roundJewels{display:flex;gap:3.3cqw}
+.roundJewels i{width:min(2.6cqw,1.5cqh);aspect-ratio:1;rotate:45deg;border:1px solid #dfa65b;background:#130b26}
+.roundJewels .lit{background:linear-gradient(135deg,#fff,#499afa,#091654);box-shadow:0 0 5px #3972ff}
+.roundJewels .now{box-shadow:0 0 9px #ffa927;background:#fff2b7;scale:1.35}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm):not(.light) .spireStage .spireBoss .guardianArt span.abyssFoe{animation:arrival .8s ease-out}
+}
+@keyframes arrival{from{transform:scale(1.13);filter:brightness(.4)}to{transform:none;filter:none}}
+.pilgrim .ascAccept{position:absolute}
+.pilgrim .spireTitle{font-size:min(9.4cqw,5.25cqh);letter-spacing:-.02em}
+.pilgrim .ascIntro{padding-top:1.55cqh}
+.pilgrim .ascIntro:before{z-index:2;width:4.7cqw;background:linear-gradient(135deg,#fff,#3c96ff 27%,#05238e 60%,#acf2ff)}
+.pilgrim .ascIntro strong{font-size:min(8.6cqw,4.7cqh)}
+.pilgrim .coastHead strong{font-size:min(7.5cqw,4.1cqh);letter-spacing:-.015em}
+.pilgrim .coastHead button{font-size:min(5.1cqw,2.7cqh)}
+.pilgrim .coastDock>button{font-size:min(5.9cqw,3cqh);letter-spacing:-.01em}
+.pilgrim .coastDock>button.lane0{--base:#005450;--hue:#00ffe6}
+.pilgrim .coastDock>button.lane1{--base:#062475;--hue:#38bbff}
+.pilgrim .coastDock>button.lane2{--base:#93021a;--hue:#ff2244}
+.pilgrim .coastDock>button:not(:disabled),.pilgrim .ascIntro button{outline:1px solid #facc80;outline-offset:1px}
+.pilgrim .coastDock>button:before{width:min(4.5cqw,2.5cqh);z-index:2}
+.pilgrim .coastNode:disabled{filter:drop-shadow(0 2px 2px #090317) brightness(.93)}
+.coastLand[data-step="9"] .coastHero{pointer-events:none}
+.spireStage:has(.abyssSky) .spirePortrait.foeArt:after{background-image:url(../art/pilgrim/crest.svg);filter:none;inset:-2% -2% -1%}
+#bStageEl.spireStage:has(.abyssSky) .spirePortrait b{font-size:min(4cqw,2.15cqh)}
+#bStageEl.spireStage:has(.abyssSky) .spirePortrait b.spireLong{font-size:min(3.2cqw,1.8cqh)}
+#bStageEl.spireStage:has(.abyssSky) header strong{font-size:min(7.4cqw,4.1cqh);letter-spacing:0}
+#bStageEl.spireStage:has(.abyssSky) header small{font-size:min(3.7cqw,2cqh)}
+#bStageEl.spireStage:has(.abyssSky) .spireActions button{font-size:min(4.5cqw,2.55cqh);border:3px double #f4c27e}
+.spireBoss .guardianArt span.abyssFoe:before,.spireBoss .guardianArt span.abyssFoe:after{content:'';position:absolute;inset:0;pointer-events:none}
+.spireBoss .guardianArt span.abyssFoe:before{background:radial-gradient(ellipse 4% 1.8% at 50% 38.3%,#ff401e99,transparent)}
+.spireBoss .guardianArt span.abyssFoe:after{background:radial-gradient(ellipse 19% 19% at 50% 38%,transparent 86%,#ff74002e 96%,transparent);mix-blend-mode:screen}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm):not(.light) .spireBoss .guardianArt span.abyssFoe:before{animation:ember 1.8s ease-in-out infinite alternate}
+ html:not(.calm):not(.light) .spireBoss .guardianArt span.abyssFoe:after{animation:ember 3s ease-in-out infinite alternate}
+ .pilgrim:not(.still) .ascDeck button[aria-pressed=true] img{animation:giftShine .48s ease-out}
+}
+@keyframes ember{from{opacity:.08}to{opacity:1}}
+@keyframes giftShine{from{filter:brightness(1.7)}to{filter:none}}
+.pilgrim .coastLand:is([data-step="3"],[data-step="4"],[data-step="5"]) .coastMist{background:radial-gradient(ellipse at 10% 47%,#37adff52,transparent 36%),radial-gradient(ellipse at 80% 42%,#9ddbff3d,transparent 45%)}
+.pilgrim .coastLand:is([data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"]) .coastMist{background:radial-gradient(ellipse at 50% 7%,#ffb83566,transparent 20%),radial-gradient(ellipse at 90% 60%,#ff55443a,transparent 30%)}
+@media(prefers-reduced-motion:no-preference){
+ .pilgrim:not(.still) .giftArrival{position:absolute;inset:0;pointer-events:none;z-index:5;animation:giftArrival .64s ease-out forwards;background:radial-gradient(ellipse,#fff8c6,#e1bc6555,transparent 70%)}
+}
+@keyframes giftArrival{from{transform:scale(.18);opacity:1}to{transform:scale(1.7);opacity:0}}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="gold" x2=".15" y2="1" spreadMethod="reflect">
+ <stop stop-color="#fff5c3"/><stop offset=".08" stop-color="#ce8c3d"/><stop offset=".15" stop-color="#fff8d5"/><stop offset=".23" stop-color="#885027"/><stop offset=".46" stop-color="#ffe294"/><stop offset=".73" stop-color="#a0672a"/><stop offset=".9" stop-color="#ffe3a2"/><stop offset="1" stop-color="#b97024"/></linearGradient>
+ <path id="edge" d="M10 407V73Q10 25 61 24L116 21Q143 20 150 8Q157 20 184 21L239 24Q290 25 290 73V407L263 446H37Z"/>
+ <g id="wing" stroke="#673617" stroke-width="2" fill="url(#gold)">
+ <path d="M4 23Q44 35 61 4Q68 23 119 23L95 45Q84 22 51 35Q20 41 22 95L10 73L18 47Z"/>
+ <path d="M12 30Q51 38 60 15Q64 32 96 29Q25 23 14 73Z" fill="#fff3cd"/>
+ <path d="M8 368Q15 400 48 416L26 418L45 448L3 430L12 416Z"/>
+ </g>
+</defs>
+<use href="#edge" stroke="#210d09" fill="none" stroke-width="13"/><use href="#edge" stroke="url(#gold)" stroke-width="8" fill="none"/><use href="#edge" stroke="#ffedbd" stroke-width="1.7" fill="none"/>
+<use href="#wing"/><use href="#wing" transform="translate(300 0) scale(-1 1)"/>
+<path fill="url(#gold)" stroke="#6b391c" stroke-width="2" d="M98 22Q139 24 150 0Q161 24 202 22Q164 23 150 57Q136 23 98 22M87 445Q138 446 150 429Q162 446 213 445L150 459Z"/>
+<path fill="#84243a" stroke="#ffe0a2" stroke-width="3" d="M150 10L160 25L150 44L140 25Z"/>
+</svg>

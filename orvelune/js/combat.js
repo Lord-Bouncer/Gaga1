@@ -13,7 +13,7 @@
       const m = String(Math.floor(battle.elapsedSec / 60)).padStart(2, '0');
       const s = String(battle.elapsedSec % 60).padStart(2, '0');
       if (battle.cfg.mode === 'tower') {
-        return `Этаж ${battle.cfg.td.floor}  ·  Раунд ${battle.round}  ·  ${m}:${s}`;
+        return `Этаж ${battle.cfg.td.floor}  ·  ${m}:${s}`;
       }
       return `АРЕНА • РАУНД ${battle.round} • ${m}:${s}`;
     }
@@ -222,9 +222,18 @@
       if (logEl) logEl.innerHTML = `<span class="bt-log-label">${b.actionSide === 'ally' ? 'Вы' : b.actionSide === 'enemy' ? 'Враг' : ''}</span><span class="bt-log-text">${b.actionText}</span>`;
 
       const bar=byId('bPotionBar')
- if(bar)bar.textContent=b.cfg.practice?'Тренировка · без наград':'Раунд '+b.round+' / 12 · одновременный ход'
-}
-function setBattleHpBar(slot, f) {
+      if (!bar) return
+      const limit=b.cfg.previewRounds || 12
+      bar.textContent=b.cfg.practice?'Тренировка · без наград':b.cfg.previewRounds?'Репетиция Регента':'Одновременный ход'
+      if (bar.closest('.spireStage') && !b.cfg.practice) {
+        const stones=Array.from({length:limit},(_,i)=>{
+          const cls=i+1===b.round?'now':i<b.round?'lit':''
+          return '<i class="'+cls+'"></i>'
+        })
+        bar.insertAdjacentHTML('beforeend','<div class="roundJewels" role="img" aria-label="Раунд '+b.round+' из '+limit+'">'+stones.join('')+'</div>')
+      }
+    }
+    function setBattleHpBar(slot, f) {
       const track = slot.querySelector('.arena-hp-track');
       const fill = slot.querySelector('.arena-hp-fill');
       const lag = slot.querySelector('.arena-hp-lag');
