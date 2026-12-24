@@ -26,6 +26,13 @@ with sync_playwright() as pw:
                 page.get_by_text("Получить карты с двумя обликами", exact=True).click()
             assert page.evaluate("[...soulForms.keys()].every(id=>state.owned[id]===1)")
             page.locator("#cheatModal").get_by_text("Закрыть", exact=True).click()
+            page.evaluate("coastRun()")
+            test.click()
+            for code in ("train5k", "towerBoss"):
+                page.locator(f'#cheatModal button[onclick*="{code}"]').click()
+            page.locator("#cheatModal").get_by_text("Закрыть", exact=True).click()
+            page.reload()
+            assert page.evaluate("progress().train===5000 && state.tower.floor===10 && state.tower.coast.trail.length===9")
         else:
             assert page.evaluate("['applyCheat','openCheatModal','kitCheat','testWeaponGrant','testGuildLevel'].every(k=>!(k in window))")
         page.get_by_label("Настройки", exact=True).first.click()

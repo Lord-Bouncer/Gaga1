@@ -4,7 +4,18 @@ const pagesPer = { F: 1, E: 2, D: 3, C: 5, A: 8, S: 12, SS: 18, SSS: 25, UR: 35,
 const albumPrice = { F: 10, E: 18, D: 30, C: 50, A: 80, S: 120 }
 const balanceSeason = (day) => Math.floor(weekOf(day) / 12)
 const progress = () => state.progress
+// Older boss jumps changed the floor but left the previous route attached.
+// Preserve that route in the backup and detach it from the new floor.
+function detachSkippedRoute(t) {
+  if (t?.coast && t.floor % 10 === 0 && t.coast.floor < t.floor && t.maxFloor >= t.floor - 1) {
+    t.skippedCoast = t.coast
+    delete t.coast
+    t.spring = 0
+  }
+}
 function installBalance(p) {
+  detachSkippedRoute(p.tower)
+  detachSkippedRoute(p.progress?.practice)
   if (p.progress) {
     const q = p.progress
     validateWallet03(q, p)

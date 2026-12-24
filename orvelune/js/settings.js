@@ -53,6 +53,7 @@
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('potions5')">${ico('potion', 14, 'var(--emerald)')} +5 ВСЕХ зелий (включая Воскрешение)</button>
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('trophies300')">${ico('trophy', 14, 'var(--gold)')} +300 кубков Арены (тест Лиг)</button>
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('towerBoss')">${ico('tower', 14, 'var(--crimson-glow)')} Прыгнуть к следующему Боссу Башни</button>
+          <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('train5k')">+5 000 опыта тренировки карт</button>
           <button class="btn btn-secondary" style="width:100%;" onclick="applyCheat('xp5k')">${ico('bolt', 14, 'var(--ice)')} +5 000 XP + Энергия Арены</button>
         </div>
         <button class="btn btn-secondary" style="width:100%;" onclick="hideModal('cheatModal')">Закрыть</button>`;
@@ -141,8 +142,23 @@ function weekendPanel03(){
       else if (type === 'resetRoulette') { state.roulette.lastSpinDate = null; showToast('Рулетка снова доступна!'); }
       else if (type === 'potions5') { for (const k of ITEM_KEYS) state.items[k] = (state.items[k] || 0) + 5; showToast('+5 всех зелий добавлено'); }
       else if (type === 'trophies300') { state.arena.trophies += 300; state.arena.peakTrophies = Math.max(state.arena.peakTrophies, state.arena.trophies); showToast(`Кубки: ${state.arena.trophies} (${getLeagueByTrophies().name})`); }
-      else if (type === 'towerBoss') { const nextB = Math.ceil(state.tower.floor / 10) * 10; state.tower.floor = (nextB === state.tower.floor ? nextB + 10 : nextB); state.tower.maxFloor = Math.max(state.tower.maxFloor, state.tower.floor - 1); showToast(`Этаж Башни: ${state.tower.floor} (БОСС)`); }
+      else if (type === 'towerBoss') {
+        const q=progress()
+        if(q.practice){state.tower=q.practice;delete q.practice}
+        const t=state.tower
+        t.floor=(Math.floor(t.floor/10)+1)*10
+        t.maxFloor=Math.max(t.maxFloor,t.floor-1)
+        detachSkippedRoute(t)
+        if(t.floor===10){
+          t.coast={floor:10,seed:10,trail:Array(9).fill(1),hp:100,attack:0,ward:0,key:false,activity:Array(9).fill(true),paid:{0:2,1:2,2:2}}
+        }
+        ascentPage='map'
+        showToast('Этаж Башни · '+t.floor+' (БОСС)')
+      }
+      else if (type === 'train5k') { progress().train+=5000; showToast('+5 000 опыта тренировки карт') }
       else if (type === 'xp5k') { addXP(5000); state.arena.energy = state.arena.maxEnergy; showToast('+5 000 XP и полная энергия'); }
+      if(type==='unlockAll'||type==='souls')codexUpdate()
+      if(type==='trophies300'||type==='xp5k')currentArenaOpps=[]
       SoundFX.coin(); haptic('success'); saveState(); renderActiveView();
     }
 

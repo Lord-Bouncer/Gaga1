@@ -58,6 +58,30 @@ if(typeof weekendAvailable03==='function'){
 }
 Date.now=clock
 state=structuredClone(reserve)
+const jumped=structuredClone(state)
+jumped.tower={floor:10,maxFloor:9,coast:{floor:1,seed:42,trail:[1],attack:6,hp:72,ward:0}}
+installBalance(jumped)
+assert(!jumped.tower.coast)
+assert.equal(jumped.tower.skippedCoast.hp,72)
+installBalance(jumped)
+if(typeof applyCheat==='function'){
+ state.tower.coast={floor:1,seed:42,trail:[1],attack:6,hp:72,ward:0}
+ applyCheat('towerBoss')
+ assert.equal(state.tower.floor,10)
+ assert.equal(state.tower.coast.trail.length,9)
+ installBalance(loadState())
+ applyCheat('towerBoss')
+ assert.equal(state.tower.floor,20)
+ assert(!state.tower.coast)
+ installBalance(loadState())
+ applyCheat('train5k')
+ assert.equal(progress().train,5000)
+ applyCheat('unlockAll')
+ assert.equal(progress().points,CARDS_DB.length)
+ state=structuredClone(reserve)
+ assert(saveState())
+ console.log('Boss jumps, reloading, training and codex controls OK')
+}
 const original=Math.random
 Math.random=()=>0
 const S=PACKS.find(x=>x.id==='S')
