@@ -1,9 +1,9 @@
 // Rebuild the card symbols from the approved vector artwork in the lobby.
 import {readFileSync,writeFileSync} from 'node:fs'
 const roster=readFileSync('js/roster.js','utf8')
-const elements=roster.match(/const element='([^']+)'/)[1].split(' ')
-const extra=[...roster.matchAll(/art:(\d+),name:.*\n rank:'\w+',element:'(\w+)'/g)]
-for(const [,art,element] of extra)elements[Number(art)]=element
+const elements=[]
+const cards=JSON.parse(roster.split('const CARDS_DB = ')[1].split('\nconst cardsById')[0])
+for(const {art,element} of cards)elements[art]=element
 const symbols=[], seen=new Set()
 for(const [i,el] of elements.entries()){
  if(!el)continue
