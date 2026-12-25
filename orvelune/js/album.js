@@ -59,10 +59,42 @@
  }
  function hasLocal(c){return !!db().entries[c.id]}
  // Keep acquisition records in the same save transaction as inventory.
+ // Native export already includes collector. Rebuild derived fields on import.
+ let importing=null
+ const loadFile=importGame
+ importGame=async function(file){
+  if(!file||isBusy||file.size>500000||importing)return loadFile(file)
+  let raw
+  try{raw=JSON.parse(await file.text())?.state?.collector}catch{return loadFile(file)}
+  if(!raw?.entries)return loadFile(file)
+  importing={original:state,raw}
+  try{return await loadFile(file)}finally{importing=null}
+ }
+ function restoreAlbum(raw){
+  track()
+  const a=db()
+  const pick=(ids,valid)=>Array.isArray(ids)?unique(ids.filter(valid)).slice(0,3):[]
+  const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0
+  for(const c of all){
+   const rec=raw.entries[c.id]
+   if(!rec||typeof rec.from!=='string'||!integer(rec.n,100000))continue
+   a.entries[c.id]={n:rec.n,date:integer(rec.date,8640000000000000),from:rec.from.slice(0,70)}
+  }
+  a.duplicates=Math.max(a.duplicates,integer(raw.duplicates,Number.MAX_SAFE_INTEGER))
+  a.started=a.started||raw.started===true
+  a.partial=raw.partial===true
+  a.hidden=Object.keys(sections).filter(k=>Array.isArray(raw.hidden)&&raw.hidden.includes(k))
+  a.pins=pick(raw.pins,id=>data.has(id)&&cards(data.get(id))&&hasLocal(data.get(id)))
+  a.medals=pick(raw.medals,id=>data.get(id)?.sec==='ach'&&hasLocal(data.get(id)))
+  track()
+  if(a.rewards.includes(raw.stamp))a.stamp=raw.stamp
+  a.bg=integer(raw.bg,Math.min(4,2+a.rewards.filter(k=>k.includes(':')).length))
+  if(a.rewards.includes(Object.keys(sections)[raw.cover-1]))a.cover=integer(raw.cover,8)
+ }
  const save=saveState
  saveState=function(){
   const before=state.collector&&structuredClone(state.collector)
-  try{track()}catch(e){state.collector=before;console.error(e);return save()}
+  try{if(importing&&state!==importing.original&&!db())restoreAlbum(importing.raw);else track()}catch(e){state.collector=before;console.error(e);return save()}
   source=''
   if(!save()){state.collector=before;return false}
   if(db().intro&&!visitor)scheduleIntro()
@@ -168,7 +200,10 @@
   page=Math.min(page,total-1)
   const part=rows.slice(page*12,page*12+12)
   let html=''
-  for(const group of unique(part.map(c=>c.group))){
+  if(sec!=='gear'||status||search){
+   const groups=unique(part.map(c=>c.group))
+   html='<div class="alTitle">'+esc(sec==='gear'?'Результаты':groups.join(' · '))+'</div><div class="alGrid">'+part.map(tile).join('')+'</div>'
+  }else for(const group of unique(part.map(c=>c.group))){
    const subset=part.filter(c=>c.group===group)
    html+='<div class="alTitle">'+esc(group)+'</div><div class="alGrid">'+subset.map(tile).join('')+'</div>'
   }

@@ -23,6 +23,8 @@ assert.match(screen.innerHTML,/Витрина/)
 `,o)
 let clock=Date.now()
 o.performance.now=()=>clock+=1000
+let scheduled
+o.setTimeout=(cb,ms)=>{if(ms===650)scheduled=cb}
 o.document.querySelector=k=>k.includes('[open]')?null:elem(k)
 o.navigator.clipboard={writeText:url=>o.lastLink=url}
 o.location.origin='https://example.org'
@@ -108,4 +110,38 @@ assert.equal(saveState(),false)
 assert.equal(state.collector.duplicates,before)
 fail(false);state.owned.f1--
 console.log('sharing, swipe, skins, quota ok')
+`,o)
+vm.runInContext(`
+state=defaultState()
+initArms(state)
+state.order=newOrder()
+if(typeof installBalance==='function'){state.fresh03=true;installBalance(state);cycle()}
+state.packInventory.F=2
+state.settings.packAnimation=false
+state.settings.calm=true
+saveState()
+assert.equal(state.collector.started,false)
+openPacks(1)
+assert.ok(state.collector.intro)
+assert.equal(state.collector.entries[state.collector.intro].from,'Пак F')
+`,o)
+scheduled()
+vm.runInContext(`
+assert.ok(screen.innerHTML.includes('История начата'))
+assert.ok(!state.collector.intro)
+switchTab('home')
+openPacks(1)
+assert.ok(!state.collector.intro)
+console.log('first card once ok')
+`,o)
+vm.runInContext(`
+gameQuestionBox=async()=>true
+const copy=JSON.stringify({game:'ORVELUNE',state})
+const recordCount=Object.keys(state.collector.entries).length
+importGame({size:copy.length,text:async()=>copy}).then(()=>{
+ assert.equal(Object.keys(state.collector.entries).length,recordCount)
+ assert.equal(state.collector.started,true)
+ assert.equal(state.collector.open,false)
+ console.log('import ok')
+})
 `,o)
