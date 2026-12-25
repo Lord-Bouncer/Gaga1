@@ -6,7 +6,7 @@ const o={document:{baseURI:'https://test.invalid/orvelune/',body:elem('body'),do
 o.window=o
 o.structuredClone=structuredClone;o.URLSearchParams=URLSearchParams
 vm.createContext(o)
-vm.runInContext(fs.readFileSync('js/game.min.js','utf8'),o,{filename:'bundle.js'})
+vm.runInContext(fs.readFileSync(process.env.ALBUM_BUILD||'js/game.min.js','utf8'),o,{filename:'bundle.js'})
 Object.assign(o,{structuredClone,btoa,atob,URLSearchParams})
 o.location.hash='';o.addEventListener=(name,cb)=>{if(name==='hashchange')o.onSnapshot=cb}
 elem('view-home').after=e=>nodes['view-album']=e
@@ -14,6 +14,7 @@ o.performance={now(){return Date.now()}}
 vm.runInContext(fs.readFileSync('js/album.js','utf8'),o,{filename:'album.js'})
 vm.runInContext(`
 state.settings.calm=true
+if(!state.owned.f1){Object.assign(state.owned,{f1:1,f2:1,f3:1});delete state.collector;saveState()}
 switchTab('album')
 const screen=byId('view-album'),tap=cmd=>screen.onclick({target:{closest:()=>({dataset:{do:cmd}})}})
 assert.match(screen.innerHTML,/Открыть книгу/)
@@ -36,7 +37,7 @@ tap('back')
 tap('sec:gear')
 assert.match(screen.innerHTML,/Ночная стража/)
 tap('item:guard1')
-assert.match(screen.innerHTML,/Кузница/)
+assert.match(screen.innerHTML,/Кузница|Лавка снаряжения/)
 tap('back')
 tap('right')
 assert.ok(screen.innerHTML.includes("2 / 4"))

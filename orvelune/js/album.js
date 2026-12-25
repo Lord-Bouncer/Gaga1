@@ -100,14 +100,18 @@
  drawPackCard=function(p){const c=draw(p);dropOrder.push(c.id);return c}
  const open=openPacks
  openPacks=function(n){return during(open,PACKS.find(p=>p.id===state.selectedPackId)?.name||'Пак')(n)}
- forgeItem=during(forgeItem,'Кузница')
- pageBuy03=during(pageBuy03,'Обмен страниц')
- testWeaponGrant=during(testWeaponGrant,'Тест')
- kitCheat=during(kitCheat,'Тест')
- craftArm=during(craftArm,'Осколки оружия')
- applyCheat=during(applyCheat,'Тест')
+ if(typeof forgeItem==='function')forgeItem=during(forgeItem,'Кузница')
+ if(typeof pageBuy03==='function')pageBuy03=during(pageBuy03,'Обмен страниц')
+ if(typeof testWeaponGrant==='function')testWeaponGrant=during(testWeaponGrant,'Тест')
+ if(typeof kitCheat==='function')kitCheat=during(kitCheat,'Тест')
+ if(typeof craftArm==='function')craftArm=during(craftArm,'Осколки оружия')
+ if(typeof applyCheat==='function')applyCheat=during(applyCheat,'Тест')
+ if(typeof kgBuy==='function')kgBuy=during(kgBuy,'Лавка снаряжения')
+ if(typeof buyArm==='function')buyArm=during(buyArm,'Лавка оружия')
+ if(typeof deliverVoucher==='function'){
  const issue=deliverVoucher
  deliverVoucher=function(){const id=progress().target,old=state.owned[id];issue();if(!old&&state.owned[id])source='Осколки и билеты'}
+ }
  const change=switchTab,back=routeBack,can=canReturn
  canReturn=()=>state.activeTab==='album'||can()
  routeBack=function(){
@@ -180,8 +184,9 @@
   if(c.sec==='skin')return 'Получите героя и выберите облик через Зеркало души.'
   if(c.sec==='brew')return 'Лавка зелий'
   if(c.sec==='ach')return m.desc
+  if(m.art==null&&typeof forgeItem!=='function')return m.slot?'Лавка снаряжения':'Лавка оружия'
   if(m.art==null)return !m.slot&&needW[m.rank]?'Кузница · Осколки оружия':'Кузница'
-  return [...PACKS.filter(p=>p.weights[m.rank]>0).map(p=>p.name),albumPrice[m.rank]?'Обмен страниц':'',shardCost[m.rank]?'Осколки и билеты':''].filter(Boolean).join(' · ')||'Особый призыв'
+  return [...PACKS.filter(p=>p.weights[m.rank]>0).map(p=>p.name),typeof albumPrice!=='undefined'&&albumPrice[m.rank]?'Обмен страниц':'',typeof shardCost!=='undefined'&&shardCost[m.rank]?'Осколки и билеты':''].filter(Boolean).join(' · ')||'Особый призыв'
  }
  function detail(){
   const c=data.get(focus),m=c.model,r=book().entries[focus]
@@ -301,7 +306,7 @@
   const article=root.querySelector('article')
   if(!direction&&['privacy','edit','rewards'].includes(scene))article.scrollTop=pos
   if(direction){
-   Steel.ui('card')
+   if(Steel.ui)Steel.ui('card');else SoundFX.click()
    blocked=performance.now()+(short?100:440)
    if(!short){
     const sheet=previousSheet
