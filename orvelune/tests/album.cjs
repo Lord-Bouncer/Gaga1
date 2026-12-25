@@ -14,7 +14,7 @@ o.performance={now(){return Date.now()}}
 vm.runInContext(fs.readFileSync('js/album.js','utf8'),o,{filename:'album.js'})
 vm.runInContext(`
 state.settings.calm=true
-if(!state.owned.f1){Object.assign(state.owned,{f1:1,f2:1,f3:1});delete state.collector;saveState()}
+if(!state.owned.f1){Object.assign(state.owned,{f1:1,f2:1,f3:1});delete state.collector;saveState();state.collector.started=false}
 switchTab('album')
 const screen=byId('view-album'),tap=cmd=>screen.onclick({target:{closest:()=>({dataset:{do:cmd}})}})
 assert.match(screen.innerHTML,/Открыть книгу/)

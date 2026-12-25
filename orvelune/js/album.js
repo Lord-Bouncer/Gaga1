@@ -30,7 +30,7 @@
  const visible=k=>!visitor||visitor.allowed.includes(k)
  const count=k=>list(k).filter(has).length
  const level=()=>1+Math.floor(all.filter(c=>cards(c)&&has(c)).length/5)
- const baseKeys=['f1','f2','f3']
+ const baseKeys=typeof forgeItem==='function'?['f1','f2','f3']:[]
  function track(){
   const initial=!db()
   if(initial)state.collector={entries:{},stock:{},duplicates:0,started:state.stats.packsOpened>0||all.some(c=>cards(c)&&c.qty()&&!baseKeys.includes(c.id)),pins:[],medals:[],cover:0,bg:0,open:false,hidden:[],rewards:[]}
@@ -151,7 +151,7 @@
  function shelf(){
   const a=book(),pins=picks(),medals=picks(true)
   return `<div class="alSky" style="background-image:linear-gradient(transparent 45%,#080d26),url(art/${backgrounds[a.bg]}.webp)">
-   <div class="alAvatar">${visitor?ico('star',32):accountPortrait()}</div>
+   <div class="alAvatar">${visitor?ico('star',32):!tg?.initDataUnsafe?.user&&favorite()?'<img alt="Аватар" class="alFallback" style="border-radius:50%" src="'+cardImage(favorite(),false)+'">':accountPortrait()}</div>
    <strong>${esc(visitor?a.name:getMyDisplayName())}</strong>
    <small>Ур. ${visitor?a.level:state.level} · Коллекционер ${level()}</small></div>
    <div class="alPins">${[0,1,2].map(i=>pins[i]?tile(pins[i]):visitor?'':btn('pin:'+i,'+')).join('')}</div>
