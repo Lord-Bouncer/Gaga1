@@ -76,3 +76,28 @@
 #view-album .al-edit .alThemes button.on{outline:2px solid #fff4bd}
 #view-album .al-show{padding-top:4%}
 @media(min-height:760px){.alPins{max-width:34dvh}}
+/* Keep the book's edging fixed while its contents scroll. */
+.alStage:not(.alClosed){background:url(../art/album/leaf.webp) center/100% 100% no-repeat;padding:clamp(17px,3.8cqh,32px) 7% clamp(28px,5.6cqh,48px)}
+.alStage:not(.alClosed) article{background:none;border-radius:4px;padding:0 2px;container-type:size}
+#view-album .al-show .alSky{padding:1% 0 0;background-position:center 38%}
+#view-album .al-show .alAvatar{width:clamp(50px,10cqh,80px)}
+#view-album .al-show .alPins{max-width:clamp(200px,46cqh,370px);margin:clamp(8px,2cqh,16px) auto}
+#view-album .al-show .alBars button{min-height:clamp(25px,4.2cqh,38px);font:500 clamp(12px,3.6cqw,16px)/1.1 var(--ledger)}
+#view-album .al-show .alMedals{max-width:clamp(180px,41cqh,325px);margin:auto}
+#view-album .al-show .alTitle{margin:1% auto}
+#view-album .al-show .alGold{margin:4px auto;min-height:40px}
+#view-album .al-show .alActions{margin:4px auto}
+#view-album .al-show .alActions button{min-height:34px}
+.alStage.alShelf{padding-inline:6.7%}
+.alShelf .alTitle{margin:2% 0}
+#view-album .alTools{position:static}
+#view-album .alCover{background-position:.6% 34.6%;aspect-ratio:410/586;width:min(100%,calc((100cqh - 62px)*.69965))}
+#view-album .alStage footer button{font-family:Georgia,serif;font-weight:bold}
+#view-album .alStage .alMaster{max-width:71cqh;margin:auto}
+#view-album .alStage article{scrollbar-width:thin;scrollbar-color:#b7966199 transparent}
+#view-album .alAvatar img.alFallback{object-position:center 20%}
+#view-album .alStage .alHistory{border-block:1px solid #e8c28877;padding:10px 0}
+#view-album .alStage .al-detail{padding-top:5%}
+#view-album .alStage .al-detail .spinspace{max-width:75%}
+#view-album .alStage .al-detail .vaultViewer .spinspace{width:min(54vw,34dvh,255px)}
+@media(max-height:700px){.alStage:not(.alClosed){padding-block:18px 26px}}
