@@ -95,9 +95,15 @@ const swipe=(x,y)=>{screen.onpointerdown({target:{closest:()=>false},button:0,is
 swipe(220,280)
 assert.ok(screen.innerHTML.includes('1 / 3'))
 swipe(80,105)
+assert.ok(screen.innerHTML.includes('1 / 3'))
+tap('right')
 assert.ok(screen.innerHTML.includes('2 / 3'))
 tap('item:f1')
 assert.ok(screen.innerHTML.includes('data-flip'))
+assert.ok(screen.innerHTML.includes('К альбому'))
+const still=screen.innerHTML
+swipe(80,110)
+assert.equal(screen.innerHTML,still)
 tap('back')
 switchTab('home')
 state.souls.forms.f1={male:true}

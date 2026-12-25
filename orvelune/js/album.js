@@ -1,4 +1,4 @@
-// ORVELUNE · Хроники Орвелона. Loaded after the main game in both builds.
+// ORVELUNE · Хроники Орвелюна. Loaded after the main game in both builds.
 ;(() => {
  const root=document.createElement('section')
  root.id='view-album'
@@ -158,6 +158,11 @@
   }else{visitor=null;change(tab)}
  }
  const btn=(action,label,cls='',disabled=false)=>`<button type="button" class="${cls}" data-do="${action}" ${disabled?'disabled':''}>${label}</button>`
+ const chevron='<svg aria-hidden="true" width="24" height="28" viewBox="0 0 24 28"><path d="M17 3 6 14l11 11" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ function arrow(key,disabled=false){
+  const name={left:'Предыдущая страница',right:'Следующая страница',prior:'Предыдущая карта',next:'Следующая карта',back:scene==='detail'?'К альбому':'Назад'}[key]
+  return `<button type="button" class="alArrow" data-do="${key}" aria-label="${name}" ${disabled?'disabled':''}>${chevron}${key==='back'&&scene==='detail'?'<span>К альбому</span>':''}</button>`
+ }
  const gold=(a,l)=>btn(a,l,'alGold')
  const entries=()=>all.filter(c=>has(c)&&visible(c.sec))
  const bright=()=>entries().filter(cards)
@@ -208,7 +213,7 @@
    html+='<div class="alTitle">'+esc(group)+'</div><div class="alGrid">'+subset.map(tile).join('')+'</div>'
   }
   if(!rows.length)html='<p>'+(sec==='relic'?'Реликвии появятся в следующей главе.':'Ничего не найдено')+'</p>'
-  return html+`<footer>${btn('left','‹','',!page)} ${page+1} / ${total} ${btn('right','›','',page+1>=total)}</footer>`
+  return '<div class="alRows">'+html+'</div>'+`<footer>${arrow('left',!page)} ${page+1} / ${total} ${arrow('right',page+1>=total)}</footer>`
  }
  function catalog(){
   const opts=unique(list(sec).flatMap(c=>[c.group,c.model.factionId]).filter(Boolean))
@@ -238,7 +243,7 @@
     if(c.sec==='gear'&&completed(m.set))art+=gold('master:'+m.set,'Мастер коллекции')
    }
   }
-  return (story?'<h3>История начата</h3>':'')+art+(story?gold('show','На витрину'):i<0?'':`<footer>${btn('prior','‹','',!i)} ${i+1} / ${set.length} ${btn('next','›','',i===set.length-1)}</footer>`)
+  return (story?'<h3>История начата</h3>':'')+art+(story?gold('show','На витрину'):i<0?'':`<footer>${arrow('prior',!i)} ${i+1} / ${set.length} ${arrow('next',i===set.length-1)}</footer>`)
  }
  function completed(id){return list('gear').filter(c=>c.model.set===id).every(has)}
  const prizes=()=>db().rewards.filter(k=>k.includes(':')).length
@@ -312,7 +317,7 @@
   const labels={cover:'Альбом',show:visitor?'Витрина · копия':'Витрина',stats:'Статистика',catalog:sections[sec]+' · '+count(sec)+'/'+list(sec).length,detail:data.get(focus)?.model.name,edit:'Оформление',pick:choose?.medal?'Выберите достижение':'Выберите карту',privacy:'Доступ',rewards:'Награды',master:kitSets.find(s=>s[0]===setId)?.[1]}
   const cover=scene==='cover',catalogue=scene==='catalog',short=lowMotion()||state.settings.calm
   let body=''
-  if(cover)body=`<button data-do="show" aria-label="Открыть книгу" class="alCover" style="filter:hue-rotate(${turns[a.cover]}deg) ${a.cover===8?'grayscale(.9)':''}"></button><div class="alBase">${gold('show','Открыть')}${btn('share','<svg aria-label="Поделиться" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 4L5 12L19 20" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="4" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="20" r="3"/></svg>')}</div>`
+  if(cover)body=`<button data-do="show" aria-label="Открыть книгу" class="alCover" style="filter:${a.cover?'hue-rotate('+turns[a.cover]+'deg)':'none'} ${a.cover===8?'grayscale(.9)':''}"></button><div class="alBase">${gold('show','Открыть')}${btn('share','<svg aria-label="Поделиться" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 4L5 12L19 20" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="4" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="20" r="3"/></svg>')}</div>`
   else if(scene==='show')body=shelf()
   else if(catalogue)body=catalog()
   else if(scene==='detail')body=detail()
@@ -327,9 +332,13 @@
    const choices=choose.medal?medalList():bright()
    body=choices.length?'<div class="alGrid">'+choices.map(tile).join('')+'</div>':'<p>Пока нет доступных записей</p>'
   }
+  if(scene==='detail'){
+   const at=body.indexOf('<footer>')
+   body='<div class="alRows">'+(at<0?body:body.slice(0,at))+'</div>'+(at<0?'':body.slice(at))
+  }
   const pos=root.querySelector('article')?.scrollTop||0
   root.classList.toggle('alStill',short)
-  root.innerHTML=`<header>${btn('back','‹')}<strong>${esc(labels[scene])}</strong>${scene==='show'?btn('sec:hero','☰'): '<span></span>'}</header>
+  root.innerHTML=`<header class="${scene==='detail'?'alReturn':''}">${arrow('back')}<strong>${esc(labels[scene])}</strong>${scene==='show'?btn('sec:hero','☰'): '<span></span>'}</header>
   <div class="alStage ${cover?'alClosed':''} ${catalogue?'alShelf':''}"><article class="al-${scene}">${body}</article>${catalogue?tabs():''}</div>`
   if(scene==='show'&&a.stamp)root.querySelector('.alAvatar').insertAdjacentHTML('beforeend',achievementMedal(20+a.rewards.indexOf(a.stamp)))
   if(catalogue)root.querySelector('input').value=search
@@ -342,17 +351,15 @@
   if(!direction&&['privacy','edit','rewards'].includes(scene))article.scrollTop=pos
   if(direction){
    if(Steel.ui)Steel.ui('card');else SoundFX.click()
-   blocked=performance.now()+(short?100:440)
-   if(!short){
-    const sheet=previousSheet
-    if(sheet&&typeof sheet.animate==='function'){
+   const sheet=previousSheet
+   const opening=scene==='show'&&sheet?.classList.contains('alClosed')
+   blocked=performance.now()+(!short&&opening?500:160)
+   if(!short&&opening&&typeof sheet.animate==='function'){
      sheet.inert=true
      sheet.classList.add('alTurning')
      root.append(sheet)
-     const opening=sheet.classList.contains('alClosed')
-     const anim=sheet.animate([{transform:'rotateY(0)',filter:'brightness(1)'},{transform:'rotateY('+(-direction*86)+'deg)',filter:'brightness(.5)',offset:.72},{transform:'rotateY('+(-direction*115)+'deg)',opacity:0}],{duration:opening?540:420,easing:'ease-in-out'})
+     const anim=sheet.animate([{transform:'rotateY(0)'},{transform:'rotateY(-86deg)',filter:'brightness(.5)',offset:.72},{transform:'rotateY(-110deg)',opacity:0}],{duration:500,easing:'ease-in-out'})
      anim.onfinish=()=>sheet.remove()
-    }
    }
   }
   previousSheet=root.querySelector('.alStage')
@@ -431,11 +438,6 @@
   touch=null
   if(Math.hypot(dx,dy)<12)return
   ignore=performance.now()+330
-  if(performance.now()<blocked||Math.abs(dx)<Math.max(58,Math.abs(dy)*1.8))return
-  if(scene==='catalog')act(dx<0?'right':'left')
-  else if(scene==='detail'&&!story)act(dx<0?'next':'prior')
-  else if(scene==='cover'&&dx<0)act('show')
-  else if(scene==='show'&&dx<0)act('sec:hero')
  }
  root.onclick=e=>{
   const button=e.target.closest('[data-do]')
