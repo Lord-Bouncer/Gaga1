@@ -9,7 +9,8 @@
  const sections={hero:'Герои',sp:'Герои SP',arm:'Оружие',gear:'Снаряжение',relic:'Реликвии',brew:'Зелья',skin:'Облики',ach:'Достижения'}
  const symbols=['user','star','swords','shield','spark','heart','cards','trophy']
  const secrets=[] // Future pages require their own unlock predicate and artwork.
- const backgrounds=['palace','cosmos','observatory','vault','forge']
+ const backgrounds=['Небесный дворец','Северное сияние','Обсерватория','Изумрудный храм','Багровая цитадель']
+ const panorama=i=>`<img class="alPanorama" alt="" src="art/album/sky-${backgrounds[i]?i:0}.webp">`
  const covers=['Луна','Аметист','Изумруд','Рубин','Лазурь','Янтарь','Сумерки','Бронза','Серебро']
  const turns=[0,48,-90,105,-35,156,22,187,0]
  const data=new Map()
@@ -187,8 +188,8 @@
  }
  function shelf(){
   const a=book(),pins=picks(),medals=picks(true)
-  return `<div class="alSky" style="background-image:linear-gradient(transparent 45%,#080d26),url(art/${backgrounds[a.bg]}.webp)">
-   <div class="alAvatar">${visitor?ico('star',32):!tg?.initDataUnsafe?.user&&favorite()?'<img alt="Аватар" class="alFallback" style="border-radius:50%" src="'+cardImage(favorite(),false)+'">':accountPortrait()}</div>
+  return `<div class="alSky"><div class="alVista">${panorama(a.bg)}
+   <div class="alAvatar">${visitor?ico('star',32):!tg?.initDataUnsafe?.user&&favorite()?'<img alt="Аватар" class="alFallback" style="border-radius:50%" src="'+cardImage(favorite(),false)+'">':accountPortrait()}</div></div>
    <strong>${esc(visitor?a.name:getMyDisplayName())}</strong>
    <small>Ур. ${visitor?a.level:state.level} · Коллекционер ${level()}</small></div>
    <div class="alPins">${[0,1,2].map(i=>pins[i]?tile(pins[i]):visitor?'':btn('pin:'+i,'+')).join('')}</div>
@@ -251,7 +252,7 @@
   const slots=(medal)=>[0,1,2].map(i=>btn((medal?'medal:':'pin:')+i,esc(picks(medal)[i]?.model.name||'Выбрать'))).join('')
   const unlocked=Object.keys(sections).filter(k=>db().rewards.includes(k))
   return `<h3>Карты на витрине</h3>${slots(false)}<h3>Достижения</h3>${slots(true)}
-  <h3>Фон витрины</h3><div class="alThemes">${backgrounds.slice(0,Math.min(5,3+prizes())).map((b,i)=>btn('bg:'+i,`<img alt="Фон ${i+1}" src="art/${b}.webp">`,i===db().bg?'on':'')).join('')}</div>
+  <h3>Фон витрины</h3><div class="alThemes">${backgrounds.slice(0,Math.min(5,3+prizes())).map((b,i)=>`<button type="button" aria-pressed="${i===db().bg}" data-do="bg:${i}" class="${i===db().bg?'on':''}"><span class="alVista">${panorama(i)}</span><span>${i===db().bg?'✓ · ':''}${b}</span></button>`).join('')}</div>
   <h3>Обложка</h3>${[0,...unlocked.map(k=>Object.keys(sections).indexOf(k)+1)].map(i=>btn('cover:'+i,covers[i],db().cover===i?'on':'')).join('')}
   <p>Новые переплёты открываются за полные разделы.</p>${gold('show','Готово')}`
  }
