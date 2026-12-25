@@ -1,0 +1,78 @@
+#bottomNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+#bottomNav .nav-btn{width:100%;font-size:clamp(10px,3vw,13px)}
+.tab-album .app-shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--screen);min-height:0;padding:0 10px var(--bar)}
+#view-album{min-height:0;gap:0;padding:0 0 6px;color:#ffe8b7;text-align:center;font:600 clamp(13px,3.8vw,17px)/1.22 var(--royal);user-select:none;container-type:inline-size}
+#view-album button,#view-album :is(select,input){font:inherit;color:inherit;cursor:pointer;background:#101732;border:1px solid #aa8555;border-radius:8px;min-height:38px;padding:4px 8px;max-width:100%}
+#view-album button.on{background:linear-gradient(#ffedbb,#d6a75b);color:#281530}
+#view-album button:disabled{opacity:.48}
+#view-album header,#view-album footer,.alBase,.alTitle,.alMedals,.alActions,.alThemes,.alTools{display:flex;align-items:center;justify-content:center;gap:6px}
+#view-album header{justify-content:space-between;font-size:clamp(16px,5.6cqw,26px);height:clamp(40px,6dvh,54px);flex:none}
+#view-album header>*:not(strong){width:40px}
+#view-album header button,#view-album footer button{background:none;border:none;color:#ffd88c;font-size:28px;line-height:1;width:46px}
+#view-album header strong{line-height:1.04;text-wrap:balance}
+.alStage{position:relative;min-height:0;flex:1;perspective:1050px;touch-action:pan-y;isolation:isolate}
+.alStage article{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:5% 6% 6%;background:url(../art/album/leaf.webp) center/100% 100% no-repeat;border-radius:4%;box-sizing:border-box}
+.alStage.alClosed article{background:none;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#view-album .alCover{display:block;flex:0 1 auto;width:100%;aspect-ratio:410/580;min-height:0;border:none;border-radius:3%;background:url(../art/album/reference.webp) .6% 33.3%/312.195% auto no-repeat;padding:0}
+.alClosed{container-type:size}
+#view-album .alCover{width:min(100%,calc((100cqh - 62px)*.7069))}
+#view-album .alGold{display:block;min-height:43px;width:77%;margin:7px auto;color:#301b0c;font-weight:bold;font-size:1.23em;background:linear-gradient(#a56a2d,#ffe4a8 9%,#fff5cf 28%,#eac17a 83%,#a56a2d);border:3px double #81522b;clip-path:polygon(0 50%,7% 0,93% 0,100% 50%,93% 100%,7% 100%);padding-inline:8%}
+.alBase{width:95%;flex:none}
+.alTurning{position:absolute!important;inset:0;z-index:5;pointer-events:none;transform-origin:left center;backface-visibility:hidden}
+#view-album{perspective:1000px;position:relative}
+.alSky{background-size:cover;background-position:center 42%;border-radius:8px;padding:2% 2% 0;display:grid;justify-items:center;text-shadow:0 1px 5px #000}
+.alAvatar{width:clamp(54px,9dvh,87px);aspect-ratio:1;position:relative;border:3px double #ffd684;box-shadow:0 0 12px #fff3a77a;border-radius:50%;background:#151733;display:grid;place-items:center}
+.alAvatar .userSeal{width:100%;height:100%;position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.alAvatar img{width:100%;height:100%;object-fit:cover}
+.alSky strong{background:#0b0d27;border-block:1px solid #edc678;padding:0 18px;font-size:1.15em;max-width:90%;overflow-wrap:anywhere}
+.alSky small{margin-top:3px}
+.alPins{display:flex;margin:4% auto;justify-content:center;align-items:center;gap:2%;max-width:min(100%,38dvh)}
+#view-album .alPins>button{width:28%;aspect-ratio:2/3}
+#view-album .alPins>button:nth-child(2){width:32%;z-index:1}
+.alPins>*:first-child{rotate:-9deg}.alPins>*:last-child{rotate:9deg}
+#view-album:not(.alStill) .alPins .alTile{animation:alFloat 4s ease-in-out infinite alternate}
+.alPins .alTile:nth-child(2){animation-delay:-3s!important}
+@keyframes alFloat{to{translate:0 -4px;filter:drop-shadow(0 0 4px #ffc95675)}}
+#view-album .alBars button{display:grid;grid-template-columns:18px 34% 1fr 16%;align-items:center;text-align:left;width:100%;gap:3px;min-height:30px;font-size:.92em;background:none;border:0;border-bottom:1px solid #b6a88735;padding:0}
+.alBars progress{width:96%;height:8px;accent-color:#38cfff}
+.alTitle{font-size:1.12em;margin:2.4% 0 1.8%;line-height:1.1}
+.alTitle:before,.alTitle:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#ecc175,transparent)}
+#view-album .alMedals button{width:22%;padding:0;aspect-ratio:1;background:none;border:1px solid #b08a575e;border-radius:50%}
+#view-album .insignia{width:100%;background:url(../art/order/honours.webp) var(--mx) var(--my)/1000% 500% no-repeat;mask:none}
+#view-album .alAvatar .insignia{position:absolute;bottom:-4%;right:-10%;width:42%}
+.alActions{font-size:.87em;margin:8px 0}
+#view-album .alActions button{padding:3px 6px}
+.alShelf{margin-right:30px}
+#view-album aside{position:absolute;top:6%;right:-33px;width:36px;display:grid;gap:4px;max-height:92%;overflow:auto;scrollbar-width:none}
+#view-album aside button{border-radius:2px 6px 6px 2px;background:linear-gradient(110deg,#16132c,#33275c);display:grid;place-items:center;min-height:42px}
+.alTools{position:sticky;top:0;z-index:4;background:#090e27;font-size:.9em}
+#view-album .alTools>*{width:33%;min-width:0;padding:2px}
+.alGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#view-album .alTile{width:100%;padding:0;border:none;position:relative;aspect-ratio:2/3;min-width:0;display:grid;place-items:center;background:linear-gradient(#232249,#0b102c);box-shadow:0 0 0 1px #b78a4a;overflow:hidden}
+.alTile .fcard,.alTile .miniPlate{width:100%;height:100%;max-width:none;pointer-events:none}
+.alTile>img{max-width:90%}
+.alLocked>*:first-child{filter:grayscale(1) brightness(.31)}
+.alLocked i{position:absolute;inset:0;display:grid;place-items:center;color:#ffdf92}
+.alMissing,.alPrize{width:50%;margin:12% auto}
+.alHistory,.alStage p{font:500 14px/1.5 var(--ledger);margin:12px auto}
+.alStage h3{margin:12px auto;color:#f7d49a}
+.alStage footer{margin:6px auto;gap:12%}
+.alStat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #b599684f}
+.alStage :is(.al-edit,.al-privacy,.al-rewards)>button{margin:3px;width:94%}
+.alThemes button{width:20%;padding:2px!important}
+.alThemes img{width:100%;aspect-ratio:.86;object-fit:cover}
+.alMaster{width:100%;aspect-ratio:3/4;background:url(../art/album/masters.webp) 0 0/400% 300%;border:2px ridge #e9c076;border-radius:10px}
+.alStage img{-webkit-user-drag:none}
+@media(max-height:700px){#view-album .alBars button{min-height:27px}.alStage article{padding-block:4%}.alMedals{max-width:220px;margin:auto}}
+
+#view-album .al-detail .inspect button[data-flip]{display:block;margin:10px auto}
+#view-album .al-edit>button.on,#view-album .al-privacy>button.on{color:#281530}
+#view-album button.alTile{touch-action:pan-y}
+#view-album .alPins>button{min-height:44px}
+#view-album .alBars button{padding-right:7px}
+#view-album .alAvatar .userSeal img{position:absolute;inset:0}
+#view-album .al-privacy textarea{width:95%;min-height:72px}
+#view-album .al-show .alMedals button:empty{display:none}
+#view-album .al-edit .alThemes button.on{outline:2px solid #fff4bd}
+#view-album .al-show{padding-top:4%}
+@media(min-height:760px){.alPins{max-width:34dvh}}
